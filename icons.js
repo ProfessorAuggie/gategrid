@@ -44,3 +44,13 @@ Object.assign(paths, {
  minus:'M5 12h14',
  menu:'M3 6h18M3 12h18M3 18h18'
 })
+
+Object.assign(paths,{
+ sparkle:'m10 3 2.1 6.9L19 12l-6.9 2.1L10 21l-2.1-6.9L1 12l6.9-2.1L10 3ZM19 2v6m-3-3h6M20 16v5m-2.5-2.5h5',
+ timer:'M20.5 14a8.5 8.5 0 1 1-17 0 8.5 8.5 0 1 1 17 0ZM10 2h4m-2 0v3M12 14l3-4m3-2 2-2',
+ pause:'M8 5v14M16 5v14',
+ play:'M6 4v16l13-8z',
+ reset:'M4 11a8 8 0 1 1 2 7M4 4v7h7',
+ next:'m9 6 6 6-6 6',
+ previous:'m15 6-6 6 6 6'
+})

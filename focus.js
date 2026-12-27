@@ -1,0 +1,188 @@
+// Store an absolute end time so throttled tabs and refreshes don't lose time.
+const timerStorage = 'gategridFocus'
+function newFocus(minutes = 25, task = null) {
+  return { minutes, task, remaining: minutes * 60000, deadline: 0 }
+}
+function focusRemaining(session, now = Date.now()) {
+  return Math.max(0, session.deadline ? session.deadline - now : session.remaining)
+}
+function timerText(milliseconds) {
+  const seconds = Math.ceil(milliseconds / 1000)
+  const two = (n) => String(n).padStart(2, '0')
+  return two(Math.floor(seconds / 60)) + ':' + two(seconds % 60)
+}
+let focusSession, focusInterval
+function initFocus() {
+  focusSession = JSON.parse(sessionStorage.getItem(timerStorage) || 'null') || newFocus()
+  $('#timerButton').onclick = () => openFocus()
+  document.addEventListener('visibilitychange', () => updateTimer())
+  updateTimer()
+}
+function storeFocus() {
+  sessionStorage.setItem(timerStorage, JSON.stringify(focusSession))
+  updateTimer()
+}
+function updateTimer() {
+  const remaining = focusRemaining(focusSession)
+  const ended = remaining === 0 && !!focusSession.deadline
+  if (ended) {
+    focusSession.deadline = 0
+    focusSession.remaining = 0
+    sessionStorage.setItem(timerStorage, JSON.stringify(focusSession))
+  }
+  const { minutes, deadline } = focusSession
+  if (deadline && !focusInterval) focusInterval = setInterval(updateTimer, 500)
+  if (!deadline) {
+    clearInterval(focusInterval)
+    focusInterval = null
+  }
+  const button = $('#timerButton')
+  const active = !!deadline || remaining < minutes * 60000
+  button.classList.toggle('tracking', active)
+  const text = timerText(remaining)
+  const title =
+    remaining === 0
+      ? 'Session complete'
+      : deadline
+        ? 'Focus timer running'
+        : active
+          ? 'Focus timer paused'
+          : 'Focus timer'
+  button.setAttribute('aria-label', title)
+  button.title = title
+  const label =
+    icon(remaining === 0 ? 'check' : 'timer') +
+    (active ? `<span>${remaining === 0 ? 'Done' : text}</span>` : '')
+  if (button.dataset.display !== label) {
+    button.innerHTML = label
+    button.dataset.display = label
+  }
+  if (!$('#focusPanel') || !modal.open) return
+  const display = $('#timeLeft')
+  if (display.textContent !== text) display.textContent = text
+  $('#clockArc').style.strokeDashoffset = String(100 - (remaining * 100) / (minutes * 60000))
+  const status = remaining === 0 ? 'Complete' : deadline ? 'Focusing' : active ? 'Paused' : 'Ready'
+  if ($('#timerStatus').textContent !== status) $('#timerStatus').textContent = status
+  const control = $('#runFocus')
+  const action = deadline ? 'Pause' : !remaining ? 'Start again' : active ? 'Resume' : 'Start focus'
+  if (control.dataset.action !== action) {
+    control.innerHTML = icon(deadline ? 'pause' : 'play') + action
+    control.dataset.action = action
+  }
+  $('#resetFocus').disabled = !active
+  $('#focusPanel').classList.toggle('running', !!deadline)
+  $('#focusPanel')
+    .querySelectorAll('[data-minutes]')
+    .forEach((b) => {
+      b.disabled = active && remaining > 0
+      b.setAttribute('aria-pressed', String(Number(b.dataset.minutes) === minutes))
+    })
+  if (ended) celebrate(display)
+}
+function openFocus(requested = null) {
+  const current = focusSession.task
+  const changed =
+    requested &&
+    (!current ||
+      current.plan !== requested.plan ||
+      current.id !== requested.id ||
+      current.date !== requested.date)
+  if (changed) {
+    const remaining = focusRemaining(focusSession)
+    if (remaining > 0 && (focusSession.deadline || remaining < focusSession.minutes * 60000)) {
+      show(
+        'Focus timer',
+        'Switch tasks?',
+        `
+        <p>Switching tasks will clear the current countdown with ${timerText(remaining)} left.</p>
+        <div class="row switchTimer"><button class="ghost" id="keepFocus">Keep session</button>
+        <button class="primary" id="replaceFocus">Switch tasks</button></div>`
+      )
+      $('#keepFocus').onclick = () => openFocus()
+      $('#replaceFocus').onclick = () => {
+        focusSession = newFocus()
+        openFocus(requested)
+      }
+      return
+    }
+    focusSession = newFocus(requested.minutes || 25, requested)
+    storeFocus()
+  }
+  const task = focusSession.task
+  const options = [...new Set([15, 25, 50, task?.minutes].filter(Boolean))].sort((a, b) => a - b)
+  show(
+    'Study session',
+    'Focus timer',
+    `
+    <div id="focusPanel">
+      <div id="focusTitle"></div>
+      <div class="clockFace">
+        <svg viewBox="0 0 230 230" aria-hidden="true">
+         <circle class="dial" cx="115" cy="115" r="106"/>
+         <circle id="clockArc" pathLength="100" cx="115" cy="115" r="106" stroke-dasharray="100" stroke-linecap="round" transform="rotate(-90 115 115)"/>
+         <circle class="dialTicks" pathLength="60" cx="115" cy="115" r="92" stroke-dasharray=".13 .87"/>
+        </svg>
+        <span id="timeLeft" role="timer"></span><span id="timerStatus" role="status"></span>
+      </div>
+      <div class="durationOptions">${options.map((n) => `<button data-minutes="${n}">${n} min</button>`).join('')}</div>
+      <div class="timerActions">
+        <button class="ghost" id="resetFocus" aria-label="Reset timer" title="Reset timer">${icon('reset')}</button>
+        <button class="primary" id="runFocus"></button>
+      </div>
+      <p class="fine">You can close this window and keep studying. The timer stays in the header.</p>
+      ${task ? '<button class="returnTask">Back to task ' + icon('arrow') + '</button>' : ''}
+    </div>`
+  )
+  $('#focusTitle').textContent = task?.title || 'Independent study'
+  if (task) {
+    const resume = $('.returnTask')
+    if (
+      task.plan !== config?.plan ||
+      !makePlan(config)
+        .get(task.date)
+        ?.some((t) => t.id === task.id)
+    )
+      resume.hidden = true
+    resume.onclick = () => {
+      modal.close()
+      selected = task.date
+      sessionStorage.selectedPlanDay = selected
+      if (page === 5) pick(selected)
+      else location.hash = 'calendar'
+    }
+  }
+  $('#focusPanel')
+    .querySelectorAll('[data-minutes]')
+    .forEach(
+      (b) =>
+        (b.onclick = () => {
+          focusSession = newFocus(Number(b.dataset.minutes), task)
+          storeFocus()
+          feedback($('#timeLeft'), true)
+        })
+    )
+  $('#runFocus').onclick = () => {
+    const now = Date.now()
+    const left = focusRemaining(focusSession, now)
+    if (!left && focusSession.deadline) return updateTimer()
+    const remaining = left || focusSession.minutes * 60000
+    focusSession.remaining = remaining
+    focusSession.deadline = focusSession.deadline ? 0 : now + remaining
+    storeFocus()
+  }
+  $('#resetFocus').onclick = () => {
+    focusSession = newFocus(focusSession.minutes, task)
+    storeFocus()
+  }
+  updateTimer()
+}
+function timeTask(index) {
+  const task = agenda.get(selected)[index]
+  openFocus({
+    plan: config.plan,
+    date: selected,
+    id: task.id,
+    minutes: task.minutes,
+    title: taskName(task)
+  })
+}

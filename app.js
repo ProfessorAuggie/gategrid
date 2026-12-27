@@ -25,7 +25,7 @@ $('#resourceBtn').onclick=()=>toggleResources(resourceMenu.hidden)
 document.addEventListener('click',e=>{
  if(!(e.target instanceof Element))return
  if(!e.target.closest('.resources'))toggleResources(false)
- if(!e.target.closest('header')||e.target.closest('a,#progressLink'))toggleNav(false)
+ if(!e.target.closest('header')||e.target.closest('a,#progressLink,#timerButton'))toggleNav(false)
 })
 document.addEventListener('keydown',e=>{
  if(e.key!=='Escape'||modal.open)return
@@ -45,6 +45,8 @@ function theme(){
  $('#theme').setAttribute('aria-label',$('#theme').title)
 }
 $('#theme').onclick=()=>{
+ const switcher=$('#theme')
+ moveElement(switcher,[{transform:'rotate(-110deg) scale(.5)'},{transform:'rotate(0) scale(1)'}],390)
  localStorage.gategridTheme=root.dataset.theme=root.dataset.theme==='dark'?'light':'dark'
  theme()
 }
@@ -83,6 +85,7 @@ function route(){
  search.value=filter.value=''
  render()
  window.scrollTo(0,0)
+ enterPage()
 }
 function matches(s){
  return s.toLowerCase().includes(search.value.trim().toLowerCase())
@@ -153,6 +156,7 @@ function show(tag,title,html){
  if(!modal.open)modal.showModal()
  modal.scrollTop=0
  $('#close').focus()
+ reveal(content)
 }
 function study(i,resume=false){
  const rows=outline[i]
@@ -211,6 +215,7 @@ function quiz(i,n=0,score=0){
  if(n===3){
  state['score'+i]=score+' / 3';save()
  show(subjects[i][0],'You scored '+score+' / 3',`<button class="primary" onclick="study(${i})">Review subject</button><button class="link" onclick="quiz(${i})">Try again</button>`)
+ if(score===3)celebrate($('#dialogTitle'))
  return
  }
  const [question,correct,b,c,why]=[subjects[i].at(-1),...extra[i]][n].split('|')
@@ -230,6 +235,7 @@ function quiz(i,n=0,score=0){
  if(el.textContent===correct)el.classList.add('correct')
  })
  if(!ok)btn.classList.add('wrong')
+ feedback(btn,ok)
  content.insertAdjacentHTML('beforeend',`<p role="status"><strong>${ok?'Correct!':'Answer · '+correct}</strong><br>${why}</p><button class="primary" onclick="quiz(${i},${n+1},${score+Number(ok)})">${n===2?'See results':'Next question'} ${icon('arrow')}</button>`)
  }
  content.append(btn)
@@ -238,6 +244,8 @@ function quiz(i,n=0,score=0){
 $('.search').insertAdjacentHTML('afterbegin',icon('search'))
 $('.filter').insertAdjacentHTML('beforeend',icon('filter')+'<span id="filterText"></span>')
 $('#close').innerHTML=icon('close')
+initMotion()
+initFocus()
 $('#source').insertAdjacentHTML('afterbegin',icon('book'))
 
 modal.addEventListener('click',e=>{

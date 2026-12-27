@@ -4,14 +4,26 @@ const { readFileSync } = require('node:fs')
 const { runInNewContext } = require('node:vm')
 
 // Exercise the exact scripts loaded by the browser without introducing a bundler.
-const sources = ['data', 'schedules', 'timetable', 'planner', 'calendar']
+const sources = ['data', 'schedules', 'timetable', 'planner', 'calendar', 'focus']
 const scripts = sources.map((name) => readFileSync(name + '.js', 'utf8'))
-const { makePlan, plans, calendarFile, iso, studySequence, timeOf, template, legacyPlan } =
-  runInNewContext(
-    scripts.join('\n;\n') +
-      '\n;({makePlan,plans,calendarFile,iso,studySequence,timeOf,template,legacyPlan})',
-    { localStorage: { getItem: () => null }, sessionStorage: {}, TextEncoder }
-  )
+const {
+  makePlan,
+  plans,
+  calendarFile,
+  iso,
+  studySequence,
+  timeOf,
+  template,
+  legacyPlan,
+  matchSchedule,
+  timerText,
+  focusRemaining,
+  newFocus
+} = runInNewContext(
+  scripts.join('\n;\n') +
+    '\n;({makePlan,plans,calendarFile,iso,studySequence,timeOf,template,legacyPlan,matchSchedule,timerText,focusRemaining,newFocus})',
+  { localStorage: { getItem: () => null }, sessionStorage: {}, TextEncoder }
+)
 const options = {
   version: 2,
   plan: 'structured',
@@ -124,4 +136,66 @@ test('calendar exports use local times, valid line folding, and a single event p
   assert(file.includes('DTSTART:20270201T193000'))
   assert(file.includes('DTEND:20270202T000000'))
   assert(file.split('\r\n').every((line) => Buffer.byteLength(line) <= 75))
+})
+
+test('finder matches available calendar months, study stage and daily hours', () => {
+  const now = Date.UTC(2027, 0, 1)
+  const samples = [
+    ['2027-03-31', 'beginner', 4, 'revision'],
+    ['2027-04-01', 'beginner', 5, 'intensive'],
+    ['2027-07-01', 'beginner', 5.5, 'structured'],
+    ['2028-01-01', 'beginner', 4, 'annual'],
+    ['2028-01-01', 'guided', 4, 'original'],
+    ['2028-01-01', 'revision', 8, 'revision'],
+    ['2027-08-01', 'basics', 7, 'intensive']
+  ]
+  for (const [exam, stage, hours, expected] of samples) {
+    const { plan, start, settings } = matchSchedule(now, exam, stage, hours)
+    assert.equal(plan, expected)
+    assert.equal(settings.hours, hours)
+    assert.equal(settings.exam, exam)
+    const dates = [...schedule({ plan, ...settings }).keys()]
+    assert.equal(dates[0], start)
+    assert(start >= now)
+    assert.equal(dates.at(-1), Date.parse(exam) - 86400000)
+  }
+})
+
+test('finder adjusts a short revision window and keeps the exam day free', () => {
+  const now = Date.UTC(2028, 1, 15)
+  const { plan, start, settings } = matchSchedule(now, '2028-03-01', 'beginner', 4)
+  assert.equal(start, now)
+  assert.equal(plan, 'revision')
+  assert.equal(settings.finish, '2028-02-29')
+  assert.equal(settings.mode, 'start')
+  assert.equal(schedule({ plan, ...settings }).size, 15)
+})
+
+test('finder skips invalid deadlines and revision plans that cannot fit', () => {
+  const now = Date.UTC(2027, 1, 1)
+  for (const exam of ['', 'invalid', '2027-01-31', '2027-02-03', '2027-02-04']) {
+    assert.equal(matchSchedule(now, exam, 'revision', 1), null)
+  }
+  assert(matchSchedule(now, '2027-02-04', 'revision', 5))
+})
+
+test('timer displays partial seconds, long tasks and an expired countdown', () => {
+  assert.equal(timerText(0), '00:00')
+  assert.equal(timerText(59999), '01:00')
+  assert.equal(timerText(1001), '00:02')
+  assert.equal(timerText(180 * 60000), '180:00')
+})
+
+test('running timer uses the deadline across refreshes while a paused timer stays fixed', () => {
+  const countdown = newFocus(15, { title: 'Revise' })
+  const now = Date.UTC(2027, 1, 1)
+  assert.equal(focusRemaining(countdown, now), 900000)
+  countdown.deadline = now + countdown.remaining
+  const restored = JSON.parse(JSON.stringify(countdown))
+  assert.equal(restored.task.title, 'Revise')
+  assert.equal(focusRemaining(restored, now + 10000), 890000)
+  assert.equal(focusRemaining(restored, now + 910000), 0)
+  restored.remaining = focusRemaining(restored, now + 20000)
+  restored.deadline = 0
+  assert.equal(focusRemaining(restored, now + 910000), 880000)
 })

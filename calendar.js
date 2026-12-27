@@ -74,6 +74,8 @@ function resources(t){
  return links.length ? '<div class="taskLinks">'+links.join('')+'</div>' : ''
 }
 function pick(d){
+ const previousMonth=month
+ const keepFocus=document.activeElement?.closest('#dates')
  selected=d
  sessionStorage.selectedPlanDay=d
  const date=new Date(d),y=date.getUTCFullYear(),m=date.getUTCMonth()
@@ -88,23 +90,58 @@ function pick(d){
   cells+=`<button class="${tasks.length?'busy':''}" aria-pressed="${d===day}" aria-label="${fmt(day)} · ${complete?'Completed':kinds.join(', ')||'Free'}" onclick="pick(${day})"><span>${new Date(day).getUTCDate()}</span><span class="dots">${complete?'✓':kinds.map(t=>'<i class="'+t+'"></i>').join('')}</span></button>`
  }
  $('#dates').innerHTML=cells
+ if(keepFocus)$('#dates [aria-pressed=true]').focus({preventScroll:true})
+ if(previousMonth!==undefined&&previousMonth!==month){
+   const x=month>previousMonth?20:-20
+   moveElement($('#dates'),[{opacity:.25,translate:x+'px 0'},{opacity:1,translate:'0 0'}])
+ }
  const tasks=agenda.get(d),dates=[...agenda.keys()]
- const count=tasks?.filter(t=>config.checked[t.id]).length
- const all=[...agenda.values()].flat()
- const complete=all.filter(t=>config.checked[t.id]).length
- $('.taskProgress').innerHTML=`<div class="row meta"><b>Plan progress</b><span>${complete} of ${all.length} tasks</span></div>${bar(100*complete/all.length)}`
- $('#agenda').innerHTML=`<div class="stage">${tasks?'Day '+(dates.indexOf(d)+1)+' of '+dates.length:'Calendar'}</div>
+ $('.taskProgress').innerHTML=`<div class="row meta"><b>Plan progress</b><span></span></div>${bar(0)}`
+ $('#agenda').innerHTML=`<div class="dayHead">
+ <div><div class="stage">${tasks?'Day '+(dates.indexOf(d)+1)+' of '+dates.length:'Calendar'}</div>
  <h3>${fmt(d,{weekday:'short',day:'numeric',month:'long',year:'numeric'})}</h3>
- ${tasks?.length?`<p>${count} of ${tasks.length} done ${timeOf(tasks)?' · '+hours(timeOf(tasks))+' timed study':''}</p>`+tasks.map(t=>`
- <div class="task">${t.startTime===undefined?'':'<time>'+clockTime(t.startTime)+' – '+clockTime(t.startTime+t.minutes)+'</time>'}<label class="row"><input type="checkbox" ${config.checked[t.id]?'checked':''} onchange="toggleTask('${t.id}',this.checked)"><span>${taskName(t)}</span></label>
+ ${tasks?.length?'<p id="daySummary"></p>':''}</div>
+ ${tasks?.length?'<div class="dayRing"><svg viewBox="0 0 56 56"><circle cx="28" cy="28" r="24"/><circle id="dayArc" pathLength="100" cx="28" cy="28" r="24" stroke-dasharray="100" transform="rotate(-90 28 28)"/></svg><b></b></div>':''}
+ </div>
+ ${tasks?.length? tasks.map((t,index)=>`
+ <div class="task">${t.minutes?'<button class="startSession" title="Focus on this task" aria-label="Start focus timer for task '+(index+1)+'" onclick="timeTask('+index+')">'+icon('play')+'</button>':''}
+ ${t.startTime===undefined?'':'<time>'+clockTime(t.startTime)+' – '+clockTime(t.startTime+t.minutes)+'</time>'}
+ <label class="row"><input type="checkbox" ${config.checked[t.id]?'checked':''} onchange="toggleTask('${t.id}',this.checked,this)"><span>${taskName(t)}</span></label>
  <small><i class="${t.type}"></i> ${groupName(t)} ${t.minutes?' · '+hours(t.minutes):''}${t.extension?' · GateGrid extension':''}</small>
  ${resources(t)}</div>`).join(''):`<p>${tasks?'Catch-up day. Revisit a difficult topic or take a break.':d<dates[0]||d>dates.at(-1)?'Outside your preparation dates.':'Rest day. No tasks scheduled.'}</p>`}
  <div class="row nextDate"><button onclick="pick(${d-dayMs})">‹ Previous day</button><button onclick="pick(${d+dayMs})">Next day ›</button></div>`
+ updateProgress()
+ document.querySelectorAll('#agenda .task').forEach((row,i)=>reveal(row,Math.min(i,5)*35))
 }
-function toggleTask(id,value){
+function updateProgress(){
+ const all=[...agenda.values()].flat()
+ const complete=all.filter(t=>config.checked[t.id]).length
+ $('.taskProgress .meta span').textContent=complete+' of '+all.length+' tasks'
+ $('.taskProgress .track div').style.width=(100*complete/all.length)+'%'
+ const tasks=agenda.get(selected)
+ if(!tasks?.length)return false
+ const count=tasks.filter(t=>config.checked[t.id]).length
+ const percent=Math.round(count*100/tasks.length)
+ const finished=count===tasks.length
+ $('#daySummary').textContent=(finished?'Day complete':count+' of '+tasks.length+' done')+(timeOf(tasks)?' · '+hours(timeOf(tasks))+' timed study':'')
+ $('#dayArc').style.strokeDashoffset=String(100-percent)
+ $('.dayRing b').textContent=percent+'%'
+ $('.dayRing').classList.toggle('finished',finished)
+ const current=$('#dates [aria-pressed=true]')
+ const kinds=[...new Set(tasks.map(t=>t.type))]
+ current.querySelector('.dots').innerHTML=finished?'✓':kinds.map(t=>'<i class="'+t+'"></i>').join('')
+ current.setAttribute('aria-label',fmt(selected)+' · '+(finished?'Completed':kinds.join(', ')))
+ return finished
+}
+function toggleTask(id,value,box){
  config.checked[id]=value
  localStorage.setItem(plannerKey,JSON.stringify(config))
- pick(selected)
+ const finished=updateProgress()
+ if(value){
+   feedback(box,true)
+   feedback($('.dayRing'),true)
+   if(finished)celebrate(box)
+ }
 }
 // Calendar dates and times float with the student, like the on-screen timetable.
 // Keep a single event per study day, with the individual sessions in its notes.

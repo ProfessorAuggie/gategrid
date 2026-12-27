@@ -1,6 +1,11 @@
 const planArt = (id) => `<span aria-hidden="true" class="illustration ${id}"></span>`
 
 function choosePlan() {
+  $('.welcomeActions').innerHTML = config
+    ? `<a class="primary row" href="#calendar">My timetable ${icon('arrow')}</a>
+       <button class="findButton" onclick="findPlan()">${icon('sparkle')} Find my plan</button>`
+    : `<button class="primary findButton" onclick="findPlan()">${icon('sparkle')} Find my plan</button>`
+
   const action = (id) =>
     config?.plan === id ? 'Open timetable' : savedPlan(id) ? 'Resume plan' : 'Customize plan'
   const destination = (id) => (config?.plan === id ? '#calendar' : '#setup/' + id)
@@ -16,8 +21,11 @@ function choosePlan() {
       .map(
         ([id, info]) => `
      <a class="planCard ${id}" href="${destination(id)}">
-      <div class="cardTop">${planArt(id)}<span class="tag">${info.label}</span></div>
-      <h3>${info.duration}</h3>
+      <div class="cardTop">
+        <div class="postcard" aria-hidden="true"><i></i><i></i></div>
+        ${planArt(id)}
+      </div>
+      <div class="cardTitle"><h3>${info.duration}</h3><span class="tag">${info.label}</span></div>
       <p>${info.about}</p>
       <span class="load row">${icon('clock')}${info.load}</span>
       <span class="action row">${action(id)} ${icon('arrow')}</span>
@@ -35,6 +43,7 @@ function choosePlan() {
     <span class="primary row">${savedPlan('original') ? action('original') : 'Explore plan'} ${icon('arrow')}</span>
    </a>
   </section>`
+  enableCardEffects()
 }
 
 function comparePlans() {
@@ -63,7 +72,9 @@ function comparePlans() {
 function setup(plan) {
   const saved = savedPlan(plan)
   const info = plans[plan]
-  const back = saved?.mode === 'exam'
+  const preference = recommendedSettings?.plan === plan ? recommendedSettings.settings : saved
+  recommendedSettings = undefined
+  const back = preference?.mode === 'exam'
   const weekdaysInOrder = [1, 2, 3, 4, 5, 6, 0]
   const fromCalendar = config?.plan === plan
   $('#learn').innerHTML = `
@@ -102,6 +113,8 @@ function setup(plan) {
     <p class="fine" id="modeHint"></p>
     <fieldset>
      <legend>Study days</legend>
+     <div class="weekShortcuts"><button type="button" data-days="5">Weekdays</button>
+       <button type="button" data-days="7">Every day</button></div>
      <div class="week">${weekdaysInOrder
        .map(
          (d) => `
@@ -131,11 +144,20 @@ function setup(plan) {
  </div>`
   const form = $('#setup')
   const fields = form.elements
-  fields.start.value = saved?.start || iso(todayUTC())
-  fields.exam.value = saved?.exam || ''
-  fields.finish.value = saved?.finish || ''
-  fields.hours.value = saved?.hours || info.hours
+  fields.start.value = preference?.start || iso(todayUTC())
+  fields.exam.value = preference?.exam || ''
+  fields.finish.value = preference?.finish || ''
+  fields.hours.value = preference?.hours || info.hours
   fields.time.value = saved?.time || '08:00'
+
+  let sampleIndex = 0
+  form.querySelectorAll('[data-days]').forEach(
+    (button) =>
+      (button.onclick = () => {
+        Array.from(fields.week).forEach((box, i) => (box.checked = i < Number(button.dataset.days)))
+        estimate()
+      })
+  )
 
   function estimate() {
     const backwards = fields.mode.value === 'exam'
@@ -188,6 +210,7 @@ function setup(plan) {
       )
     if (short) warnings.push('This is a condensed schedule. Allow extra time for difficult topics.')
     if (draft.hours < 4) warnings.push('Short timed papers replace full mocks to leave time for review.')
+    const keepPhasesOpen = out.querySelector('details')?.open
     out.innerHTML = `
     <div class="period">${fmt(dates[0])} – ${fmt(dates.at(-1))}</div>
     <div class="planNumbers">
@@ -195,16 +218,56 @@ function setup(plan) {
      <div><strong>${hours(timeOf(tasks))}</strong>Total time</div>
      <div><strong>${count}</strong>Full mocks</div>
     </div>
-    <h3>First study day</h3>
-    <div class="sample">${days
-      .get(first)
-      .map(
-        (t) =>
-          `<div><time>${t.startTime === undefined ? 'Reminder' : clockTime(t.startTime)}</time><span>${taskName(t)}</span></div>`
-      )
-      .join('')}</div>
+    <div class="sampleNav">
+      <div><h3 id="sampleTitle"></h3><span id="sampleDate"></span></div>
+      <div class="row"><button type="button" class="tool" id="sampleBack" aria-label="Previous study day">${icon('previous')}</button>
+      <button type="button" class="tool" id="sampleNext" aria-label="Next study day">${icon('next')}</button></div>
+    </div>
+    <div class="sampleBar"></div>
+    <div class="sample"></div>
     ${warnings.map((w) => `<p class="warning">${w}</p>`).join('')}
     <details><summary>View study phases</summary>${phases(days)}</details>`
+    if (keepPhasesOpen) out.querySelector('details').open = true
+    const studyDays = dates.filter((d) => days.get(d).length)
+    sampleIndex = Math.min(sampleIndex, studyDays.length - 1)
+    const renderSample = () => {
+      const date = studyDays[sampleIndex]
+      const rows = days.get(date)
+      $('#sampleBack').disabled = sampleIndex === 0
+      $('#sampleNext').disabled = sampleIndex === studyDays.length - 1
+      $('#sampleTitle').textContent = 'Study day ' + (sampleIndex + 1) + ' of ' + studyDays.length
+      $('#sampleDate').textContent = fmt(date, {
+        weekday: 'long',
+        day: 'numeric',
+        month: 'short',
+        year: 'numeric'
+      })
+      $('.sampleBar').innerHTML = rows
+        .filter((t) => t.minutes)
+        .map(
+          (t) =>
+            `<i class="${t.type}" style="flex:${t.minutes}" title="${taskName(t)} · ${hours(t.minutes)}"></i>`
+        )
+        .join('')
+      $('.sample').innerHTML = rows
+        .map(
+          (t) =>
+            `<div><i class="${t.type}"></i><time>${t.startTime === undefined ? 'Reminder' : clockTime(t.startTime)}</time><span>${taskName(t)}</span><b>${hours(t.minutes)}</b></div>`
+        )
+        .join('')
+      reveal($('.sample'))
+      moveElement($('.sampleBar'), [{ scale: '0 1' }, { scale: '1 1' }], 460)
+    }
+    $('#sampleBack').onclick = () => {
+      sampleIndex--
+      renderSample()
+    }
+    $('#sampleNext').onclick = () => {
+      sampleIndex++
+      renderSample()
+    }
+    renderSample()
+    out.querySelectorAll('.planNumbers strong').forEach((el) => feedback(el, true))
     submit.disabled = false
     return { draft, dates }
   }

@@ -135,3 +135,30 @@ function personalizedPlan(draft) {
   }
   return days
 }
+
+// Recommend a window that fits before the exam. Preserve the final month for
+// students who explicitly want revision, even when their exam is further away.
+function matchSchedule(today, exam, stage, hours) {
+  const end = Date.parse(exam)
+  const fits = (months) => shiftMonths(end, -months) >= today
+  if (!Number.isFinite(end) || end - today < 3 * dayMs) return null
+  let plan = 'revision'
+  if (stage !== 'revision' && fits(3)) {
+    if (stage === 'basics' && hours >= 7) plan = 'intensive'
+    else if (fits(12)) plan = stage === 'guided' ? 'original' : 'annual'
+    else if (fits(6)) plan = 'structured'
+    else plan = 'intensive'
+  }
+  const start = Math.max(today, shiftMonths(end, -plans[plan].months))
+  const compressed = !fits(1)
+  const settings = compressed
+    ? { mode: 'start', start: iso(today), finish: iso(end - dayMs), hours }
+    : { mode: 'exam', exam, hours }
+  // Even studying every day may not accommodate the minimum task lengths.
+  if (
+    compressed &&
+    !personalizedPlan({ plan, ...settings, time: '08:00', week: [0, 1, 2, 3, 4, 5, 6] }).size
+  )
+    return null
+  return { plan, start, settings }
+}

@@ -40,7 +40,7 @@ The last lesson, walkthrough steps and scratch work are saved in this browser. O
 
 ## Personal preparation calendar
 
-The home page (`#plans`) offers five choices. Select **Compare plans** to see the recommended pace for each one.
+The home page (`#plans`) offers five choices. Use **Find my plan** to match a target date, preparation stage and daily study time to a plan. The finder carries those settings into the timetable preview. Its date shortcuts are relative to today. Students should enter their actual exam date once they know it. Select **Compare plans** to see the recommended pace for each one.
 
 | Plan | Typical daily time | Focus |
 | --- | --- | --- |
@@ -50,7 +50,11 @@ The home page (`#plans`) offers five choices. Select **Compare plans** to see th
 | 1 year | 3–4 hours | Full syllabus and three rounds of revision |
 | 1 year, curated | 4 hours | Vaibhav Kushwaha’s topic order and nine rounds of revision and tests, followed by a GateGrid practice phase |
 
-Students can pick a start date and optional earlier deadline, or count back from an exam date. Set study days, hours and local start time. The preview includes the date range, workload, mocks, first study day and subject phases. Choose **Create timetable** to save, then use **My timetable** (`#calendar`) to select dates, check off tasks, open lessons and download an ICS file.
+Students can pick a start date and optional earlier deadline, or count back from an exam date. Set study days, hours and local start time. The preview includes the date range, workload, mocks and subject phases. Browse individual days using the arrows above the time blocks. Choose **Create timetable** to save, then use **My timetable** (`#calendar`) to select dates, check off tasks, open lessons and download an ICS file.
+
+Use the play button beside a task to open a focus timer for that session, or use the stopwatch in the header to study independently. Choose a duration and press **Start focus**. The countdown continues when the dialog closes and survives a refresh in the same tab using session storage. Task completion stays manual.
+
+The pause control on the home illustration turns off motion for the site and saves that preference in this browser. The operating system's reduced-motion setting automatically disables animations.
 
 The planner uses calendar months and honors rest days, including near the exam. With fewer available days it combines adjacent assignments and consolidates repeated daily practice. Study times exclude breaks. A full mock takes three hours. With less than four hours available, the planner schedules a shorter timed paper to allow for review. The last available day is for short notes, checking documents and getting rest. A condensed timetable is a suggested pace, not an assurance of syllabus mastery.
 

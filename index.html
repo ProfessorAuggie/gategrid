@@ -32,6 +32,7 @@
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="learn.css"><link rel="stylesheet" href="calendar.css"><link rel="stylesheet" href="flow.css">
 <link rel="stylesheet" href="plans.css">
+<link rel="stylesheet" href="experience.css">
 </head>
 <body>
 <header>
@@ -53,18 +54,26 @@
       </div>
     </nav>
     <div class="row end">
+      <button id="timerButton" aria-label="Focus timer" title="Focus timer"></button>
       <button id="theme"></button>
       <span class="divider"></span>
-      <button id="progressLink" onclick="overview()">My progress</button>
+      <button id="progressLink" aria-label="My progress" title="My progress" onclick="overview()">My progress</button>
       <button id="menu" aria-label="Navigation" aria-controls="primaryNav" aria-expanded="false"></button>
     </div>
   </div>
 </header>
 <section id="welcome" hidden>
+  <div class="scenery" aria-hidden="true">
+    <div class="panorama"></div>
+    <div class="drifter"><img alt="" width="85" height="112" src="assets/balloon.svg"></div>
+    <div class="swifts"><i></i><i></i><i></i></div>
+  </div>
   <div class="wrap">
     <div class="examLabel">GATE CSE</div>
-    <h1>Plan your <em>GATE</em> journey</h1>
-    <p>Choose a study plan and build a timetable that fits your day.</p>
+    <h1>Plan your <em>GATE<svg aria-hidden="true" viewBox="0 0 142 14"><path pathLength="1" d="M3 11 Q72 -1 139 7"/></svg></em> journey</h1>
+    <p>Build a personal timetable around your exam date and study hours.</p>
+    <div class="welcomeActions row"></div>
+    <button id="motionToggle" aria-label="Pause animations"></button>
   </div>
 </section>
 <main class="wrap">
@@ -84,5 +93,5 @@
 <div id="grid"></div>
 <footer><span>GateGrid · Progress is saved in this browser</span> <button onclick="sources()">Official references</button></footer></main>
 <dialog aria-labelledby="dialogTitle"><div class="row top"><div id="tag"></div><button aria-label="Close" onclick="modal.close()" id="close"></button></div><div id="body"></div></dialog>
-<script src="exam.js"></script><script src="data.js"></script><script src="syllabus.js"></script><script src="icons.js"></script><script src="recall.js"></script><script src="lessons.js"></script><script src="learn.js"></script><script src="schedules.js"></script><script src="timetable.js"></script><script src="planner.js"></script><script src="plans.js"></script><script src="calendar.js"></script><script src="flow.js"></script><script src="app.js"></script>
+<script src="exam.js"></script><script src="data.js"></script><script src="syllabus.js"></script><script src="icons.js"></script><script src="recall.js"></script><script src="lessons.js"></script><script src="learn.js"></script><script src="schedules.js"></script><script src="timetable.js"></script><script src="planner.js"></script><script src="plans.js"></script><script src="calendar.js"></script><script src="flow.js"></script><script src="experience.js"></script><script src="focus.js"></script><script src="app.js"></script>
 </body></html>
