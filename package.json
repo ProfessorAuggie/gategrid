@@ -2,8 +2,9 @@
   "name": "gategrid",
   "version": "1.0.0",
   "private": true,
-  "description": "Master GATE Computer Science with structured learning roadmaps, syllabus coverage and progress tracking.",
+  "description": "Build a personalized GATE CSE study timetable with daily topics, practice questions, mock exams and progress tracking.",
   "scripts": {
+    "dev": "node scripts/serve.mjs",
     "build": "node scripts/build.cjs",
     "lint": "eslint .",
     "typecheck": "tsc -p jsconfig.json",

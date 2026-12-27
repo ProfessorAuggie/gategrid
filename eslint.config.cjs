@@ -3,7 +3,7 @@ const globals = require('globals')
 module.exports = [
   { ignores: ['dist/**'] },
   js.configs.recommended,
-  { files: ['**/*.cjs'], languageOptions: { globals: globals.node } },
+  { files: ['**/*.cjs', '**/*.mjs'], languageOptions: { globals: globals.node } },
   {
     files: ['*.js'],
     languageOptions: { sourceType: 'script', globals: globals.browser },

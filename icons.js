@@ -27,3 +27,20 @@ Object.assign(paths,{
  list:'M8 6h13M8 12h13M8 18h13M3 6h.5M3 12h.5M3 18h.5'
 })
 paths.calendar='M3 5h18v16H3zM3 10h18M8 2v6m8-6v6M7 14h3m4 0h3M7 17h3'
+
+Object.assign(paths, {
+ cap:'M2 9l10-5 10 5-10 5zM6 11v6q6 5 12 0v-6M22 9v7',
+ moon:'M21 13a9 9 0 1 1-10-10A7 7 0 0 0 21 13Z',
+ chevron:'m6 9 6 6 6-6',
+ back:'M20 12H4m7-7-7 7 7 7',
+ chart:'M4 20v-8m7 8V4m7 16V9',
+ clock:'M21.5 12a9.5 9.5 0 1 1-19 0 9.5 9.5 0 0 1 19 0ZM12 6.5V12l4 2.5',
+ compare:'M7 3 3 7l4 4M3 7h17M17 13l4 4-4 4m4-4H4',
+ crown:'m2 6 5 4.5L12 4l5 6.5L22 6l-2.5 11h-15L2 6Zm3 14h14',
+ download:'M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5',
+ tune:'M4 7h6m4 0h6M4 17h10m4 0h2M14 7a2 2 0 1 1-4 0 2 2 0 0 1 4 0ZM18 17a2 2 0 1 1-4 0 2 2 0 0 1 4 0Z',
+ check:'m5 12 5 5 10-10',
+ plus:'M5 12h14M12 5v14',
+ minus:'M5 12h14',
+ menu:'M3 6h18M3 12h18M3 18h18'
+})

@@ -1,0 +1,254 @@
+const planArt = (id) => `<span aria-hidden="true" class="illustration ${id}"></span>`
+
+function choosePlan() {
+  const action = (id) =>
+    config?.plan === id ? 'Open timetable' : savedPlan(id) ? 'Resume plan' : 'Customize plan'
+  const destination = (id) => (config?.plan === id ? '#calendar' : '#setup/' + id)
+  $('#learn').innerHTML = `
+  <section class="chooser">
+   <div class="chooseHeading">
+    <h2>Choose your plan</h2>
+    <button onclick="comparePlans()">${icon('compare')} Compare plans</button>
+   </div>
+   <div class="planCards">
+    ${Object.entries(plans)
+      .filter(([id]) => id !== 'original')
+      .map(
+        ([id, info]) => `
+     <a class="planCard ${id}" href="${destination(id)}">
+      <div class="cardTop">${planArt(id)}<span class="tag">${info.label}</span></div>
+      <h3>${info.duration}</h3>
+      <p>${info.about}</p>
+      <span class="load row">${icon('clock')}${info.load}</span>
+      <span class="action row">${action(id)} ${icon('arrow')}</span>
+     </a>`
+      )
+      .join('')}
+   </div>
+   <a class="specialCard" href="${destination('original')}">
+    ${planArt('original')}
+    <div class="specialText">
+      <div class="specialLabel">${icon('crown')} Special edition</div>
+      <h3>1 Year <span>·</span> Curated Plan</h3>
+      <p>${plans.original.about}</p>
+    </div>
+    <span class="primary row">${savedPlan('original') ? action('original') : 'Explore plan'} ${icon('arrow')}</span>
+   </a>
+  </section>`
+}
+
+function comparePlans() {
+  show(
+    'GATE CSE',
+    'Compare study plans',
+    `
+  <div class="comparison">
+   ${Object.entries(plans)
+     .map(
+       ([id, info]) => `
+    <a href="#setup/${id}">
+     ${planArt(id)}
+     <div><strong>${info.name}</strong>
+     <div>${info.audience}</div>
+     <b>${info.load} suggested</b></div>
+     ${icon('arrow')}
+    </a>`
+     )
+     .join('')}
+  </div>
+  <p class="fine">Select a plan to adjust your dates, study days and hours. Timetables are saved separately for each plan.</p>`
+  )
+}
+
+function setup(plan) {
+  const saved = savedPlan(plan)
+  const info = plans[plan]
+  const back = saved?.mode === 'exam'
+  const weekdaysInOrder = [1, 2, 3, 4, 5, 6, 0]
+  const fromCalendar = config?.plan === plan
+  $('#learn').innerHTML = `
+ <div class="setupPage">
+  <a class="row backLink" href="${fromCalendar ? '#calendar' : '#plans'}">${icon('back')}${fromCalendar ? 'My timetable' : 'Study plans'}</a>
+  <div class="setupHeading">
+   ${planArt(plan)}
+   <div>
+    <div class="stage">${info.name}</div>
+    <h1>${fromCalendar ? 'Edit your timetable' : 'Customize your timetable'}</h1>
+   </div>
+  </div>
+  ${
+    plan === 'original'
+      ? `<div class="curation">
+    <strong>Curated by Vaibhav Kushwaha</strong>
+    <p>Follow the original 328-day topic sequence and nine revision and test rounds. GateGrid adds 37 days of final practice from the standard annual plan. Your dates and hours set the pace.</p>
+   </div>`
+      : ''
+  }
+  <form id="setup">
+   <article class="preferences">
+    <h2>Study schedule</h2>
+    <fieldset>
+     <legend>Plan around</legend>
+     <div class="anchorMode">
+      <label><input type="radio" name="mode" value="start" ${back ? '' : 'checked'}><span>Start date</span></label>
+      <label><input type="radio" name="mode" value="exam" ${back ? 'checked' : ''}><span>Exam date</span></label>
+     </div>
+    </fieldset>
+    <div class="dateFields">
+      <label>Start date<input type="date" name="start" min="1901-01-01" max="9998-12-31" required></label>
+      <label>Finish by <span>(optional)</span><input type="date" name="finish" min="1901-01-01" max="9999-12-31"></label>
+      <label>Exam date<input type="date" name="exam" min="1902-01-01" max="9999-12-31" required></label>
+    </div>
+    <p class="fine" id="modeHint"></p>
+    <fieldset>
+     <legend>Study days</legend>
+     <div class="week">${weekdaysInOrder
+       .map(
+         (d) => `
+       <label><input type="checkbox" name="week" value="${d}" ${!saved || saved.week.includes(d) ? 'checked' : ''}><span>${weekdays[d]}</span></label>`
+       )
+       .join('')}
+     </div>
+    </fieldset>
+    <div class="dateFields">
+     <label>Daily study time
+      <select name="hours" required>${Array.from({ length: 23 }, (_, i) => 1 + i / 2)
+        .map((n) => `<option value="${n}">${n} ${n === 1 ? 'hour' : 'hours'}</option>`)
+        .join('')}
+      </select>
+     </label>
+     <label>Start studying at<input name="time" type="time" required></label>
+    </div>
+    <p class="fine">We suggest ${info.load} for this plan. Choose your available study time, excluding breaks.</p>
+   </article>
+   <article class="previewPanel">
+    <div class="row previewTitle">${icon('calendar')}<h2>Timetable preview</h2></div>
+    <div id="estimate" aria-live="polite"></div>
+    <button class="primary" type="submit">${saved ? 'Save timetable' : 'Create timetable'} ${icon('arrow')}</button>
+    <p class="fine saveText">${saved ? 'Matching tasks keep their progress.' : 'Saved in this browser. You can edit your plan anytime.'}</p>
+   </article>
+  </form>
+ </div>`
+  const form = $('#setup')
+  const fields = form.elements
+  fields.start.value = saved?.start || iso(todayUTC())
+  fields.exam.value = saved?.exam || ''
+  fields.finish.value = saved?.finish || ''
+  fields.hours.value = saved?.hours || info.hours
+  fields.time.value = saved?.time || '08:00'
+
+  function estimate() {
+    const backwards = fields.mode.value === 'exam'
+    for (const name of ['start', 'finish', 'exam']) {
+      const field = fields[name]
+      field.parentElement.hidden = field.disabled = backwards !== (name === 'exam')
+    }
+    $('#modeHint').textContent = backwards
+      ? 'Your plan counts back from the day before your exam.'
+      : 'Leave the finish date blank for the full plan, or set an earlier deadline.'
+    const out = $('#estimate')
+    const submit = form.querySelector('[type=submit]')
+    submit.disabled = true
+    function invalid(message) {
+      out.innerHTML = `<p class="unavailable">${message}</p>`
+    }
+    if (!form.checkValidity()) return invalid('Enter a valid date and study time to preview your plan.')
+    const data = new FormData(form)
+    const draft = {
+      version: 2,
+      plan,
+      mode: fields.mode.value,
+      start: data.get('start'),
+      finish: data.get('finish'),
+      exam: data.get('exam'),
+      hours: Number(data.get('hours')),
+      time: data.get('time'),
+      week: data.getAll('week').map(Number)
+    }
+    if (!draft.week.length) return invalid('Select at least one study day.')
+    if (draft.finish && draft.finish <= draft.start)
+      return invalid('Choose a finish date after your start date.')
+    if (timeInMinutes(draft.time) + draft.hours * 60 > 1440)
+      return invalid('Your study session runs past midnight. Start earlier or choose fewer hours.')
+    const days = makePlan(draft)
+    if (!days.size)
+      return invalid(
+        'There isn’t enough time to fit the activities. Add study days or hours, or choose a later finish date.'
+      )
+    const dates = [...days.keys()]
+    const tasks = [...days.values()].flat()
+    const count = tasks.filter((t) => t.title === 'Full mock').length
+    const first = dates.find((d) => days.get(d).length)
+    const busy = dates.filter((d) => days.get(d).length).length
+    const short = busy * draft.hours < info.hours * (plan === 'original' ? 365 : info.days) * 0.65
+    const warnings = []
+    if (first < todayUTC())
+      warnings.push(
+        'This plan starts in the past. Adjust your dates or choose a shorter plan to start later.'
+      )
+    if (short) warnings.push('This is a condensed schedule. Allow extra time for difficult topics.')
+    if (draft.hours < 4) warnings.push('Short timed papers replace full mocks to leave time for review.')
+    out.innerHTML = `
+    <div class="period">${fmt(dates[0])} – ${fmt(dates.at(-1))}</div>
+    <div class="planNumbers">
+     <div><strong>${busy}</strong>Study days</div>
+     <div><strong>${hours(timeOf(tasks))}</strong>Total time</div>
+     <div><strong>${count}</strong>Full mocks</div>
+    </div>
+    <h3>First study day</h3>
+    <div class="sample">${days
+      .get(first)
+      .map(
+        (t) =>
+          `<div><time>${t.startTime === undefined ? 'Reminder' : clockTime(t.startTime)}</time><span>${taskName(t)}</span></div>`
+      )
+      .join('')}</div>
+    ${warnings.map((w) => `<p class="warning">${w}</p>`).join('')}
+    <details><summary>View study phases</summary>${phases(days)}</details>`
+    submit.disabled = false
+    return { draft, dates }
+  }
+  form.oninput = estimate
+  form.onsubmit = (e) => {
+    e.preventDefault()
+    const preview = estimate()
+    if (!preview) return
+    const { draft, dates } = preview
+    if (config) archive(config)
+    config = { ...draft, checked: saved?.checked || {} }
+    localStorage.setItem(plannerKey, JSON.stringify(config))
+    selected =
+      fromCalendar && dates.includes(selected)
+        ? selected
+        : dates.includes(todayUTC())
+          ? todayUTC()
+          : dates[0]
+    sessionStorage.selectedPlanDay = selected
+    location.hash = 'calendar'
+  }
+  estimate()
+}
+
+function phases(days) {
+  const ranges = new Map()
+  for (const [date, tasks] of days) {
+    for (const t of tasks) {
+      const group = t.extension
+        ? 'Final practice and mocks'
+        : t.c != null
+          ? t.title.includes('Round')
+            ? 'Revision and tests · ' + t.title.split(' · ')[1]
+            : courses[t.c][0]
+          : t.group
+      if (!group || group === 'Weekly review') continue
+      if (!ranges.has(group)) ranges.set(group, [date, date])
+      ranges.get(group)[1] = date
+    }
+  }
+  const day = (d) => fmt(d, { day: 'numeric', month: 'short' })
+  return `<ol class="phases">${Array.from(
+    ranges,
+    ([title, [start, end]]) =>
+      `<li><b>${day(start)}${start === end ? '' : ' – ' + day(end)}</b>${title}</li>`
+  ).join('')}</ol>`
+}

@@ -14,6 +14,7 @@ if (base) {
   html = html.replaceAll('content="share.png"', 'content="' + url.origin + '/share.png"')
 }
 fs.mkdirSync(output,{recursive:true})
+fs.cpSync('assets', path.join(output,'assets'), {recursive:true})
 for (const file of files) fs.copyFileSync(file,path.join(output,file))
 fs.writeFileSync(path.join(output,'index.html'),html)
 console.log('GateGrid static site built in dist/')

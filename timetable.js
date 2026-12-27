@@ -23,11 +23,31 @@ rounds.forEach((rows,r)=>rows.forEach(([date,c,n,end=date])=>{
 }))
 
 const plans={
- revision:{name:'1 month · Revision',days:31,load:'8–9 hours daily',about:'For students who have covered the syllabus once. Daily topic review, mock tests and error analysis.'},
- intensive:{name:'3 months · Intensive',days:92,load:'7 hours daily',about:'For students with core CS basics. Focus on concepts, previous papers and weekly topic tests.'},
- structured:{name:'6 months · Structured',days:184,load:'5 hours daily',about:'Build foundations in stages, revisit earlier subjects and finish with two revision rounds. Allow longer weekends.'},
- original:{name:'Vaibhav Kushwaha’s original timetable',days:328,load:'Variable hours by topic',about:'Detailed topic timings and nine revision and test rounds. Ends before the final 37 days of exam preparation.'},
- annual:{name:'Complete 1-year preparation plan',days:365,load:'3–4 hours weekdays · 6 hours weekends',about:'Monthly subject goals, three revision rounds and a daily mock phase through the final month.'}
+ revision:{
+  name:'1 Month · Revision',duration:'1 Month',label:'Revision',months:1,days:31,hours:8,load:'8–9 hrs/day',
+  about:'Revise key topics, take daily mocks and review mistakes.',
+  audience:'You’ve covered the syllabus once and want exam practice.'
+ },
+ intensive:{
+  name:'3 Months · Intensive',duration:'3 Months',label:'Intensive',months:3,days:92,hours:7,load:'7 hrs/day',
+  about:'Study core topics, solve past papers and take weekly tests.',
+  audience:'You know the basics and can commit to longer study days.'
+ },
+ structured:{
+  name:'6 Months · Balanced',duration:'6 Months',label:'Balanced',months:6,days:184,hours:5,load:'5 hrs/day',
+  about:'Build strong fundamentals with regular practice and revision.',
+  audience:'You want time for concepts, practice and two revision rounds.'
+ },
+ annual:{
+  name:'1 Year · Comprehensive',duration:'1 Year',label:'Comprehensive',months:12,days:365,hours:4,load:'3–4 hrs/day',
+  about:'Cover the full syllabus with three rounds of revision.',
+  audience:'You’re starting out and want monthly goals and three revision rounds.'
+ },
+ original:{
+  name:'1 Year · Curated Plan',duration:'1 Year',label:'Curated',months:12,days:328,hours:4,load:'4 hrs/day',
+  about:'Follow Vaibhav Kushwaha’s topic-by-topic timetable with nine rounds of revision and tests.',
+  audience:'You want Vaibhav Kushwaha’s specific topic order and spaced revision rounds.'
+ }
 }
 const reviewSubjects={
  'Maths':[0],'Discrete maths':[0],'Data structures':[3],'Digital logic':[1],
@@ -96,7 +116,11 @@ function buildDays(plan){
  }
  return result
 }
-function makePlan({plan='original',start,week,finish,exam,mode='start'}){
+function makePlan(draft) {
+ return draft.version===2 ? personalizedPlan(draft) : legacyPlan(draft)
+}
+// Existing browser saves keep their original dates and task IDs until edited.
+function legacyPlan({plan='original',start,week,finish,exam,mode='start'}){
  const dates=[],length=plans[plan].days,original=plan==='original'
  const back=mode==='exam'
  const anchor=back?Date.parse(exam)-(original?38:1)*dayMs:Date.parse(start)

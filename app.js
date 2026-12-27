@@ -1,6 +1,43 @@
 const $=s=>document.querySelector(s),modal=$('dialog'),content=$('#body'),search=$('input'),filter=$('select')
-const pages=['Syllabus','Practice','Past papers','Saved','Study path','Calendar'],routes=['syllabus','practice','papers','saved','path','calendar']
+const routes=['syllabus','practice','papers','saved','path','calendar','plans','setup']
 const root=document.documentElement
+$('#resourceBtn').insertAdjacentHTML('beforeend',icon('chevron'))
+$('#progressLink').insertAdjacentHTML('afterbegin',icon('chart'))
+$('.examLabel').insertAdjacentHTML('afterbegin',icon('cap'))
+$('#menu').innerHTML=icon('menu')
+const resourceMenu=$('#resourceLinks'),nav=$('nav')
+resourceMenu.querySelectorAll('a').forEach((a,i)=>a.insertAdjacentHTML('afterbegin',icon(['tree','Practice','layers','Bookmarks','code'][i])))
+function toggleResources(open) {
+ resourceMenu.hidden=!open
+ $('#resourceBtn').setAttribute('aria-expanded',String(open))
+}
+function toggleNav(open) {
+ nav.classList.toggle('open',open)
+ $('#menu').setAttribute('aria-expanded',String(open))
+ $('#menu').innerHTML=icon(open?'close':'menu')
+ if(!open)toggleResources(false)
+}
+$('#menu').onclick=e=>{
+ e.stopPropagation()
+ toggleNav(!nav.classList.contains('open'))
+}
+$('#resourceBtn').onclick=()=>toggleResources(resourceMenu.hidden)
+document.addEventListener('click',e=>{
+ if(!(e.target instanceof Element))return
+ if(!e.target.closest('.resources'))toggleResources(false)
+ if(!e.target.closest('header')||e.target.closest('a,#progressLink'))toggleNav(false)
+})
+document.addEventListener('keydown',e=>{
+ if(e.key!=='Escape'||modal.open)return
+ if(!resourceMenu.hidden){
+  toggleResources(false)
+  $('#resourceBtn').focus()
+ } else if(nav.classList.contains('open')){
+  toggleNav(false)
+  $('#menu').focus()
+ }
+})
+
 function theme(){
  const dark=root.dataset.theme==='dark'
  $('#theme').innerHTML=icon(dark?'sun':'moon')
@@ -40,8 +77,9 @@ function bookmark(i){
  save()
 }
 function route(){
- page=routes.indexOf(location.hash.slice(1))
- if(page<0)page=4
+ page=routes.indexOf(location.hash.slice(1).split('/')[0])
+ if(page<0)page=/^#(lesson|flow)-/.test(location.hash)?4:6
+ if(page===7&&!Object.hasOwn(plans,location.hash.split('/')[1]||''))page=6
  search.value=filter.value=''
  render()
  window.scrollTo(0,0)
@@ -54,7 +92,13 @@ function groupMatches(i,j){
 }
 function render(){
  disposeFlow()
- $('nav').innerHTML=[4,5,0,1,2,3].map(n=>`<button ${page===n?'aria-current="page"':''} onclick="location.hash='${routes[n]}'">${icon(['book','Practice','layers','Bookmarks','tree','calendar'][n])}${pages[n]}</button>`).join('')
+ const active=page===7?'plans':routes[page]
+ nav.querySelectorAll('a').forEach(a=>{
+  if(a.hash==='#'+active)a.setAttribute('aria-current','page')
+  else a.removeAttribute('aria-current')
+ })
+ $('#resourceBtn').classList.toggle('active',!!resourceMenu.querySelector('[aria-current]'))
+ $('#welcome').hidden=page!==6
  const completed=subjects.reduce((sum,_,i)=>sum+done(i),0)
  const list=localStorage.gategridLayout==='list'
  $('#grid').classList.toggle('list',list&&page!==2)
@@ -71,6 +115,8 @@ function render(){
  $('#hero').hidden=page!==4||inside||flow!==null
  $('#learn').hidden=!learning
  $('.toolbar').hidden=$('#grid').hidden=learning
+ if(page===6)return choosePlan()
+ if(page===7)return setup(location.hash.split('/')[1])
  if(page===5)return calendar()
  if(flow!==null)return flowPage(flow)
  if(learning){
@@ -137,7 +183,13 @@ function mark(box,i,j,k){
  save()
 }
 function overview(){
- show('Syllabus tracker','Your progress',subjects.map(([name],i)=>`<button class="link" onclick="study(${i},true)">${name}<span>${done(i)} / ${counts[i]}</span>${bar(pct(i))}</button>`).join(''))
+ const plan=config&&makePlan(config)
+ const tasks=plan?[...plan.values()].flat():[]
+ const completed=tasks.filter(t=>config.checked[t.id]).length
+ const planProgress=tasks.length?
+  `<a class="link" href="#calendar">Timetable tasks<span>${completed} / ${tasks.length}</span>${bar(100*completed/tasks.length)}</a>`:
+  '<a class="link" href="#plans">Choose a study plan →</a>'
+ show('GATE CSE','My progress',planProgress+'<h3>Syllabus topics</h3>'+subjects.map(([name],i)=>`<button class="link" onclick="study(${i},true)">${name}<span>${done(i)} / ${counts[i]}</span>${bar(pct(i))}</button>`).join(''))
 }
 const link=(url,name)=>`<a class="row" target="_blank" rel="noopener" href="${url}">${name} ${icon('external')}</a>`
 function sources(){
@@ -188,6 +240,9 @@ $('.filter').insertAdjacentHTML('beforeend',icon('filter')+'<span id="filterText
 $('#close').innerHTML=icon('close')
 $('#source').insertAdjacentHTML('afterbegin',icon('book'))
 
+modal.addEventListener('click',e=>{
+ if(e.target.closest('a[href^="#"]'))modal.close()
+})
 search.oninput=filter.onchange=render
 window.onhashchange=()=>{modal.close();route()}
 window.onkeydown=e=>{

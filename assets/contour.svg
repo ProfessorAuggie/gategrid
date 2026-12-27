@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 280">
+  <defs>
+    <path id="line" d="M-170 110C-150 30-77 15-27-38S32-158 112-137C176-121 129-31 196 4S280-6 320-101" fill="none" stroke="#b7dac8" stroke-width="1" vector-effect="non-scaling-stroke"/>
+    <g id="set">
+      <use href="#line"/><use href="#line" y="10"/><use href="#line" y="20"/><use href="#line" y="30"/><use href="#line" y="40"/><use href="#line" y="50"/>
+    </g>
+  </defs>
+  <g transform="translate(96 40) rotate(13)"><use href="#set" y="-120"/><use href="#set" y="-60"/><use href="#set"/><use href="#set" y="60"/><use href="#set" y="120"/><use href="#set" y="180"/><use href="#set" y="240"/><use href="#set" y="300"/><use href="#set" y="360"/></g>
+</svg>

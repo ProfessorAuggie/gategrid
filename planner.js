@@ -1,0 +1,137 @@
+// UTC midnight represents a calendar day in the student's local time zone.
+// Move by calendar months, clamping the day for shorter months.
+function shiftMonths(timestamp, months) {
+  const date = new Date(timestamp)
+  const y = date.getUTCFullYear(),
+    m = date.getUTCMonth() + months
+  const last = new Date(Date.UTC(y, m + 1, 0)).getUTCDate()
+  return Date.UTC(y, m, Math.min(last, date.getUTCDate()))
+}
+
+function studyDates({ plan, start, finish, exam, week, mode }) {
+  const months = plans[plan].months
+  const backwards = mode === 'exam'
+  const startDay = backwards ? shiftMonths(Date.parse(exam), -months) : Date.parse(start)
+  let until = backwards ? Date.parse(exam) : shiftMonths(startDay, months)
+  if (!backwards && finish) until = Math.min(until, Date.parse(finish) + dayMs)
+  const dates = []
+  for (let d = startDay; d < until; d += dayMs) {
+    if (week.includes(new Date(d).getUTCDay())) dates.push(d)
+  }
+  return dates
+}
+
+// Keep the authored 328-day sequence intact. The extension is taken from
+// the final five weeks and two days of the standard one-year timetable.
+function studySequence(plan) {
+  if (plan !== 'original') return buildDays(plan)
+  const core = template.map((tasks, day) =>
+    tasks.map((task, index) => ({ ...task, id: day + '-' + index }))
+  )
+  const extension = buildDays('annual').slice(-(plans.annual.days - core.length))
+  return core.concat(
+    extension.map((tasks) => tasks.map((t) => ({ ...t, id: 'final-' + t.id, extension: true })))
+  )
+}
+
+// Consolidate recurring daily activities when several study days share a date.
+// Subject-specific parts of the curated course retain their original IDs.
+function consolidate(tasks) {
+  const seen = new Set()
+  return tasks.filter((task) => {
+    if (task.c !== undefined) return true
+    const kind = task.id.split('-').at(-1)
+    const key = ['learn', 'test', 'review'].includes(kind)
+      ? kind + '|' + task.title + '|' + task.subject
+      : kind
+    if (seen.has(key)) return false
+    seen.add(key)
+    return true
+  })
+}
+
+function timeInMinutes(time) {
+  const [h, m] = time.split(':').map(Number)
+  return h * 60 + m
+}
+
+function clockTime(minutes) {
+  const hour = Math.floor(minutes / 60)
+  return (
+    (hour % 12 || 12) + ':' + String(minutes % 60).padStart(2, '0') + (hour % 24 < 12 ? ' am' : ' pm')
+  )
+}
+
+// Give every activity at least five minutes, then use the template's
+// proportions to divide the remaining time. Reserve three hours for full mocks.
+function allocateTime(tasks, minutes, start) {
+  if (!tasks.length) return
+  const mock = tasks.find((t) => t.id.endsWith('-mock'))
+  const full = mock && minutes >= 240 && minutes >= 180 + (tasks.length - 1) * 5
+  if (mock && !full) mock.title = 'Timed practice from a past paper'
+  const flexible = tasks.filter((t) => !full || t !== mock)
+  const budget = (minutes - (full ? 180 : 0)) / 5
+  const weight = (task) =>
+    task.minutes || (task.type === 'Test' ? 60 : task.type === 'Revision' ? 20 : 45)
+  const sum = flexible.reduce((total, t) => total + weight(t), 0)
+  let assigned = 0,
+    cumulative = 0,
+    time = start
+  for (const task of tasks) {
+    task.startTime = time
+    if (full && task === mock) {
+      task.minutes = 180
+    } else {
+      cumulative += weight(task)
+      const portion = Math.round(((budget - flexible.length) * cumulative) / sum)
+      task.minutes = (1 + portion - assigned) * 5
+      assigned = portion
+    }
+    time += task.minutes
+  }
+}
+
+function personalizedPlan(draft) {
+  const dates = studyDates(draft)
+  const start = timeInMinutes(draft.time)
+  const minutes = draft.hours * 60
+  if (
+    dates.length < 2 ||
+    !Number.isFinite(start) ||
+    !Number.isInteger(minutes / 5) ||
+    minutes < 60 ||
+    minutes > 720 ||
+    start + minutes > 1440
+  )
+    return new Map()
+  const source = studySequence(draft.plan)
+  const days = new Map(dates.map((date) => [date, []]))
+  // Keep the lighter final checklist separate even on a compressed schedule.
+  source.forEach((tasks, n) => {
+    const slot = Math.floor((n * (dates.length - 1)) / (source.length - 1))
+    days.get(dates[slot]).push(...tasks)
+  })
+  for (const [index, date] of dates.entries()) {
+    const tasks = consolidate(days.get(date))
+    const last = index === dates.length - 1
+    const sunday = date + ((7 - new Date(date).getUTCDay()) % 7) * dayMs
+    if (tasks.length && !last && dates[index + 1] > sunday && draft.plan !== 'original') {
+      tasks.push({
+        id: 'weekly-' + index,
+        title: 'Review this week’s error log',
+        group: 'Weekly review',
+        type: 'Revision'
+      })
+    }
+    if (tasks.length * 5 > minutes) return new Map()
+    if (last) {
+      // The two reminders shouldn't become timed study sessions.
+      tasks[0].startTime = start
+      tasks[0].minutes = 30
+    } else {
+      allocateTime(tasks, minutes, start)
+    }
+    days.set(date, tasks)
+  }
+  return days
+}

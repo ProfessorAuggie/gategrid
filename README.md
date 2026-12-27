@@ -2,7 +2,7 @@
 
 **Your preparation. Connected.**
 
-A browser-based study tracker for the ten CS sections and General Aptitude. The site groups the syllabus into 156 checklist items with 57 revision notes and self-checks, 33 original quiz questions and links to six past papers and answer keys. Progress, quiz scores and saved subjects are local to the current browser and site origin.
+Build a personalized GATE CSE timetable and track study sessions across ten CS sections and General Aptitude. The site groups the syllabus into 156 checklist items with 57 revision notes and self-checks, 33 original quiz questions and links to six past papers and answer keys. Progress, quiz scores and saved subjects are local to the current browser and site origin.
 
 ## Sources
 
@@ -14,7 +14,7 @@ GateGrid is independent. Topic groupings, counts, notes, checks and quizzes are 
 
 ## Run and deploy
 
-The browser app uses plain JavaScript and has no runtime dependencies. Use Node.js 22 or 24 and run `npm ci`, `npm run lint`, `npm run typecheck`, `npm test` and `npm run build`. Preview with `python3 -m http.server 3000 --directory dist` at http://localhost:3000.
+The browser app uses plain JavaScript and has no runtime dependencies. Use Node.js 22 or 24 and run `npm ci`, `npm run lint`, `npm run typecheck`, `npm test` and `npm run build`. Run `npm run dev` for a local source preview at http://localhost:3000 or `python3 -m http.server 3000 --directory dist` to check the production build.
 
 Vercel uses the repository root, the **Other** preset and the build and output settings in vercel.json. For absolute social image URLs, the build uses SITE_URL (a full origin such as https://example.org), then VERCEL_PROJECT_PRODUCTION_URL or VERCEL_URL. Without a deployment hostname the image stays relative.
 
@@ -28,11 +28,11 @@ The exam.js configuration identifies the verified syllabus year, organizing inst
 
 Each row of syllabus.js maps to one revision note in data.js and one exercise in recall.js. Keep indices stable when editing or migrate local progress. Earlier versions tracked entire groups. Opening this version credits every item in a previously completed group.
 
-The interface uses system fonts and remembers the selected light or dark theme and grid or list layout in local storage.
+The interface uses a locally hosted copy of DM Sans (see `assets/DM-Sans-LICENSE.txt`) and remembers the selected light or dark theme and grid or list layout in local storage.
 
 ## Guided study
 
-The default study path branches into programming and data, computer systems, and theory and languages. General Aptitude can be studied throughout. This is a suggested order, not an official prerequisite graph. The Syllabus tab keeps the official section ordering.
+The study path under Resources branches into programming and data, computer systems, and theory and languages. General Aptitude can be studied throughout. This is a suggested order, not an official prerequisite graph. The Syllabus tab keeps the official section ordering.
 
 Each of the 57 study groups has one worked example in lessons.js. Each entry is a prompt followed by three pairs of display text and explanation, separated by pipes. The navigator in learn.js uses the same indices as syllabus.js. A lesson URL such as #lesson-3-4 opens trees and heaps directly.
 
@@ -40,13 +40,28 @@ The last lesson, walkthrough steps and scratch work are saved in this browser. O
 
 ## Personal preparation calendar
 
-Open `#calendar` to choose 31 days of revision, 92 days of intensive study, 184 days of structured preparation or one of two annual plans. Vaibhav Kushwaha’s original covers 328 days with nine revision and test rounds. The complete annual template covers 365 days. Existing calendars without a plan ID use the original template.
+The home page (`#plans`) offers five choices. Select **Compare plans** to see the recommended pace for each one.
 
-Start from a selected date or schedule backwards from an exam. The four new templates finish with a light checklist on exam eve even when that weekday is normally excluded. The original leaves at least 37 days clear before the exam. Forward scheduling can combine days to meet a deadline. Daily estimates exclude untimed tasks and assume 2½ hours per full mock analysis.
+| Plan | Typical daily time | Focus |
+| --- | --- | --- |
+| 1 month | 8–9 hours | Revision, timed papers and mistake analysis |
+| 3 months | 7 hours | Core concepts, previous papers and weekly tests |
+| 6 months | 5 hours | Fundamentals, practice and two rounds of revision |
+| 1 year | 3–4 hours | Full syllabus and three rounds of revision |
+| 1 year, curated | 4 hours | Vaibhav Kushwaha’s topic order and nine rounds of revision and tests, followed by a GateGrid practice phase |
 
-The four newer templates are in schedules.js, with each document row mapped to its length and related lessons. Dated assignments take precedence over general guidance. When two mocks are listed in a five-day block, the first and third days are used. Mock tasks link to past papers.
+Students can pick a start date and optional earlier deadline, or count back from an exam date. Set study days, hours and local start time. The preview includes the date range, workload, mocks, first study day and subject phases. Choose **Create timetable** to save, then use **My timetable** (`#calendar`) to select dates, check off tasks, open lessons and download an ICS file.
 
-Settings and checklists are saved per plan in this browser. The ICS export is a snapshot with one all-day event per active date. Run `node tests/calendar.test.cjs` to verify all five schedules.
+The planner uses calendar months and honors rest days, including near the exam. With fewer available days it combines adjacent assignments and consolidates repeated daily practice. Study times exclude breaks. A full mock takes three hours. With less than four hours available, the planner schedules a shorter timed paper to allow for review. The last available day is for short notes, checking documents and getting rest. A condensed timetable is a suggested pace, not an assurance of syllabus mastery.
+
+### Maintaining the five templates
+
+- Edit the four standard templates in `schedules.js`. A row contains a day count, focus, assessment and subject/lesson references. The source lengths are 31, 92, 184 and 365 days. The scheduler fits them to each student's calendar.
+- The curated plan in `timetable.js` uses `courses`, `blocks` and `rounds`. In each course, a study row contains the start and end dates (MMDD on the non-leap reference calendar), topic, total minutes and lesson index. A single date means a review.
+- `studySequence` in `planner.js` appends the last 37 days of the annual template. The UI labels those tasks as the GateGrid extension. Study lengths in the templates act as weights for allocating the student's daily time.
+- Existing calendars keep their original dates and task IDs until edited. New plans store the schedule settings and checked tasks locally for each plan. Edits keep matching checkboxes. The ICS download contains one timed event for each active date with the individual study times in the description. The older calendars export all-day events.
+
+Run `npm test` to check the templates, date boundaries, time limits, legacy storage, syllabus graphs and calendar exports.
 
 ## Subject flowcharts
 

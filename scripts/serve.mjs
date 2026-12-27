@@ -1,0 +1,32 @@
+// A dependency-free local preview of the same static files served by Vercel.
+import { createServer } from 'node:http'
+import { readFile } from 'node:fs/promises'
+import { extname } from 'node:path'
+
+const types = {
+  '.html': 'text/html; charset=utf-8',
+  '.js': 'text/javascript; charset=utf-8',
+  '.css': 'text/css; charset=utf-8',
+  '.svg': 'image/svg+xml',
+  '.png': 'image/png',
+  '.webp': 'image/webp',
+  '.ico': 'image/x-icon',
+  '.woff2': 'font/woff2',
+  '.webmanifest': 'application/manifest+json'
+}
+
+createServer(async (req, res) => {
+  const name = req.url.split('?')[0].slice(1) || 'index.html'
+  const type = types[extname(name)]
+  if (type && /^(assets\/)?[\w-]+\.[\w]+$/.test(name)) {
+    try {
+      const file = await readFile(new URL('../' + name, import.meta.url))
+      res.writeHead(200, { 'Content-Type': type })
+      return res.end(file)
+    } catch (err) {
+      if (err.code !== 'ENOENT') console.error(err)
+    }
+  }
+  res.writeHead(404)
+  res.end('Not found')
+}).listen(Number(process.env.PORT || 3000), '0.0.0.0')
