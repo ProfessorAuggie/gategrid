@@ -49,6 +49,7 @@ dialog:has(.accountPanel) { width:min(430px,94%) }
 .accountPanel button { justify-content:center; min-height:42px }
 .accountPanel button[data-mode] { color:var(--brand); font-size:14px; min-height:30px }
 .accountPanel button[data-mode=reset] { justify-self:end; margin-top:-8px }
+.accountPanel .privacyLink { justify-self:center; color:var(--body); font-size:13px; text-decoration:underline; text-underline-offset:3px }
 .accountPanel button:disabled { opacity:.65; cursor:wait }
 .authFeedback, #accountError { background:var(--pale); border-radius:9px; padding:10px 12px }
 @media (min-width:876px) and (max-width:1080px) {

@@ -52,12 +52,22 @@ test('source labels and downloads belong to the configured edition',()=>{
  assert.equal(runInNewContext(code.replace('syllabusYear = '+syllabusYear,'syllabusYear = 9999')).syllabusSource,undefined)
 })
 
+test('the privacy policy is a public page linked from the homepage and sign-in forms', () => {
+  const policy = read('privacy.html')
+  for (const file of ['index.html', 'js/account.js']) {
+    assert.match(read(file), /href="privacy\.html"/)
+  }
+  assert.match(policy, /<h1>Privacy policy<\/h1>/)
+  assert.match(policy, /href="mailto:/)
+  assert.doesNotMatch(policy, /<script[^>]+src=/)
+})
+
 test('all local page, stylesheet and manifest links resolve inside the site', () => {
   const { existsSync } = require('node:fs')
-  const html = read('index.html')
+  const html = read('index.html') + '\n' + read('privacy.html')
   const local = [...html.matchAll(/(?:href|src)="([^"#]+)"/g)]
     .map(m => m[1])
-    .filter(path => !path.startsWith('https://'))
+    .filter(path => !/^(https:\/\/|mailto:)/.test(path))
   const files = new Set([...local, ...JSON.parse(read('manifest.webmanifest')).icons.map(icon => icon.src)])
   for (const [, file] of html.matchAll(/(?:og:image|twitter:image)" content="([^"]+)"/g)) files.add(file)
   for (const file of files) {

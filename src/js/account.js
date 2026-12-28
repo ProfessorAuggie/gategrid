@@ -160,6 +160,7 @@ function authForm(mode, message = '', panel = null) {
     '<p role="status" class="authFeedback"></p><button type="submit" class="primary">' + action + icon('arrow') + '</button>' +
     (change ? '' : login ? '<button type="button" data-mode="signup">Create a free account</button>' :
       '<button type="button" data-mode="login">Back to sign in</button>') +
+    (allowGoogle ? '<a class="privacyLink" href="privacy.html" target="_blank" rel="noopener">Privacy policy</a>' : '') +
     '</form>'
   if (panel) panel.innerHTML = '<h2>' + (login ? 'Sign in to continue' : title) + '</h2>' + html
   else show('Student account', title, html)

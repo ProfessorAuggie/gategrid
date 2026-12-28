@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Privacy policy — GateGrid</title>
+<meta name="description" content="How GateGrid handles Google sign-in, study progress, calendar exports and requests to delete your account.">
+<link rel="icon" href="assets/icons/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="styles/base.css">
+<link rel="stylesheet" href="styles/header.css">
+<script>
+if (matchMedia('(prefers-color-scheme: dark)').matches) document.documentElement.dataset.theme = 'dark'
+</script>
+<style>
+  .wrap { max-width:720px }
+  header .row { justify-content:space-between; padding:18px 0 }
+  main { padding:clamp(36px,7vw,72px) 0 64px; overflow-wrap:anywhere }
+  h1 { margin:10px 0 16px }
+  h2 { margin:30px 0 8px; font-size:22px; line-height:1.3; letter-spacing:-.025em }
+  p { color:var(--body); font-size:16px; line-height:1.7 }
+  p + p { margin-top:12px }
+  time { color:var(--brand); font-weight:650; font-size:14px }
+  main a { text-decoration:underline; text-underline-offset:3px }
+  .intro { font-size:18px; padding-bottom:28px; border-bottom:1px solid var(--rule) }
+  .contact { margin-top:36px; padding:24px; background:var(--accent); border-radius:16px }
+  .contact h2 { margin-top:0 }
+  .contact p { color:var(--ink) }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap row">
+    <a class="brand" href="./"><img src="assets/icons/mark.svg" width="35" height="35" alt="">GateGrid</a>
+    <a href="./#plans">Study plans</a>
+  </div>
+</header>
+<main class="wrap">
+  <time datetime="2026-12-28">Updated 28 December 2026</time>
+  <h1>Privacy policy</h1>
+  <p class="intro">You can browse GateGrid’s GATE CSE study materials as a guest. Signing in lets you save a timetable and pick up your work on another device.</p>
+
+  <h2>Signing in with Google or email</h2>
+  <p>GateGrid uses Supabase to manage accounts. If you choose Google, Google shares your account identifier, email address and basic profile information, which can include your name and profile picture. Supabase stores this information to identify your account and sign you in. Your Google password stays with Google.</p>
+  <p>If you choose email and password, Supabase handles your credentials, verification and password resets. Your browser stores your session so you can stay signed in.</p>
+
+  <h2>What gets saved</h2>
+  <p>GateGrid saves your chosen plan, study days, dates and hours, completed tasks, syllabus progress, bookmarks and quiz scores in Supabase under your account. This lets GateGrid restore your timetable and show your progress across devices.</p>
+  <p>Guest progress, display preferences and lesson scratch work stay in your browser. When you first sign in, you can choose to copy guest progress into your account. Scratch work stays on the device even if you sign out. On a shared device, sign out and clear GateGrid’s site data to remove local copies.</p>
+
+  <h2>Who can see your data</h2>
+  <p>Other students cannot view your account or saved progress through GateGrid. Authorized GateGrid administrators have read-only access in the admin portal to your email, account ID, verification status, signup and last sign-in times, timetable and saved progress. They use these records to review activity and help with account or progress issues.</p>
+  <p>Vercel hosts the site. Supabase provides authentication and database storage. These services may process technical information such as your IP address and request times to operate and protect the service. GateGrid uses Google account information for sign-in and account identification. It does not sell that information or use it for advertising.</p>
+
+  <h2>Calendar exports</h2>
+  <p>GateGrid creates a calendar file in your browser. Signing in with Google gives GateGrid no access to your Google Calendar or Gmail. If you import the file into a calendar service, that service handles the copy you give it.</p>
+
+  <section class="contact">
+    <h2>Access and deletion</h2>
+    <p>GateGrid keeps your saved progress with your account. To ask about your data or request a copy, correction or account deletion, email <a href="mailto:devbyauggie@gmail.com">devbyauggie@gmail.com</a> from your account address. Never send a password or verification code.</p>
+    <p>Deleting your GateGrid account removes its linked study progress from the active database. Clear local site data and delete any exported calendar files or imported events separately.</p>
+  </section>
+</main>
+</body>
+</html>

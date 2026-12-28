@@ -103,7 +103,10 @@ document.documentElement.dataset.theme=preferences.gategridTheme||(matchMedia('(
 <div id="views" class="row" role="group" aria-label="Subject layout"></div>
 </div></div>
 <div id="grid"></div>
-<footer><span id="saveLocation">GateGrid · Guest study progress stays in this browser</span> <button onclick="sources()">Official references</button></footer></main>
+<footer>
+  <span id="saveLocation">GateGrid · Guest study progress stays in this browser</span>
+  <div class="footerLinks row"><button onclick="sources()">Official references</button><a href="privacy.html">Privacy policy</a></div>
+</footer></main>
 <dialog aria-labelledby="dialogTitle"><div class="row top"><div id="tag"></div><button aria-label="Close" onclick="modal.close()" id="close"></button></div><div id="body"></div></dialog>
 
 <script src="js/content/exam.js"></script>
