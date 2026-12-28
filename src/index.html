@@ -27,7 +27,9 @@
 <link rel="icon" href="assets/icons/mark.svg" type="image/svg+xml" sizes="any">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <script src="js/storage.js"></script>
-<script>document.documentElement.dataset.theme=localStorage.gategridTheme||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')</script>
+<script>
+document.documentElement.dataset.theme=preferences.gategridTheme||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')
+</script>
 <link rel="preload" href="assets/fonts/dm-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="styles/base.css">
 <link rel="stylesheet" href="styles/learn.css">
@@ -37,6 +39,7 @@
 <link rel="stylesheet" href="styles/header.css">
 <link rel="stylesheet" href="styles/focus.css">
 <link rel="stylesheet" href="styles/account.css">
+<link rel="stylesheet" href="styles/admin.css">
 <link rel="stylesheet" href="styles/motion.css">
 </head>
 <body>
@@ -70,6 +73,7 @@
   </div>
 </header>
 <div id="syncNotice" role="status" hidden><span></span><button>Review</button></div>
+<div id="testBanner" hidden></div>
 <section id="welcome" hidden>
   <div class="scenery" aria-hidden="true">
     <div class="panorama"></div>
@@ -127,6 +131,8 @@
 <!-- Supabase SDK -->
 <script src="js/progress.js"></script>
 <script src="js/google.js"></script>
+<script src="js/admin.js"></script>
+<script src="js/preview.js"></script>
 <script src="js/account.js"></script>
 <script src="js/app.js"></script>
 </body>

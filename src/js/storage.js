@@ -12,4 +12,6 @@ function migrateStorage(storage) {
     if (value !== null && storage.getItem(key) === null) storage.setItem(key, value)
   }
 }
-migrateStorage(localStorage)
+const testRequested = typeof location !== 'undefined' && new URLSearchParams(location.search).get('preview') === 'student'
+const preferences = testRequested ? sessionStorage : localStorage
+if (!testRequested) migrateStorage(localStorage)

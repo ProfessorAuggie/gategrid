@@ -14,7 +14,7 @@ const syncMessages = {
 
 function updateSync(status) {
   syncState = status
-  const message = syncMessages[status]
+  const message = profile?.preview && status === 'saved' ? 'Student test saved in this tab only' : syncMessages[status]
   $('#saveLocation').textContent = 'GateGrid · ' + message
   const notice = $('#syncNotice')
   const warning = ['error', 'conflict', 'unavailable'].includes(status)
@@ -34,6 +34,7 @@ function updateSync(status) {
 }
 
 function accountPage() {
+  if (profile?.preview) return previewControls()
   if (!accountUser && syncState !== 'unavailable') {
     const panel = $('#plannerLogin')
     if (panel) {
@@ -45,6 +46,7 @@ function accountPage() {
   show('GateGrid', 'My account',
     '<div class="accountPanel"><strong id="studentEmail"></strong>' +
     '<p id="accountStatus" role="status"></p>' +
+    (adminAccess ? '<a class="primary row" href="#admin">' + icon('screen') + 'Admin portal</a>' : '') +
     (profile ? '<p>Your timetables, topic checklists, bookmarks and quiz scores sync across devices. Lesson scratch work stays in this browser.</p>' : '') +
     '<button id="retrySync" class="primary" hidden>Retry save</button>' +
     '<button id="reloadAccount" class="primary" hidden>Reload from account</button>' +
@@ -76,7 +78,7 @@ function accountPage() {
 
 const authScreens = {
   login: ['Welcome back', 'Sign in to open your timetable and study progress.', 'Sign in'],
-  signup: ['Create an account', 'Keep all five study plans and your progress together across devices.', 'Create account'],
+  signup: ['Create an account', 'Sync your study plans across devices. GateGrid admins can view your email, sign-in activity and saved progress.', 'Create account'],
   reset: ['Reset your password', 'We’ll email you a link. Open it in this browser.', 'Send reset link'],
   change: ['Choose a new password', 'Use at least 8 characters.', 'Save password']
 }
@@ -208,6 +210,13 @@ function rememberRecommendation() {
 function switchStudent() {
   if (switchingStudent) return
   switchingStudent = true
+  if (profile?.preview) clearPreview()
+  adminAccess = false
+  if (page === 'admin') {
+    modal.close()
+    content.replaceChildren()
+    $('#learn').replaceChildren()
+  }
   rememberRecommendation()
   profile?.sync.stop()
   profile = config = agenda = null
@@ -248,7 +257,7 @@ async function loadStudent() {
 }
 
 function openPlanner() {
-  const owner = profile?.user.id || ''
+  const owner = profile?.preview ? 'test-' + profile.user.id : profile?.user.id || ''
   if ((sessionStorage.gategridOwner || '') !== owner) {
     sessionStorage.removeItem(timerStorage)
     sessionStorage.removeItem('selectedPlanDay')
@@ -300,8 +309,13 @@ async function startAccounts() {
       if (event !== 'INITIAL_SESSION' && (session?.user.id || null) !== (accountUser?.id || null))
         switchStudent()
     })
-    if (accountUser) await loadStudent()
-    else updateSync('guest')
+    if (accountUser) adminAccess = await checkAdmin(accountClient)
+    if (testRequested && adminAccess) startPreview()
+    else {
+      if (testRequested) return location.replace('./#admin')
+      if (accountUser) await loadStudent()
+      else updateSync('guest')
+    }
   } catch {
     updateSync('unavailable')
   }

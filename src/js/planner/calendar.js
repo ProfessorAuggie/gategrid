@@ -187,7 +187,7 @@ async function exportPlan(button) {
   const plan = config.plan
   button.disabled = true
   try {
-    const row = await fetchProgress(accountClient, student.user.id)
+    const row = student.preview ? student.sync.read() : await fetchProgress(accountClient, student.user.id)
     if (!canPlan() || student !== profile || !button.isConnected) return
     if (!row || row.progress?.active !== plan || !student.sync.current(row.revision)) {
       if (!student.sync.dirty()) updateSync('conflict')
@@ -198,7 +198,7 @@ async function exportPlan(button) {
     const file = new Blob([calendarFile(days, plan)], { type: 'text/calendar;charset=utf-8' })
     const link = document.createElement('a')
     link.href = URL.createObjectURL(file)
-    link.download = 'gategrid-' + plan + '-' + iso(days.keys().next().value) + '.ics'
+    link.download = (student.preview ? 'gategrid-test-' : 'gategrid-') + plan + '-' + iso(days.keys().next().value) + '.ics'
     link.click()
     setTimeout(() => URL.revokeObjectURL(link.href), 3000)
   } catch {

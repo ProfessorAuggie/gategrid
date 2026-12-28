@@ -46,13 +46,13 @@ function theme(){
 $('#theme').onclick=()=>{
  const switcher=$('#theme')
  moveElement(switcher,[{transform:'rotate(-110deg) scale(.5)'},{transform:'rotate(0) scale(1)'}],390)
- localStorage.gategridTheme=root.dataset.theme=root.dataset.theme==='dark'?'light':'dark'
+ preferences.gategridTheme=root.dataset.theme=root.dataset.theme==='dark'?'light':'dark'
  theme()
 }
 theme()
 
 // Shared syllabus progress
-let state=JSON.parse(localStorage.gategrid||'{}')
+let state=testRequested ? {} : JSON.parse(localStorage.gategrid||'{}')
 const counts=outline.map(rows=>rows.flat().length),total=counts.reduce((a,b)=>a+b)
 const key=(i,j,k)=>'item-'+i+'-'+j+'-'+k
 const label=i=>i===10?'General aptitude':'Section '+String(i+1).padStart(2,'0')
@@ -76,7 +76,7 @@ function save(){
 function route() {
   const [name, plan] = location.hash.slice(1).split('/')
   if (name === 'setup' && Object.hasOwn(plans, plan)) page = 'setup'
-  else if (Object.hasOwn(libraryTitles, name) || name === 'calendar') page = name
+  else if (Object.hasOwn(libraryTitles, name) || name === 'calendar' || name === 'admin') page = name
   else if (name === 'path' || /^(lesson|flow)-/.test(name)) page = 'path'
   else page = 'plans'
   search.value = filter.value = ''
@@ -105,6 +105,7 @@ function render() {
   if (page === 'plans') return choosePlan()
   if (page === 'setup') return setup(location.hash.split('/')[1])
   if (page === 'calendar') return calendar()
+  if (page === 'admin') return adminPortal()
 
   const flow = location.hash.match(/^#flow-(\d+)$/)
   if (flow && flowRows[+flow[1]]) return flowPage(+flow[1])

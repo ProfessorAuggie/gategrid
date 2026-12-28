@@ -1,7 +1,7 @@
 // The motion setting applies to scripted interactions and the CSS scenery.
 const motionPreference = matchMedia('(prefers-reduced-motion: reduce)')
 function motionEnabled() {
-  return !motionPreference.matches && localStorage.gategridMotion !== 'off'
+  return !motionPreference.matches && preferences.gategridMotion !== 'off'
 }
 function initMotion() {
   const button = $('#motionToggle')
@@ -20,7 +20,7 @@ function initMotion() {
     }
   }
   button.onclick = () => {
-    localStorage.gategridMotion = motionEnabled() ? 'off' : 'on'
+    preferences.gategridMotion = motionEnabled() ? 'off' : 'on'
     sync()
   }
   motionPreference.addEventListener('change', sync)

@@ -73,8 +73,9 @@ function lessonPage(i,j){
  courseStatus(i)
  const draft=(profile?'student-'+profile.user.id+'-':'')+'working-'+i+'-'+j
  const field=$('.try textarea')
- field.value=localStorage.getItem(draft)||''
- field.oninput=()=>localStorage.setItem(draft,field.value)
+ const storage=profile?.preview?sessionStorage:localStorage
+ field.value=storage.getItem(draft)||''
+ field.oninput=()=>storage.setItem(draft,field.value)
  trace(i,j,state.step?.[i+'-'+j]??0)
 }
 function courseStatus(i){

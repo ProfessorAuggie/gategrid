@@ -9,6 +9,14 @@ const host = process.env.VERCEL_PROJECT_PRODUCTION_URL || process.env.VERCEL_URL
 const base = process.env.SITE_URL || (host && 'https://' + host)
 
 let html = fs.readFileSync(path.join(source, 'index.html'), 'utf8')
+const commit = process.env.VERCEL_GIT_COMMIT_SHA
+if (/^[a-f0-9]{40}$/.test(commit || '')) {
+  const subject = (process.env.VERCEL_GIT_COMMIT_MESSAGE || '').split(/\r?\n/)[0].slice(0, 160)
+  const encoded = encodeURIComponent(subject)
+  const release = '<meta name="gategrid-release" content="' + commit + '" data-subject="' + encoded +
+    '" data-built="' + new Date().toISOString() + '">'
+  html = html.replace('</head>', release + '\n</head>')
+}
 if (base) {
   const url = new URL(base)
   if (!['https:', 'http:'].includes(url.protocol)) throw Error('Invalid SITE_URL')

@@ -7,7 +7,7 @@ The production build for `gategrid.vercel.app` uses the Supabase URL and browser
 ## Set up another project
 
 1. Open the [Supabase dashboard](https://supabase.com/dashboard/projects). Choose an existing GateGrid project or create one in a Free organization. Store its database password in a password manager.
-2. In **SQL Editor**, run [the progress migration](migrations/202612280001_gategrid_progress.sql) once. It creates one private row per student. If the table already exists, check the migration history before proceeding.
+2. In **SQL Editor**, run [the progress migration](migrations/202612280001_gategrid_progress.sql) and then [the admin migration](migrations/20261228150333_gategrid_admin_portal.sql) once. If these objects already exist, check the migration history before proceeding.
 3. Under **Authentication → Providers**, enable email and password sign-up. Keep email confirmation enabled. Under **URL Configuration**, set the site URL to `https://gategrid.vercel.app` and allow `https://gategrid.vercel.app/` as a redirect. For local development also allow `http://localhost:3000/`. Only add exact origins you control.
 4. In the project’s **Connect** dialog, find the project URL and the publishable key. In the GateGrid [Vercel project](https://vercel.com/dashboard) open **Settings → Environment Variables**. Set these two variables in Production.
 
@@ -20,7 +20,25 @@ The production build for `gategrid.vercel.app` uses the Supabase URL and browser
 
 **Email delivery matters.** Supabase’s built-in email service restricts recipients and sending volume. For public sign-ups and password resets, configure [custom SMTP](https://supabase.com/docs/guides/auth/auth-smtp) with a provider whose free quota covers your use. Test delivery before inviting students. Keep SMTP credentials in Supabase.
 
-Never put a database password, secret key, service-role key or access token in a browser build, Git or a chat message. Row-level security restricts reads and writes to the signed-in user. The browser cannot change a row’s owner or revision. Account deletion cascades to that user’s progress.
+Never put a database password, secret key, service-role key or access token in a browser build, Git or a chat message. Row-level security restricts direct reads and writes to the signed-in user's own row. The browser cannot change a row’s owner or revision. Account deletion cascades to that user’s progress.
+
+## Admin access
+
+The portal starts locked. Only the database owner should grant access. Confirm the intended GateGrid login in **Authentication → Users**. Copy its user UUID, replace the placeholder below and run the statement in **SQL Editor**. Check that exactly one verified account matches. No role is inferred from signup order, an email domain or profile metadata.
+
+```sql
+insert into gategrid_private.admins (user_id)
+select id from auth.users
+where id = '<verified-user-uuid>'::uuid and email_confirmed_at is not null
+  and not is_anonymous and deleted_at is null
+on conflict do nothing returning user_id;
+```
+
+Refresh GateGrid and choose **Account → Admin portal**. To revoke access, run `delete from gategrid_private.admins where user_id = '<verified-user-uuid>'::uuid;` in SQL Editor. The next report request checks membership and session validity again. Keep `gategrid_private` out of exposed API schemas.
+
+The directory includes up to 15 accounts per page, including accounts without progress. Sign-in and verification counts refer to all registered accounts. Selecting a user requests only that user's study snapshot and account fields. Admins cannot edit other students' rows. Never include passwords, session tokens, or auth metadata in a report. Guest work and local scratch notes are outside the database.
+
+Run [the database access tests](tests/admin.sql) as the database owner on a test project after applying both migrations. The transaction creates temporary account fixtures, checks anonymous, student, admin and revoked access, then rolls back. Test mode on the website uses a separate tab and never impersonates a student.
 
 ## Enable Google sign-in
 

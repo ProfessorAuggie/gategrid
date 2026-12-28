@@ -6,7 +6,7 @@ const libraryTitles = {
 }
 
 function layout(name){
- localStorage.gategridLayout=name
+ preferences.gategridLayout=name
  render()
 }
 function bookmark(i){
@@ -20,7 +20,7 @@ function groupMatches(i,j){
  return [note(i,j)[0],...outline[i][j]].some(matches)
 }
 function showSubjects(){
- const list=localStorage.gategridLayout==='list'
+ const list=preferences.gategridLayout==='list'
  $('#grid').classList.toggle('list',list&&page!=='papers')
  $('#views').innerHTML=['Grid','List'].map((view,i)=>`<button title="${view} view" aria-label="${view} view" aria-pressed="${list===Boolean(i)}" onclick="layout('${view.toLowerCase()}')">${icon(i?'list':'Subjects')}</button>`).join('')
  $('.tools').hidden=page==='papers'
