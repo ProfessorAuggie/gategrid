@@ -25,8 +25,8 @@ Never put a database password, secret key, service-role key or access token in a
 ## Test before inviting students
 
 - Run `npm ci`. For local testing copy [the example settings](../.env.example) to `.env.local`, set the two public values and run `npm run dev`. Use a development project for test accounts.
-- Create a guest timetable and tick a task. Choose **Sign in → Create a free account**. Open the confirmation email in the same browser and on the same device. The sign-in flow uses PKCE.
-- Choose **Copy to my account**, check the timetable, update a topic and wait for the saved message. Reload and check again. On signing out, verify the guest copy is unchanged.
+- Signed out, open **Study plans** and compare the five options. Check that **My timetable** and direct plan setup links require sign-in. Bookmark a subject, then choose **Sign in → Create a free account**. Open the confirmation email in the same browser and on the same device. The sign-in flow uses PKCE.
+- Choose **Copy to my account** and check your bookmark. Create a timetable, tick a task and a syllabus topic, then wait for the saved message. Reload and check again. Download the calendar. On signing out, verify that the timetable is inaccessible and guest study progress is unchanged.
 - Sign in on a second device to verify the saved changes. With a different test account choose **Start fresh** and check that the first account’s data is absent. Try **Forgot password?** and open the link in the requesting browser.
 - If two sessions edit the same revision, GateGrid blocks the stale write. Review unsaved work before reloading. Network failures can be retried while the tab stays open.
 

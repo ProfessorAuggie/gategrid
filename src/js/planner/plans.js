@@ -7,7 +7,7 @@ function choosePlan() {
     : `<button class="primary findButton" onclick="findPlan()">${icon('sparkle')} Find my plan</button>`
 
   const action = (id) =>
-    config?.plan === id ? 'Open timetable' : savedPlan(id) ? 'Resume plan' : 'Customize plan'
+    !canPlan() ? 'Sign in to plan' : config?.plan === id ? 'Open timetable' : savedPlan(id) ? 'Resume plan' : 'Customize plan'
   const destination = (id) => (config?.plan === id ? '#calendar' : '#setup/' + id)
   $('#learn').innerHTML = `
   <section class="chooser">
@@ -40,7 +40,7 @@ function choosePlan() {
       <h3>1 Year <span>·</span> Curated Plan</h3>
       <p>${plans.original.about}</p>
     </div>
-    <span class="primary row">${savedPlan('original') ? action('original') : 'Explore plan'} ${icon('arrow')}</span>
+    <span class="primary row">${action('original')} ${icon('arrow')}</span>
    </a>
   </section>`
   enableCardEffects()
@@ -70,6 +70,7 @@ function comparePlans() {
 }
 
 function setup(plan) {
+  if (!canPlan()) return plannerLogin(plan)
   const saved = savedPlan(plan)
   const info = plans[plan]
   const preference = recommendedSettings?.plan === plan ? recommendedSettings.settings : saved
@@ -138,7 +139,7 @@ function setup(plan) {
     <div class="row previewTitle">${icon('calendar')}<h2>Timetable preview</h2></div>
     <div id="estimate" aria-live="polite"></div>
     <button class="primary" type="submit">${saved ? 'Save timetable' : 'Create timetable'} ${icon('arrow')}</button>
-    <p class="fine saveText">${saved ? 'Matching tasks keep their progress.' : profile ? 'Saved to your account. You can edit your plan anytime.' : 'Saved in this browser. You can edit your plan anytime.'}</p>
+    <p class="fine saveText">${saved ? 'Matching tasks keep their progress.' : 'Saved to your account. You can edit your plan anytime.'}</p>
    </article>
   </form>
  </div>`
@@ -274,10 +275,11 @@ function setup(plan) {
   form.oninput = estimate
   form.onsubmit = (e) => {
     e.preventDefault()
+    if (!canPlan()) return plannerLogin(plan)
     const preview = estimate()
     if (!preview) return
     const { draft, dates } = preview
-    if (config) archive(config)
+    if (config) profile.saved[config.plan] = config
     config = { ...draft, checked: saved?.checked || {} }
     saveTimetable()
     selected =

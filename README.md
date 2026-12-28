@@ -14,7 +14,7 @@
 
 ## Run locally
 
-Use Node.js 22.12+ or 24. GateGrid runs in guest mode without a database. [Enable student accounts](supabase/README.md) with Supabase Auth, PostgreSQL and Vercel.
+Use Node.js 22.12+ or 24. Guest mode lets students explore plans and study materials. Creating, editing and downloading timetables requires a Supabase account. [Enable student accounts](supabase/README.md) with Supabase Auth, PostgreSQL and Vercel.
 
 ```sh
 npm ci
@@ -50,7 +50,7 @@ Visit [localhost:3000](http://localhost:3000). The development server reads dire
 
 [Subjects](src/js/content/subjects.js), [syllabus items](src/js/content/syllabus.js), [worked examples](src/js/content/lessons.js), [self-checks](src/js/content/recall.js) and [flowcharts](src/js/content/graphs.js) share subject and lesson indices. Keep these indices and task IDs stable or migrate existing progress. Update [exam.js](src/js/content/exam.js) when the official syllabus changes.
 
-Guests save progress on this device. Students can copy their guest progress when opening a new account. Signed-in students sync timetables, task completion, lesson position, topic checklists, bookmarks and quiz scores. Scratch work, display settings and the focus timer stay on the device. [storage.js](src/js/storage.js) migrates earlier guest profiles.
+Guests can compare all five plans and use the plan finder. Guest study progress stays in the browser. Old browser timetables are available for optional import when first opening an account. Calendar downloads use the latest saved revision from the signed-in student’s private database row. Signed-in students sync timetables, task completion, lesson position, topic checklists, bookmarks and quiz scores. Scratch work, display settings and the focus timer stay on the device. [storage.js](src/js/storage.js) migrates earlier guest profiles.
 
 ## Check and deploy
 

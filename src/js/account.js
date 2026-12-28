@@ -3,7 +3,7 @@ let accountUser = null
 let switchingStudent = false
 let syncState = 'guest'
 const syncMessages = {
-  guest: 'Progress is saved in this browser',
+  guest: 'Guest study progress stays in this browser',
   loading: 'Opening your study account…',
   saving: 'Saving changes…',
   saved: 'Progress saved to your account',
@@ -21,6 +21,10 @@ function updateSync(status) {
   notice.hidden = !warning && status !== 'loading'
   $('#syncNotice span').textContent = message
   $('#syncNotice button').hidden = !warning
+  const calendarStatus = $('#calendarSync')
+  if (calendarStatus) calendarStatus.textContent = message
+  const download = $('#exportCalendar')
+  if (download) download.disabled = status !== 'saved'
   const detail = $('#accountStatus')
   if (detail) detail.textContent = message
   const retry = $('#retrySync')
@@ -30,7 +34,14 @@ function updateSync(status) {
 }
 
 function accountPage() {
-  if (!accountUser && syncState !== 'unavailable') return authForm('login')
+  if (!accountUser && syncState !== 'unavailable') {
+    const panel = $('#plannerLogin')
+    if (panel) {
+      authForm('login', '', panel)
+      return panel.querySelector('input').focus()
+    }
+    return authForm('login')
+  }
   show('GateGrid', 'My account',
     '<div class="accountPanel"><strong id="studentEmail"></strong>' +
     '<p id="accountStatus" role="status"></p>' +
@@ -96,28 +107,65 @@ async function submitAccount(mode, email, password) {
   throw Error('Unknown account action')
 }
 
-function authForm(mode, message = '') {
+function plannerLogin(plan = null) {
+  const info = plan && plans[plan]
+  const art = plan || 'original'
+  $('#learn').innerHTML = `
+    <section class="plannerAccess">
+      <a class="backLink row" href="#plans">${icon('back')} Study plans</a>
+      <article>
+        <div class="accessIntro ${art}">
+          <div class="cardTop">
+            <div class="postcard" aria-hidden="true"><i></i><i></i></div>
+            ${planArt(art)}
+          </div>
+          <div>
+            <div class="stage">${info ? 'Selected plan' : 'GATE CSE'}</div>
+            <h1>${info ? info.name : 'My timetable'}</h1>
+            <p>${info ? info.about : 'Keep your daily tasks, revision schedule and mock tests in one place.'}</p>
+            ${info ? '<div class="row">' + icon('clock') + info.load + '</div>' : ''}
+          </div>
+        </div>
+        <div id="plannerLogin"></div>
+      </article>
+    </section>`
+  const panel = $('#plannerLogin')
+  if (accountClient && syncState !== 'unavailable') return authForm('login', '', panel)
+  panel.innerHTML = '<h2>Timetable unavailable</h2>' +
+    '<p>We couldn’t connect to your account. You can still browse all five study plans.</p>' +
+    '<button class="primary" id="retryAccount">Try again</button>'
+  $('#retryAccount').onclick = () => location.reload()
+}
+
+function authForm(mode, message = '', panel = null) {
   const [title, intro, action] = authScreens[mode]
   const login = mode === 'login'
   const change = mode === 'change'
-  show('Student account', title,
-    '<form class="accountPanel" id="authForm"><p>' + intro + '</p>' +
+  const description = panel && login
+    ? 'Sign in to create, save and download your timetable and track progress across devices.'
+    : intro
+  const html = '<form class="accountPanel"><p>' + description + '</p>' +
     (change ? '' : '<label>Email<input name="email" type="email" required autocomplete="email" maxlength="254" placeholder="you@example.com"></label>') +
     (mode === 'reset' ? '' : '<label>' + (change ? 'New password' : 'Password') +
       '<input name="password" type="password" required autocomplete="' + (login ? 'current-password' : 'new-password') +
       '" minlength="' + (login ? '1' : '8') + '" placeholder="' + (login ? 'Enter your password' : 'At least 8 characters') + '"></label>') +
     (login ? '<button type="button" data-mode="reset">Forgot password?</button>' : '') +
-    '<p role="status" id="authFeedback"></p><button type="submit" class="primary">' + action + icon('arrow') + '</button>' +
+    '<p role="status" class="authFeedback"></p><button type="submit" class="primary">' + action + icon('arrow') + '</button>' +
     (change ? '' : login ? '<button type="button" data-mode="signup">Create a free account</button>' :
       '<button type="button" data-mode="login">Back to sign in</button>') +
-    '</form>')
-  const form = $('#authForm')
-  const feedback = $('#authFeedback')
+    '</form>'
+  if (panel) panel.innerHTML = '<h2>' + (login ? 'Sign in to continue' : title) + '</h2>' + html
+  else show('Student account', title, html)
+  const form = (panel || content).querySelector('form')
+  const feedback = form.querySelector('.authFeedback')
   feedback.textContent = message
   form.querySelectorAll('[data-mode]').forEach(button => {
-    button.onclick = () => authForm(button.dataset.mode)
+    button.onclick = () => {
+      authForm(button.dataset.mode, '', panel)
+      if (panel) panel.querySelector('input').focus()
+    }
   })
-  form.querySelector('input').focus()
+  if (!panel) form.querySelector('input').focus()
   form.onsubmit = async event => {
     event.preventDefault()
     const values = new FormData(form)
@@ -129,7 +177,7 @@ function authForm(mode, message = '') {
       if (mode === 'reset' || (mode === 'signup' && !data.session)) {
         if (form.isConnected) authForm('login', mode === 'reset'
           ? 'If this email has an account, check your inbox for the reset link.'
-          : 'Check your inbox and open the confirmation link in this browser. Already registered? Sign in here.')
+          : 'Check your inbox and open the confirmation link in this browser. Already registered? Sign in here.', panel)
       } else if (change) {
         form.reset()
         feedback.textContent = 'Password updated. You can close this window.'
@@ -145,7 +193,12 @@ function authForm(mode, message = '') {
 function switchStudent() {
   if (switchingStudent) return
   switchingStudent = true
+  // Carry just the plan finder's choices across the sign-in reload in this tab.
+  if (!accountUser && page === 'setup' && recommendedSettings)
+    sessionStorage.setItem('gategridRecommendation', JSON.stringify(recommendedSettings))
   profile?.sync.stop()
+  profile = config = agenda = null
+  $('main').hidden = true
   location.reload()
 }
 
@@ -168,7 +221,7 @@ async function loadStudent() {
   const row = await fetchProgress(accountClient, accountUser.id)
   let data = row?.progress
   if (!row) {
-    const guest = progressSnapshot()
+    const guest = guestSnapshot()
     const hasGuest = Object.keys(guest.study).length || Object.keys(guest.saved).length
     data = hasGuest && await offerImport() ? guest : { schema: 1, study: {}, active: null, saved: {} }
   }
@@ -188,6 +241,16 @@ function openPlanner() {
     sessionStorage.removeItem('selectedPlanDay')
     sessionStorage.gategridOwner = owner
     selected = null
+  }
+  const pending = sessionStorage.getItem('gategridRecommendation')
+  if (pending) {
+    sessionStorage.removeItem('gategridRecommendation')
+    if (canPlan()) {
+      try {
+        const choice = JSON.parse(pending)
+        if (choice?.settings && location.hash === '#setup/' + choice.plan) recommendedSettings = choice
+      } catch { /* Ignore an unreadable preference and use the normal defaults. */ }
+    }
   }
   $('main').hidden = false
   $('header').inert = false
@@ -223,7 +286,12 @@ async function startAccounts() {
 
     const { data, error } = await auth.getSession()
     if (error) throw error
-    accountUser = data.session?.user || null
+    if (data.session) {
+      const result = await auth.getUser()
+      if (result.error || !result.data.user || result.data.user.id !== data.session.user.id ||
+          result.data.user.is_anonymous) throw Error('Student sign-in required')
+      accountUser = result.data.user
+    }
     auth.onAuthStateChange((event, session) => {
       if (event !== 'INITIAL_SESSION' && (session?.user.id || null) !== (accountUser?.id || null))
         switchStudent()

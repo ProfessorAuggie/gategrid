@@ -174,3 +174,93 @@ test('an account never inherits guest progress without consent or writes to gues
     assert.equal(storage.gategrid, values.gategrid)
   }
 })
+
+test('signed-out visitors cannot use a saved browser plan, create, save, mark tasks or export', async () => {
+  const gate = []
+  const storage = {
+    getItem: () => assert.fail('a guest must not read old timetables outside the import flow'),
+    setItem: () => assert.fail('guest timetable write')
+  }
+  const api = loadScripts(
+    ['content/schedules', 'planner/plans', 'planner/calendar', 'progress', 'account'],
+    `canPlan, setup, calendar, savedPlan, toggleTask, saveTimetable, exportPlan,
+     init: () => { plannerLogin = plan => gates.push(plan) },
+     getConfig: () => config`,
+    { localStorage: storage, sessionStorage: {}, gates: gate }
+  )
+  api.init()
+  assert.equal(api.canPlan(), false)
+  for (const plan of ['revision', 'intensive', 'structured', 'annual', 'original']) {
+    assert.equal(api.savedPlan(plan), null)
+    api.setup(plan)
+  }
+  api.calendar()
+  assert.deepEqual(gate, ['revision', 'intensive', 'structured', 'annual', 'original', undefined])
+  api.toggleTask('0-learn', true, {})
+  await api.saveTimetable()
+  await api.exportPlan({})
+  assert.equal(api.getConfig(), null)
+})
+
+test('signed-in timetable saves include task, syllabus and archived plan progress in the private row', async () => {
+  const client = mockClient([{ data: { revision: 'r2' } }])
+  const api = loadScripts(['progress', 'account'],
+    `saveTimetable, canPlan, init: client => {
+      accountUser = {id: 'student'}
+      profile = { user: accountUser, saved: { annual: {plan:'annual'} },
+        sync: createProgressSync(client, 'student', 'r1', () => {}) }
+    }, endSession: () => { accountUser = null }`,
+    { structuredClone, state: {'item-0-0-0':true, score0:'2 / 3'},
+      config: {plan:'revision', checked:{'0-learn':true}} })
+  api.init(client)
+  assert.ok(api.canPlan())
+  await api.saveTimetable()
+  const write = client.requests[0]
+  assert.deepEqual(write.filters, {user_id:'student', revision:'r1'})
+  assert.equal(write.update.progress.active, 'revision')
+  assert.equal(write.update.progress.saved.revision.checked['0-learn'], true)
+  assert.equal(write.update.progress.saved.annual.plan, 'annual')
+  assert.equal(write.update.progress.study['item-0-0-0'], true)
+  assert.equal(write.update.progress.study.score0, '2 / 3')
+  api.endSession()
+  assert.equal(api.canPlan(), false)
+  await api.saveTimetable()
+  assert.equal(client.requests.length, 1)
+})
+
+test('export requires a fresh read of the same private revision before making an ICS file', async () => {
+  const timetable = {plan:'revision', start:'2027-02-12', week:[1,2,3,4,5], checked:{}}
+  const progress = {schema:1, active:'revision', study:{}, saved:{revision:timetable}}
+  const client = mockClient([
+    { data: { progress, revision:'r1' } },
+    { error: {code:'42501'} },
+    { data: { progress, revision:'r2' } }
+  ])
+  const files = [], alerts = []
+  const api = loadScripts(
+    ['content/subjects', 'content/curated', 'content/schedules', 'planner/templates',
+      'planner/schedule', 'planner/calendar', 'progress', 'account'],
+    `exportPlan, init: client => {
+      accountClient = client
+      accountUser = {id:'student'}
+      profile = {user:accountUser, sync:createProgressSync(client, 'student', 'r1', () => {})}
+      config = {plan:'revision'}
+      syncState = 'saved'
+      accountPage = () => {}
+      updateSync = status => alerts.push(status)
+    }`,
+    { localStorage:{}, sessionStorage:{}, TextEncoder, Blob, alerts,
+      show: () => alerts.push('unavailable'),
+      URL: {createObjectURL: file => { files.push(file); return 'blob:test' }},
+      document: {createElement: () => ({click(){}})}, setTimeout: () => {} }
+  )
+  api.init(client)
+  const button = {isConnected:true}
+  await api.exportPlan(button)
+  assert.equal(client.requests[0].filters.user_id,'student')
+  assert.match(await files[0].text(), /^BEGIN:VCALENDAR/)
+  await api.exportPlan(button)
+  await api.exportPlan(button)
+  assert.deepEqual(alerts, ['unavailable','conflict'])
+  assert.equal(files.length,1)
+})

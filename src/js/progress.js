@@ -1,24 +1,37 @@
-// Guests keep their existing local keys. Account data lives in memory and in one
-// private row, so signing out cannot expose a timetable to the next guest.
+// A profile is created only after Supabase has loaded the student's private row.
 let profile = null
 
+function canPlan() {
+  return !!profile && !switchingStudent && profile.user.id === accountUser?.id
+}
+
 function saveStudy() {
-  if (profile) profile.sync.save(progressSnapshot())
-  else localStorage.gategrid = JSON.stringify(state)
+  if (canPlan()) return profile.sync.save(progressSnapshot())
+  if (!profile && !switchingStudent) localStorage.gategrid = JSON.stringify(state)
 }
 
 function saveTimetable() {
-  if (profile) profile.sync.save(progressSnapshot())
-  else localStorage.setItem(plannerKey, JSON.stringify(config))
+  if (!canPlan() || !config) return
+  return profile.sync.save(progressSnapshot())
 }
 
 function progressSnapshot() {
+  const saved = { ...profile.saved }
+  if (config) saved[config.plan] = config
+  return { schema: 1, study: state, active: config?.plan || null, saved }
+}
+
+// Old browser timetables are read only for an optional first-login import.
+function guestSnapshot() {
+  const read = suffix => JSON.parse(localStorage.getItem('gategridSchedule' + suffix) || 'null')
+  const active = read('')
+  if (active && !active.plan) active.plan = 'original'
   const saved = {}
   for (const id of Object.keys(plans)) {
-    const timetable = savedPlan(id)
+    const timetable = active?.plan === id ? active : read('-' + id)
     if (timetable) saved[id] = timetable
   }
-  return { schema: 1, study: state, active: config?.plan || null, saved }
+  return { schema: 1, study: state, active: active?.plan || null, saved }
 }
 
 // Treat all remote data as input. Only copy fields used by the study pages.
@@ -134,6 +147,7 @@ function createProgressSync(client, userId, revision, notify) {
     },
     retry: flush,
     dirty: () => !!pending && !stopped,
+    current: value => !pending && !stopped && !!revision && revision === value,
     stop() { stopped = true }
   }
 }

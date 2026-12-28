@@ -1,14 +1,8 @@
-const plannerKey='gategridSchedule'
-let config=JSON.parse(localStorage.getItem(plannerKey)||'null')
-if(config&&!config.plan)config.plan='original'
-function archive(current){
- if(profile){profile.saved[current.plan]=current;return}
- localStorage.setItem(plannerKey+'-'+current.plan,JSON.stringify(current))
-}
-function savedPlan(id){
- if(config?.plan===id)return config
- if(profile)return profile.saved[id]||null
- return JSON.parse(localStorage.getItem(plannerKey+'-'+id)||'null')
+// The active schedule is populated only after loading the student's account.
+let config = null
+function savedPlan(id) {
+  if (!canPlan()) return null
+  return config?.plan === id ? config : profile.saved[id] || null
 }
 let agenda,selected=sessionStorage.selectedPlanDay ? Number(sessionStorage.selectedPlanDay) : null,month
 const weekdays=['Sun','Mon','Tue','Wed','Thu','Fri','Sat']
@@ -22,6 +16,7 @@ const hours=m=>[m>=60?Math.floor(m/60)+'h':'',m%60?m%60+'m':''].filter(Boolean).
 const timeOf=tasks=>tasks.reduce((sum,t)=>sum+t.minutes,0)
 const taskName=t=>t.title+(t.size>1?' · '+t.part+'/'+t.size:'')
 function calendar(){
+ if(!canPlan())return plannerLogin()
  if(!config){
    $('#learn').innerHTML=`<section class="empty">
     ${planArt('original')}
@@ -35,15 +30,17 @@ function calendar(){
  const dates=[...agenda.keys()]
  const first=dates[0],last=dates.at(-1)
  $('#learn').innerHTML=`<div class="planTop"><div><div class="stage">Preparation calendar</div><h2>${config.plan==='original'&&config.version!==2?'Vaibhav Kushwaha’s original timetable':plans[config.plan].name}</h2><p>${fmt(first)} – ${fmt(last)} · ${dates.length} scheduled days${config.mode==='exam'?' · Exam '+fmt(Date.parse(config.exam)):''}</p></div>
- <div class="row"><a class="ghost row" href="#plans">Change plan</a><a class="ghost row" href="#setup/${config.plan}">${icon('tune')} Edit plan</a><button class="primary" onclick="exportPlan()">${icon('download')} Export calendar</button></div></div>
+ <div class="row"><a class="ghost row" href="#plans">Change plan</a><a class="ghost row" href="#setup/${config.plan}">${icon('tune')} Edit plan</a><button class="primary" id="exportCalendar" onclick="exportPlan(this)">${icon('download')} Export calendar</button></div></div>
  <div class="planner"><article class="month">
  <div class="row"><button class="tool" aria-label="Previous month" onclick="shiftMonth(-1)">‹</button><h3 id="month"></h3><button class="tool" aria-label="Next month" onclick="shiftMonth(1)">›</button><button class="ghost" onclick="pick(todayUTC())">Today</button></div>
  <div class="dates" id="dates"></div>
  <div class="legend row">${['Study','Revision','Test'].map(t=>'<span class="row"><i class="'+t+'"></i>'+t+'</span>').join('')}</div>
  <div class="row jumps"><button onclick="pick(${first})">First day</button><button onclick="jumpOpen()">Next unfinished day</button><button onclick="pick(${last})">Last day</button></div>
  <div class="taskProgress"></div>
+ <div class="calendarSync row" role="status">${icon('db')}<span id="calendarSync"></span></div>
  <details><summary>Study phases</summary>${phases(agenda)}</details>
  </article><article id="agenda" aria-live="polite"></article></div>`
+ updateSync(syncState)
  pick(selected??Math.min(last,Math.max(first,todayUTC())))
 }
 function shiftMonth(by){
@@ -136,6 +133,7 @@ function updateProgress(){
  return finished
 }
 function toggleTask(id,value,box){
+ if(!canPlan()||!config)return
  config.checked[id]=value
  saveTimetable()
  const finished=updateProgress()
@@ -180,11 +178,34 @@ function calendarFile(days, plan) {
  }).join('\r\n')+'\r\n'
 }
 
-function exportPlan(){
- const file=new Blob([calendarFile(agenda,config.plan)],{type:'text/calendar;charset=utf-8'})
- const a=document.createElement('a')
- a.href=URL.createObjectURL(file)
- a.download='gategrid-'+config.plan+'-'+iso(agenda.keys().next().value)+'.ics'
- a.click()
- setTimeout(()=>URL.revokeObjectURL(a.href),3000)
+// Download only the current student's saved revision. A signed-out or stale
+// tab must not generate an export from its in-memory copy.
+async function exportPlan(button) {
+  if (!canPlan() || !config || !button?.isConnected) return
+  if (profile.sync.dirty()) return accountPage()
+  const student = profile
+  const plan = config.plan
+  button.disabled = true
+  try {
+    const row = await fetchProgress(accountClient, student.user.id)
+    if (!canPlan() || student !== profile || !button.isConnected) return
+    if (!row || row.progress?.active !== plan || !student.sync.current(row.revision)) {
+      if (!student.sync.dirty()) updateSync('conflict')
+      return accountPage()
+    }
+    const saved = readTimetable(plan, row.progress.saved[plan])
+    const days = makePlan(saved)
+    const file = new Blob([calendarFile(days, plan)], { type: 'text/calendar;charset=utf-8' })
+    const link = document.createElement('a')
+    link.href = URL.createObjectURL(file)
+    link.download = 'gategrid-' + plan + '-' + iso(days.keys().next().value) + '.ics'
+    link.click()
+    setTimeout(() => URL.revokeObjectURL(link.href), 3000)
+  } catch {
+    if (canPlan() && button.isConnected)
+      show('My timetable', 'Couldn’t download calendar',
+        '<p>Check your connection and try again. If your session expired, sign in again.</p>')
+  } finally {
+    button.disabled = syncState !== 'saved'
+  }
 }

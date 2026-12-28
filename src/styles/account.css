@@ -50,7 +50,7 @@ dialog:has(.accountPanel) { width:min(430px,94%) }
 .accountPanel button[data-mode] { color:var(--brand); font-size:14px; min-height:30px }
 .accountPanel button[data-mode=reset] { justify-self:end; margin-top:-8px }
 .accountPanel button:disabled { opacity:.65; cursor:wait }
-#authFeedback, #accountError { background:var(--pale); border-radius:9px; padding:10px 12px }
+.authFeedback, #accountError { background:var(--pale); border-radius:9px; padding:10px 12px }
 @media (min-width:876px) and (max-width:1080px) {
   [data-accounts] .end { gap:3px }
   [data-accounts] nav { gap:12px }
@@ -63,3 +63,42 @@ dialog:has(.accountPanel) { width:min(430px,94%) }
   [data-accounts] .end { gap:4px }
 }
 @media(max-width:360px) { [data-accounts] .end { gap:1px } }
+
+/* Keep the selected plan visible through sign-in and account creation. */
+.plannerAccess { max-width:880px; margin:clamp(24px,6vh,72px) auto }
+.plannerAccess article {
+  padding:0;
+  display:grid;
+  grid-template-columns:minmax(0,1fr) minmax(0,1.12fr);
+  overflow:hidden;
+  margin-top:18px;
+  border-radius:22px;
+  box-shadow:0 16px 50px -25px #102e231f;
+}
+.accessIntro { background:var(--pale); display:flex; flex-direction:column }
+.accessIntro.original { --air:#95dac1; --tint:#dbf5e7; --edge:#238467 }
+.accessIntro .cardTop { --pad:0px; height:auto; min-height:210px; flex:1 }
+.accessIntro .illustration { width:152px }
+.accessIntro.original .illustration { width:200px; aspect-ratio:1.45 }
+.accessIntro>div:last-child, #plannerLogin { padding:clamp(24px,4vw,42px) }
+.accessIntro h1 { font-size:clamp(25px,3vw,33px); margin:10px 0 14px; line-height:1.18 }
+.accessIntro .row { margin-top:16px; font-weight:630; color:var(--brand) }
+#plannerLogin { align-self:center }
+#plannerLogin h2 { font-size:26px; letter-spacing:-.04em; margin:0 0 8px }
+#plannerLogin p { font-size:14px }
+#retryAccount { margin-top:18px }
+.calendarSync { margin:10px 0 16px; color:var(--quiet); font-size:13px }
+.calendarSync svg { width:15px; color:var(--brand) }
+#exportCalendar:disabled { cursor:wait; opacity:.65 }
+@media(max-width:680px) {
+  .plannerAccess { max-width:440px; margin:20px auto }
+  .plannerAccess article { grid-template-columns:100%; margin-top:12px }
+  .accessIntro { flex-direction:row; align-items:center; gap:15px; padding:18px }
+  .accessIntro .cardTop { flex:none; width:76px; min-height:76px; border-radius:15px }
+  .accessIntro .illustration, .accessIntro.original .illustration { width:65px }
+  .accessIntro>div:last-child { padding:0 }
+  .accessIntro h1 { font-size:21px; margin:6px 0 0 }
+  .accessIntro p, .accessIntro .row { display:none }
+  #plannerLogin { padding:20px }
+  #plannerLogin h2 { font-size:23px }
+}
