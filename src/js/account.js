@@ -44,20 +44,24 @@ function accountPage() {
     return authForm('login')
   }
   show('GateGrid', 'My account',
-    '<div class="accountPanel"><strong id="studentEmail"></strong>' +
+    '<div class="accountPanel">' +
+    (accountUser ? '<div class="studentCard"><div id="profileAvatar" aria-hidden="true">' + icon('person') + '</div>' +
+      '<div><strong id="profileName"></strong><span id="studentEmail"></span><p id="profileSummary"></p></div>' +
+      '<button class="ghost" id="editProfile"></button></div>' : '') +
     '<p id="accountStatus" role="status"></p>' +
     (adminAccess ? '<a class="primary row" href="#admin">' + icon('screen') + 'Admin portal</a>' : '') +
-    (profile ? '<p>Your timetables, topic checklists, bookmarks and quiz scores sync across devices. Lesson scratch work stays in this browser.</p>' : '') +
     '<button id="retrySync" class="primary" hidden>Retry save</button>' +
     '<button id="reloadAccount" class="primary" hidden>Reload from account</button>' +
     (accountUser ? '<button id="changePassword" class="ghost">Change password</button>' +
       '<button id="signOut" class="ghost">Sign out on this device</button>' : '') +
-    '<p id="accountError" role="alert"></p></div>')
-  $('#studentEmail').textContent = accountUser?.email || ''
+    '<p id="accountError" role="alert"></p>' +
+    (accountUser ? '<div class="deleteSection"><button id="deleteAccount" class="deleteButton">' +
+      icon('trash') + 'Delete account</button></div>' : '') + '</div>')
   updateSync(syncState)
   $('#retrySync').onclick = () => profile?.sync.retry()
   $('#reloadAccount').onclick = () => location.reload()
   if (accountUser) {
+    showIdentity()
     $('#changePassword').onclick = () => authForm('change')
     $('#signOut').onclick = async event => {
       if (profile?.sync.dirty() && !confirm('Some edits are unsaved. Sign out and discard these edits?')) return
@@ -99,11 +103,12 @@ function authError(error) {
   return messages[error?.code] || 'Couldn’t complete this request. Check your connection and try again.'
 }
 
-async function submitAccount(mode, email, password) {
+async function submitAccount(mode, email, password, fullName = '') {
   const auth = accountClient.auth
   const redirectTo = location.origin + '/'
   if (mode === 'login') return auth.signInWithPassword({ email, password })
-  if (mode === 'signup') return auth.signUp({ email, password, options: { emailRedirectTo: redirectTo } })
+  if (mode === 'signup') return auth.signUp({ email, password,
+    options: { emailRedirectTo: redirectTo, data: { full_name: fullName } } })
   if (mode === 'reset') return auth.resetPasswordForEmail(email, { redirectTo })
   if (mode === 'change') return auth.updateUser({ password })
   throw Error('Unknown account action')
@@ -152,6 +157,7 @@ function authForm(mode, message = '', panel = null) {
       '<button class="googleLogin" type="button" disabled><img src="assets/icons/google.png" width="20" height="20" alt="">Continue with Google</button>' +
       '<p class="googleStatus" role="status"></p></div>' +
       '<div class="emailDivider">or use email</div>' : '') +
+    (mode === 'signup' ? '<label>Full name<input name="fullName" type="text" autocomplete="name" required maxlength="80" placeholder="Your name"></label>' : '') +
     (change ? '' : '<label>Email<input name="email" type="email" required autocomplete="email" maxlength="254" placeholder="you@example.com"></label>') +
     (mode === 'reset' ? '' : '<label>' + (change ? 'New password' : 'Password') +
       '<input name="password" type="password" required autocomplete="' + (login ? 'current-password' : 'new-password') +
@@ -178,13 +184,18 @@ function authForm(mode, message = '', panel = null) {
   form.onsubmit = async event => {
     event.preventDefault()
     const values = new FormData(form)
+    const fullName = cleanField(values.get('fullName'))
+    if (mode === 'signup' && !fullName) {
+      feedback.textContent = 'Enter your name.'
+      return form.querySelector('[name="fullName"]').focus()
+    }
     if (form.getAttribute('aria-busy') === 'true') return
     form.setAttribute('aria-busy', 'true')
     const buttons = form.querySelectorAll('button:enabled')
     buttons.forEach(button => { button.disabled = true })
     feedback.textContent = 'Please wait…'
     try {
-      const { data, error } = await submitAccount(mode, String(values.get('email') || '').trim(), values.get('password'))
+      const { data, error } = await submitAccount(mode, String(values.get('email') || '').trim(), values.get('password'), fullName)
       if (error) throw error
       if (mode === 'reset' || (mode === 'signup' && !data.session)) {
         if (form.isConnected) authForm('login', mode === 'reset'
@@ -314,7 +325,7 @@ async function startAccounts() {
     if (testRequested && adminAccess) startPreview()
     else {
       if (testRequested) return location.replace('./#admin')
-      if (accountUser) await loadStudent()
+      if (accountUser) await Promise.all([loadStudent(), loadProfile()])
       else updateSync('guest')
     }
   } catch {
@@ -340,4 +351,8 @@ async function startAccounts() {
     '<p>Try signing in again or use your email and password.</p>')
   else if (callback?.linkError) show('Student account', 'Link unavailable',
     '<p>This link expired or was opened in a different browser. Request a new link in the browser you’ll use to open it.</p>')
+  else if (!accountUser && sessionStorage.getItem('gategridAccountDeleted') === 'yes') {
+    sessionStorage.removeItem('gategridAccountDeleted')
+    show('GateGrid', 'Account deleted', '<p>Your GateGrid account, student profile and saved progress have been deleted.</p>')
+  } else promptForProfile()
 }

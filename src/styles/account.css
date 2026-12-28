@@ -120,3 +120,58 @@ dialog:has(.accountPanel) { width:min(430px,94%) }
 .googleOption .googleStatus, #plannerLogin .googleStatus { font-size:12px; line-height:1.45; text-align:center; color:var(--quiet) }
 .emailDivider { display:flex; align-items:center; gap:12px; color:var(--quiet); font-size:13px }
 .emailDivider::before, .emailDivider::after { content:''; flex:1; height:1px; background:var(--rule) }
+
+/* Account overview and self-service controls */
+.studentCard {
+  display:grid;
+  grid-template-columns:46px minmax(0,1fr);
+  align-items:center;
+  gap:14px;
+  padding:16px;
+  border:1px solid var(--rule);
+  background:var(--pale);
+  border-radius:15px;
+}
+#profileAvatar {
+  display:grid;
+  place-items:center;
+  height:46px;
+  border-radius:50%;
+  background:var(--brand);
+  color:var(--action);
+  font-weight:750;
+  font-size:17px;
+}
+#profileName { display:block; font-size:18px; letter-spacing:-.025em }
+#studentEmail,#profileSummary { color:var(--body); font-size:13px }
+#studentEmail { display:block }
+#profileSummary { margin-top:5px }
+#editProfile { grid-column:1/-1; color:var(--brand); background:var(--surface) }
+#editProfile:hover { background:var(--accent) }
+#accountStatus { text-align:center; font-size:13px }
+#profileForm select {
+  width:100%;
+  min-height:46px;
+  font-size:16px;
+  font-weight:450;
+  padding:10px 12px;
+  border:1px solid var(--border);
+  background:var(--page);
+  border-radius:9px;
+}
+.accountPanel { --danger:#b12433; --danger-bg:#fff1f2; --danger-border:#f0b9be }
+[data-theme=dark] .accountPanel { --danger:#ffacb3; --danger-bg:#3d2229; --danger-border:#914851 }
+.deleteSection { border-top:1px solid var(--rule); padding-top:16px }
+.deleteButton,.deleteWarning {
+  border:1px solid var(--danger-border);
+  border-radius:10px;
+  background:var(--danger-bg);
+  color:var(--danger);
+  font-size:14px;
+  padding:12px;
+}
+.deleteButton { width:100%; font-weight:700 }
+.deleteButton:is(.permanent,:enabled:hover) { color:white; background:#b12433; border-color:#b12433 }
+.deleteButton.permanent:enabled:hover { background:#921c29 }
+.accountPanel .deleteButton:disabled { opacity:1; cursor:not-allowed; color:var(--quiet); background:var(--pale); border-color:var(--rule) }
+#confirmEmail { color:var(--brand); font-weight:650; user-select:all }

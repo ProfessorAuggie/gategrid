@@ -46,7 +46,7 @@ function adminPortal() {
         .map(([symbol,label]) => `<article><span class="tile">${icon(symbol)}</span><div>${label}<b>—</b></div></article>`).join('')}</div>
       <article class="roster">
         <div class="adminTools row"><div><h2>User directory</h2><p>Read-only · Includes accounts without a timetable</p></div>
-          <div class="row"><label class="search">${icon('search')}<input type="search" placeholder="Search by email" maxlength="254" aria-label="Search by email"></label>
+          <div class="row"><label class="search">${icon('search')}<input type="search" placeholder="Name or email" maxlength="254" aria-label="Search by name or email"></label>
           <button class="tool" id="adminRefresh" title="Refresh users" aria-label="Refresh users">${icon('reset')}</button></div>
         </div>
         <div id="userResults" aria-live="polite"></div>
@@ -103,7 +103,7 @@ function adminDirectory() {
       const offset = index * data.pageSize
       if (!data.users.length && index > 0) return load(0)
       if (!data.users.length) {
-        list.innerHTML = '<p class="adminEmpty">' + (input.value.trim() ? 'No matching accounts. Try another email.' : 'No accounts yet.') + '</p>'
+        list.innerHTML = '<p class="adminEmpty">' + (input.value.trim() ? 'No matches. Try another name or email.' : 'No accounts yet.') + '</p>'
         return
       }
       list.innerHTML = `<div class="userLine userColumns"><span>Account</span><span>Active plan</span>
@@ -119,7 +119,14 @@ function adminDirectory() {
         button.innerHTML = `<span class="userIdentity"><b></b><span class="verification">${user.verified ? 'Verified' : 'Unverified'}${user.id === accountUser.id ? ' · You' : ''}</span></span>
           <span>${name}</span><span data-label="Last sign-in">${adminDate(user.lastLogin)}</span>
           <span data-label="Saved">${adminDate(user.updated)}</span>${icon('next')}`
-        button.querySelector('b').textContent = user.email || 'No email'
+        const identity = button.querySelector('b')
+        identity.textContent = user.name || user.email || 'No email'
+        if (user.name && user.email) {
+          const email = document.createElement('span')
+          email.className = 'verification'
+          email.textContent = user.email
+          identity.after(email)
+        }
         button.onclick = () => userDetail(user.id)
         rows.append(button)
       }
@@ -194,9 +201,12 @@ async function userDetail(id) {
       panel.textContent = 'This account is no longer available.'
       return
     }
-    panel.innerHTML = `<strong></strong><p>${user.verified ? 'Verified' : 'Unverified'} · Joined ${adminDate(user.joined)}</p>
+    panel.innerHTML = `<strong></strong><p class="detailEmail"></p><p class="detailStudy"></p>
+      <p>${user.verified ? 'Verified' : 'Unverified'} · Joined ${adminDate(user.joined)}</p>
       <p>Last sign-in ${adminDate(user.lastLogin)} · Last save ${adminDate(user.updated)}</p>${studentProgress(user.progress)}`
-    panel.querySelector('strong').textContent = user.email || 'No email'
+    panel.querySelector('strong').textContent = user.name || user.email || 'No email'
+    panel.querySelector('.detailEmail').textContent = user.name ? user.email : ''
+    panel.querySelector('.detailStudy').textContent = profileSummary(user.college, user.year)
   } catch {
     panel.textContent = 'Couldn’t open this account. Close and retry.'
   }

@@ -25,7 +25,7 @@ Visit [localhost:3000](http://localhost:3000). The development server reads dire
 
 ## Review a release
 
-[Admin portal](https://gategrid.vercel.app/#admin) is available under **Account → Admin portal** for [authorized accounts](supabase/README.md#admin-access). **Users** shows accounts, sign-in activity and saved study data. Search by email and select an account to see its timetable and subject progress. All reports are read-only.
+[Admin portal](https://gategrid.vercel.app/#admin) is available under **Account → Admin portal** for [authorized accounts](supabase/README.md#admin-access). **Users** shows accounts, sign-in activity and saved study data. Search by name or email and select an account to see its profile, timetable and subject progress. All reports are read-only.
 
 **Release checks** links to the deployed commit and has a checklist for this build. Choose **Test as student** to open the same site with a fresh, separate student profile in another tab. The test uses tab storage for study work, calendar exports and settings. Reload to check persistence. Reset or exit to clear the test. Use the normal site with your own account to check database sync.
 
@@ -36,6 +36,7 @@ Visit [localhost:3000](http://localhost:3000). The development server reads dire
 | [src/index.html](src/index.html) | Page structure, metadata and browser script order |
 | [src/js/app.js](src/js/app.js) | Navigation, shared progress and dialogs |
 | [src/js/account.js](src/js/account.js) | Sign-in, email confirmation, recovery and account controls |
+| [src/js/profile.js](src/js/profile.js) | Profile setup, editing and confirmed account deletion |
 | [src/js/google.js](src/js/google.js) | Google availability, Supabase OAuth and return to the selected study plan |
 | [src/js/admin.js](src/js/admin.js) | Admin access check, directory, progress reports and release checks |
 | [src/js/preview.js](src/js/preview.js) | Isolated student test profile and reset controls |

@@ -7,7 +7,7 @@ The production build for `gategrid.vercel.app` uses the Supabase URL and browser
 ## Set up another project
 
 1. Open the [Supabase dashboard](https://supabase.com/dashboard/projects). Choose an existing GateGrid project or create one in a Free organization. Store its database password in a password manager.
-2. In **SQL Editor**, run [the progress migration](migrations/202612280001_gategrid_progress.sql) and then [the admin migration](migrations/20261228150333_gategrid_admin_portal.sql) once. If these objects already exist, check the migration history before proceeding.
+2. In **SQL Editor**, apply the migrations once in order — [progress](migrations/202612280001_gategrid_progress.sql), [admin portal](migrations/20261228150333_gategrid_admin_portal.sql), then [student profiles](migrations/20261228193849_gategrid_profiles.sql). On an existing project, check migration history first.
 3. Under **Authentication → Providers**, enable email and password sign-up. Keep email confirmation enabled. Under **URL Configuration**, set the site URL to `https://gategrid.vercel.app` and allow `https://gategrid.vercel.app/` as a redirect. For local development also allow `http://localhost:3000/`. Only add exact origins you control.
 4. In the project’s **Connect** dialog, find the project URL and the publishable key. In the GateGrid [Vercel project](https://vercel.com/dashboard) open **Settings → Environment Variables**. Set these two variables in Production.
 
@@ -21,6 +21,12 @@ The production build for `gategrid.vercel.app` uses the Supabase URL and browser
 **Email delivery matters.** Supabase’s built-in email service restricts recipients and sending volume. For public sign-ups and password resets, configure [custom SMTP](https://supabase.com/docs/guides/auth/auth-smtp) with a provider whose free quota covers your use. Test delivery before inviting students. Keep SMTP credentials in Supabase.
 
 Never put a database password, secret key, service-role key or access token in a browser build, Git or a chat message. Row-level security restricts direct reads and writes to the signed-in user's own row. The browser cannot change a row’s owner or revision. Account deletion cascades to that user’s progress.
+
+## Student profiles and deletion
+
+Email signup asks for a name. On first sign-in the profile form suggests the name from Supabase Auth. Students can edit it, add an optional college and GATE year or choose **Maybe later**. The profile is a separate row in `gategrid_profiles`. Row-level security limits access to its owner. The admin report exposes the saved name in search and the other fields only in the selected account.
+
+**Account → Delete account** requires a matching email and a first-party session created in the last 15 minutes. Sign out and back in if necessary. The database derives the account ID from the authenticated caller. Deleting it also removes the profile, timetables, progress, sessions and any admin membership. Signing up again does not restore admin access. Use [the transaction tests](tests/profiles.sql) to check profile isolation, stale sessions and deletion with temporary accounts.
 
 ## Admin access
 
