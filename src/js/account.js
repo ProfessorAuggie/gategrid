@@ -144,7 +144,12 @@ function authForm(mode, message = '', panel = null) {
   const description = panel && login
     ? 'Sign in to create, save and download your timetable and track progress across devices.'
     : intro
+  const allowGoogle = login || mode === 'signup'
   const html = '<form class="accountPanel"><p>' + description + '</p>' +
+    (allowGoogle ? '<div class="googleOption">' +
+      '<button class="googleLogin" type="button" disabled><img src="assets/icons/google.png" width="20" height="20" alt="">Continue with Google</button>' +
+      '<p class="googleStatus" role="status"></p></div>' +
+      '<div class="emailDivider">or use email</div>' : '') +
     (change ? '' : '<label>Email<input name="email" type="email" required autocomplete="email" maxlength="254" placeholder="you@example.com"></label>') +
     (mode === 'reset' ? '' : '<label>' + (change ? 'New password' : 'Password') +
       '<input name="password" type="password" required autocomplete="' + (login ? 'current-password' : 'new-password') +
@@ -159,6 +164,7 @@ function authForm(mode, message = '', panel = null) {
   const form = (panel || content).querySelector('form')
   const feedback = form.querySelector('.authFeedback')
   feedback.textContent = message
+  if (allowGoogle) connectGoogleButton(form, feedback)
   form.querySelectorAll('[data-mode]').forEach(button => {
     button.onclick = () => {
       authForm(button.dataset.mode, '', panel)
@@ -169,7 +175,10 @@ function authForm(mode, message = '', panel = null) {
   form.onsubmit = async event => {
     event.preventDefault()
     const values = new FormData(form)
-    form.querySelectorAll('button').forEach(button => { button.disabled = true })
+    if (form.getAttribute('aria-busy') === 'true') return
+    form.setAttribute('aria-busy', 'true')
+    const buttons = form.querySelectorAll('button:enabled')
+    buttons.forEach(button => { button.disabled = true })
     feedback.textContent = 'Please wait…'
     try {
       const { data, error } = await submitAccount(mode, String(values.get('email') || '').trim(), values.get('password'))
@@ -185,17 +194,21 @@ function authForm(mode, message = '', panel = null) {
     } catch (error) {
       feedback.textContent = authError(error)
     } finally {
-      form.querySelectorAll('button').forEach(button => { button.disabled = false })
+      form.removeAttribute('aria-busy')
+      buttons.forEach(button => { button.disabled = false })
     }
   }
+}
+
+function rememberRecommendation() {
+  if (!accountUser && page === 'setup' && recommendedSettings)
+    sessionStorage.setItem('gategridRecommendation', JSON.stringify(recommendedSettings))
 }
 
 function switchStudent() {
   if (switchingStudent) return
   switchingStudent = true
-  // Carry just the plan finder's choices across the sign-in reload in this tab.
-  if (!accountUser && page === 'setup' && recommendedSettings)
-    sessionStorage.setItem('gategridRecommendation', JSON.stringify(recommendedSettings))
+  rememberRecommendation()
   profile?.sync.stop()
   profile = config = agenda = null
   $('main').hidden = true
@@ -267,23 +280,14 @@ async function startAccounts() {
   $('header').inert = true
   $('#syncNotice button').onclick = accountPage
   updateSync('loading')
-  let recovery = false
-  let linkError = false
+  let callback
   try {
     const supabase = Reflect.get(window, 'supabase')
     accountClient = supabase.createClient(sdk.dataset.url, sdk.dataset.key, {
       auth: { flowType: 'pkce', detectSessionInUrl: false }
     })
     const auth = accountClient.auth
-    const params = new URLSearchParams(location.search)
-    const code = params.get('code')
-    if (code) {
-      const { data, error } = await auth.exchangeCodeForSession(code)
-      recovery = data?.redirectType === 'recovery'
-      linkError = !!error
-    } else linkError = params.has('error') || location.hash.startsWith('#error=')
-    if (code || linkError) history.replaceState(null, '', location.pathname)
-
+    callback = await finishSignIn(auth)
     const { data, error } = await auth.getSession()
     if (error) throw error
     if (data.session) {
@@ -316,7 +320,9 @@ async function startAccounts() {
     }
   })
   openPlanner()
-  if (recovery && accountUser) authForm('change')
-  else if (linkError) show('Student account', 'Link unavailable',
+  if (callback?.recovery && accountUser) authForm('change')
+  else if (callback?.googleError) show('Student account', 'Google sign-in wasn’t completed',
+    '<p>Try signing in again or use your email and password.</p>')
+  else if (callback?.linkError) show('Student account', 'Link unavailable',
     '<p>This link expired or was opened in a different browser. Request a new link in the browser you’ll use to open it.</p>')
 }

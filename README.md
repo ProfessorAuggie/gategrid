@@ -14,7 +14,7 @@
 
 ## Run locally
 
-Use Node.js 22.12+ or 24. Guest mode lets students explore plans and study materials. Creating, editing and downloading timetables requires a Supabase account. [Enable student accounts](supabase/README.md) with Supabase Auth, PostgreSQL and Vercel.
+Use Node.js 22.12+ or 24. Guest mode lets students explore plans and study materials. Students sign in with email and password or [Google when enabled](supabase/README.md#enable-google-sign-in) to create, edit and download timetables. [Set up student accounts](supabase/README.md) with Supabase Auth, PostgreSQL and Vercel.
 
 ```sh
 npm ci
@@ -30,6 +30,7 @@ Visit [localhost:3000](http://localhost:3000). The development server reads dire
 | [src/index.html](src/index.html) | Page structure, metadata and browser script order |
 | [src/js/app.js](src/js/app.js) | Navigation, shared progress and dialogs |
 | [src/js/account.js](src/js/account.js) | Sign-in, email confirmation, recovery and account controls |
+| [src/js/google.js](src/js/google.js) | Google availability, Supabase OAuth and return to the selected study plan |
 | [src/js/progress.js](src/js/progress.js) | Guest storage, account snapshots, validation and save retries |
 | [supabase/](supabase/) | Setup and database migration with row-level security |
 | [src/js/content/](src/js/content/) | Plan data, syllabus, lessons, quizzes and official references |

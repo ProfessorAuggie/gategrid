@@ -102,3 +102,20 @@ dialog:has(.accountPanel) { width:min(430px,94%) }
   #plannerLogin { padding:20px }
   #plannerLogin h2 { font-size:23px }
 }
+
+.googleOption { display:grid; gap:6px }
+.googleLogin {
+  width:100%;
+  border:1px solid var(--border);
+  border-radius:9px;
+  padding:10px 12px;
+  background:var(--surface);
+  font-size:15px;
+  gap:11px;
+}
+.googleLogin:enabled:hover { background:var(--pale); border-color:var(--quiet); color:var(--ink) }
+.googleLogin img { flex:none; object-fit:contain }
+.accountPanel .googleLogin:disabled { cursor:not-allowed; opacity:1; color:var(--quiet) }
+.googleOption .googleStatus, #plannerLogin .googleStatus { font-size:12px; line-height:1.45; text-align:center; color:var(--quiet) }
+.emailDivider { display:flex; align-items:center; gap:12px; color:var(--quiet); font-size:13px }
+.emailDivider::before, .emailDivider::after { content:''; flex:1; height:1px; background:var(--rule) }

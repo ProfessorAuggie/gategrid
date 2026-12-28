@@ -22,6 +22,18 @@ The production build for `gategrid.vercel.app` uses the Supabase URL and browser
 
 Never put a database password, secret key, service-role key or access token in a browser build, Git or a chat message. Row-level security restricts reads and writes to the signed-in user. The browser cannot change a row’s owner or revision. Account deletion cascades to that user’s progress.
 
+## Enable Google sign-in
+
+GateGrid checks the Supabase project's public Auth settings when a student opens the sign-in or registration form. If Google is disabled or the check fails, the form explains why the button is unavailable and keeps email sign-in accessible. Reopen the form after enabling the provider. No new build is needed.
+
+1. In [Google Auth Platform](https://console.cloud.google.com/auth/overview), set up the consent screen for GateGrid. Choose an external audience for public student access. Use only the basic identity scopes `openid`, `https://www.googleapis.com/auth/userinfo.email` and `https://www.googleapis.com/auth/userinfo.profile`. Add test users while testing, then publish the app for public access.
+2. Create a [Web application OAuth client](https://console.cloud.google.com/auth/clients/create). For GateGrid production, set **Authorized JavaScript origins** to `https://gategrid.vercel.app` and **Authorized redirect URIs** to `https://whkekeieqacfiudkovrv.supabase.co/auth/v1/callback`. For another project, use its own origin and the callback URL shown by Supabase.
+3. In [Supabase → Google](https://supabase.com/dashboard/project/whkekeieqacfiudkovrv/auth/providers?provider=Google), enter the client ID and secret, enable Google and save. Keep the secret in Supabase. GateGrid never needs it in Vercel, source files or client-side code.
+4. In [Supabase URL Configuration](https://supabase.com/dashboard/project/whkekeieqacfiudkovrv/auth/url-configuration), set **Site URL** to `https://gategrid.vercel.app` and allow `https://gategrid.vercel.app/` under **Redirect URLs**. Google sends the student to Supabase, which returns them to GateGrid to complete sign-in.
+5. Choose a plan and click **Continue with Google**. Check that the same plan opens after sign-in and previously saved work loads. Sign out, repeat and cancel at Google. Verify email sign-in remains available.
+
+See [Supabase's Google provider guide](https://supabase.com/docs/guides/auth/social-login/auth-google) for the latest console instructions.
+
 ## Test before inviting students
 
 - Run `npm ci`. For local testing copy [the example settings](../.env.example) to `.env.local`, set the two public values and run `npm run dev`. Use a development project for test accounts.
