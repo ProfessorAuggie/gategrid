@@ -22,6 +22,17 @@ test('builds keep guest mode and expose only a validated public project and key'
   assert.doesNotMatch(output, /private-value/)
 })
 
+test('the public GateGrid config only loads for its own Vercel production build', () => {
+  const env = { VERCEL_ENV: 'production', VERCEL_PROJECT_PRODUCTION_URL: 'gategrid.vercel.app' }
+  assert.match(accountAssets(env).tag, /data-key="sb_publishable_/)
+  assert.equal(accountAssets({ ...env, VERCEL_ENV: 'preview' }), null)
+  assert.equal(accountAssets({ ...env, VERCEL_PROJECT_PRODUCTION_URL: 'fork.vercel.app' }), null)
+  assert.equal(accountAssets({ ...env, SUPABASE_URL: '', SUPABASE_PUBLISHABLE_KEY: '' }), null)
+  assert.throws(() => accountAssets({ ...env, SUPABASE_URL: 'https://other.supabase.co' }))
+  const own = { SUPABASE_URL: 'https://other.supabase.co', SUPABASE_PUBLISHABLE_KEY: 'sb_publishable_demo' }
+  assert.match(accountAssets({ ...env, ...own }).tag, /data-key="sb_publishable_demo"/)
+})
+
 function progress() {
   return loadScripts(
     ['content/syllabus', 'content/subjects', 'content/curated', 'content/schedules',

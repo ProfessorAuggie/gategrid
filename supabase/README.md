@@ -2,7 +2,9 @@
 
 Use a Supabase Free project and an existing Vercel Hobby project for a personal, non-commercial site. Check [Supabase Free limits](https://supabase.com/pricing) and [Vercel Hobby eligibility](https://vercel.com/docs/plans/hobby). Stay within the free quotas. The site also works without a Supabase project.
 
-## Set up a project
+The production build for `gategrid.vercel.app` uses the Supabase URL and browser publishable key in [production.json](../scripts/production.json). These two values are public. Database permissions and row-level security control access to progress. Local servers, previews and forks do not load this file by default. To switch projects, supply both environment variables. To turn accounts off, set both variables to empty strings and redeploy.
+
+## Set up another project
 
 1. Open the [Supabase dashboard](https://supabase.com/dashboard/projects). Choose an existing GateGrid project or create one in a Free organization. Store its database password in a password manager.
 2. In **SQL Editor**, run [the progress migration](migrations/202612280001_gategrid_progress.sql) once. It creates one private row per student. If the table already exists, check the migration history before proceeding.
@@ -14,7 +16,7 @@ Use a Supabase Free project and an existing Vercel Hobby project for a personal,
 | `SUPABASE_URL` | The project URL ending in `.supabase.co` |
 | `SUPABASE_PUBLISHABLE_KEY` | The key starting with `sb_publishable_` |
 
-5. Redeploy the current commit in Vercel. The build copies the pinned Supabase browser SDK and the two public settings into the static site. With both settings absent, the site stays in guest mode. A partial configuration or a secret key fails the build.
+5. Redeploy the current commit in Vercel. The build copies the pinned Supabase browser SDK and the two public settings into the static site. A partial configuration or a secret key fails the build.
 
 **Email delivery matters.** Supabase’s built-in email service restricts recipients and sending volume. For public sign-ups and password resets, configure [custom SMTP](https://supabase.com/docs/guides/auth/auth-smtp) with a provider whose free quota covers your use. Test delivery before inviting students. Keep SMTP credentials in Supabase.
 

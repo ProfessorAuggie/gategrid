@@ -2,6 +2,12 @@ const path = require('node:path')
 
 // Only publish the browser key. Never pass the rest of the environment to the page.
 function accountAssets(env) {
+  // This public pair is restricted to the canonical Vercel production build.
+  // Explicit settings take precedence as a pair. Never mix projects.
+  if (env.VERCEL_ENV === 'production' && env.VERCEL_PROJECT_PRODUCTION_URL === 'gategrid.vercel.app' &&
+      env.SUPABASE_URL === undefined && env.SUPABASE_PUBLISHABLE_KEY === undefined) {
+    env = require('./production.json')
+  }
   const url = env.SUPABASE_URL?.trim().replace(/\/$/, '')
   const key = env.SUPABASE_PUBLISHABLE_KEY?.trim()
   if (!url && !key) return null

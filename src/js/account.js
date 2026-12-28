@@ -74,6 +74,8 @@ function authError(error) {
   const messages = {
     invalid_credentials: 'Check your email and password and try again.',
     email_not_confirmed: 'Confirm your email before signing in.',
+    email_address_not_authorized: 'Email delivery is limited to the testing team. You can still study as a guest.',
+    email_address_invalid: 'Check your email address and try again.',
     weak_password: 'Use a stronger password with at least 8 characters.',
     same_password: 'Choose a different password.',
     over_email_send_rate_limit: 'Too many emails requested. Please wait before trying again.',
