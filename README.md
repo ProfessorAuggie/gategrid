@@ -1,76 +1,69 @@
-# GateGrid — GATE CSE Preparation Platform
+# GateGrid
 
-**Your preparation. Connected.**
+[Open GateGrid](https://gategrid.vercel.app/) to build a personal GATE CSE timetable, work through guided lessons and track daily progress.
 
-Build a personalized GATE CSE timetable and track study sessions across ten CS sections and General Aptitude. The site groups the syllabus into 156 checklist items with 57 revision notes and self-checks, 33 original quiz questions and links to six past papers and answer keys. Progress, quiz scores and saved subjects are local to the current browser and site origin.
+**Find my plan** recommends a schedule based on the student's target date, preparation stage and available hours. Students can preview individual study days, start a focus timer, check off tasks and export their timetable as an ICS calendar.
 
-## Sources
-
-- [IIT Madras GATE 2027 CS syllabus](https://gate2027.iitm.ac.in/static/doc/GATE2027_Syllabus/CS_GATE2027_Syllabus.pdf)
-- [General Aptitude syllabus](https://gate2027.iitm.ac.in/static/doc/GATE2027_Syllabus/GA_GATE2027_Syllabus.pdf)
-- [Official past paper archive](https://gate2027.iitm.ac.in/download)
-
-GateGrid is independent. Topic groupings, counts, notes, checks and quizzes are editorial. The linked PDFs are authoritative.
-
-## Run and deploy
-
-The browser app uses plain JavaScript and has no runtime dependencies. Use Node.js 22 or 24 and run `npm ci`, `npm run lint`, `npm run typecheck`, `npm test` and `npm run build`. Run `npm run dev` for a local source preview at http://localhost:3000 or `python3 -m http.server 3000 --directory dist` to check the production build.
-
-Vercel uses the repository root, the **Other** preset and the build and output settings in vercel.json. For absolute social image URLs, the build uses SITE_URL (a full origin such as https://example.org), then VERCEL_PROJECT_PRODUCTION_URL or VERCEL_URL. Without a deployment hostname the image stays relative.
-
-Keep the existing site origin for returning students. On first load, storage.js copies prior progress, themes, layout preferences, active timetables and archived plans to the new namespace. Existing new values take precedence. Scratch work retains the same keys. Browser storage cannot migrate automatically between domains.
-
-## Updating the syllabus
-
-The exam.js configuration identifies the verified syllabus year, organizing institute and individual official URLs. Before selecting another edition, compare both official syllabi, update the learning content and plan any index migrations. Add the verified record, change syllabusYear and update the source list above. An unknown edition displays an unavailable notice. A student's calendar date never selects an authority. Keep the separately labelled past-paper archive and its original session and year mappings when adding new papers.
-
-## Editing
-
-Each row of syllabus.js maps to one revision note in data.js and one exercise in recall.js. Keep indices stable when editing or migrate local progress. Earlier versions tracked entire groups. Opening this version credits every item in a previously completed group.
-
-The interface uses a locally hosted copy of DM Sans (see `assets/DM-Sans-LICENSE.txt`) and remembers the selected light or dark theme and grid or list layout in local storage.
-
-## Guided study
-
-The study path under Resources branches into programming and data, computer systems, and theory and languages. General Aptitude can be studied throughout. This is a suggested order, not an official prerequisite graph. The Syllabus tab keeps the official section ordering.
-
-Each of the 57 study groups has one worked example in lessons.js. Each entry is a prompt followed by three pairs of display text and explanation, separated by pipes. The navigator in learn.js uses the same indices as syllabus.js. A lesson URL such as #lesson-3-4 opens trees and heaps directly.
-
-The last lesson, walkthrough steps and scratch work are saved in this browser. Only explicit checklist changes count toward syllabus completion. Worked examples illustrate selected concepts from each group and do not cover every checklist item individually.
-
-## Personal preparation calendar
-
-The home page (`#plans`) offers five choices. Use **Find my plan** to match a target date, preparation stage and daily study time to a plan. The finder carries those settings into the timetable preview. Its date shortcuts are relative to today. Students should enter their actual exam date once they know it. Select **Compare plans** to see the recommended pace for each one.
-
-| Plan | Typical daily time | Focus |
+| Plan | Suggested daily time | Focus |
 | --- | --- | --- |
-| 1 month | 8–9 hours | Revision, timed papers and mistake analysis |
-| 3 months | 7 hours | Core concepts, previous papers and weekly tests |
-| 6 months | 5 hours | Fundamentals, practice and two rounds of revision |
-| 1 year | 3–4 hours | Full syllabus and three rounds of revision |
-| 1 year, curated | 4 hours | Vaibhav Kushwaha’s topic order and nine rounds of revision and tests, followed by a GateGrid practice phase |
+| 1 month | 8–9 hours | Revision, timed papers and error analysis |
+| 3 months | 7 hours | Core concepts, past papers and weekly tests |
+| 6 months | 5 hours | Fundamentals, practice and two revision rounds |
+| 1 year | 3–4 hours | Full syllabus and three revision rounds |
+| 1 year, curated | 4 hours | Vaibhav Kushwaha’s topic order and nine revision and test rounds, followed by final practice |
 
-Students can pick a start date and optional earlier deadline, or count back from an exam date. Set study days, hours and local start time. The preview includes the date range, workload, mocks and subject phases. Browse individual days using the arrows above the time blocks. Choose **Create timetable** to save, then use **My timetable** (`#calendar`) to select dates, check off tasks, open lessons and download an ICS file.
+## Run locally
 
-Use the play button beside a task to open a focus timer for that session, or use the stopwatch in the header to study independently. Choose a duration and press **Start focus**. The countdown continues when the dialog closes and survives a refresh in the same tab using session storage. Task completion stays manual.
+Use Node.js 22 or 24. The site uses plain HTML, CSS and JavaScript with no runtime dependencies.
 
-The pause control on the home illustration turns off motion for the site and saves that preference in this browser. The operating system's reduced-motion setting automatically disables animations.
+```sh
+npm ci
+npm run dev
+```
 
-The planner uses calendar months and honors rest days, including near the exam. With fewer available days it combines adjacent assignments and consolidates repeated daily practice. Study times exclude breaks. A full mock takes three hours. With less than four hours available, the planner schedules a shorter timed paper to allow for review. The last available day is for short notes, checking documents and getting rest. A condensed timetable is a suggested pace, not an assurance of syllabus mastery.
+Visit [localhost:3000](http://localhost:3000). The development server reads directly from `src/`.
 
-### Maintaining the five templates
+## Where to edit
 
-- Edit the four standard templates in `schedules.js`. A row contains a day count, focus, assessment and subject/lesson references. The source lengths are 31, 92, 184 and 365 days. The scheduler fits them to each student's calendar.
-- The curated plan in `timetable.js` uses `courses`, `blocks` and `rounds`. In each course, a study row contains the start and end dates (MMDD on the non-leap reference calendar), topic, total minutes and lesson index. A single date means a review.
-- `studySequence` in `planner.js` appends the last 37 days of the annual template. The UI labels those tasks as the GateGrid extension. Study lengths in the templates act as weights for allocating the student's daily time.
-- Existing calendars keep their original dates and task IDs until edited. New plans store the schedule settings and checked tasks locally for each plan. Edits keep matching checkboxes. The ICS download contains one timed event for each active date with the individual study times in the description. The older calendars export all-day events.
+| Path | Purpose |
+| --- | --- |
+| [src/index.html](src/index.html) | Page structure, metadata and browser script order |
+| [src/js/app.js](src/js/app.js) | Navigation, shared progress and dialogs |
+| [src/js/content/](src/js/content/) | Plan data, syllabus, lessons, quizzes and official references |
+| [src/js/planner/](src/js/planner/) | Plan matching, scheduling, calendar export and focus timer |
+| [src/js/study/](src/js/study/) | Subject library, guided lessons and interactive flowcharts |
+| [src/styles/](src/styles/) | Shared styles and feature stylesheets |
+| [src/assets/](src/assets/) | Illustrations, icons and locally hosted [DM Sans](src/assets/fonts/DM-Sans-LICENSE.txt) |
+| [scripts/](scripts/) | Local server and production build |
+| [tests/](tests/) | Node tests for the site, content, calendars and saved data |
 
-Run `npm test` to check the templates, date boundaries, time limits, legacy storage, syllabus graphs and calendar exports.
+### Update a plan
 
-## Subject flowcharts
+- Edit [curated.js](src/js/content/curated.js) for the special one-year plan. Its `courses`, `blocks` and `rounds` describe 328 days. Study rows use MMDD start and end dates on a non-leap reference calendar, a topic, total minutes and a lesson index. A single date indicates a review.
+- Edit [schedules.js](src/js/content/schedules.js) for plan names, recommended hours and the four standard schedules. Each row contains a day count, focus, assessment and subject/lesson references.
+- [templates.js](src/js/planner/templates.js) turns the source rows into tasks. [schedule.js](src/js/planner/schedule.js) adds 37 days of final practice to the curated plan and fits the timetable to the selected dates, weekdays and hours. It keeps the final checklist separate. Shorter timed papers replace full mocks when daily time is under four hours.
 
-Choose any subject on the study path to explore its topic graph. Each chart uses a stable route such as `#flow-3` for Programming and Data Structures. The same chart is available from its syllabus dialog and lesson breadcrumb. Start learning and Resume lesson still go directly to the relevant lesson.
+### Update study content
 
-Hover, focus or long-press a topic to highlight earlier concepts. Tap or click to open its practice drawer. Drag or use arrow keys to move, pinch or use + and − to zoom, and press 0 to fit. Topic checks share the lesson and syllabus progress keys. Random practice chooses from unfinished topics first and uses the associated lesson exercise.
+[Subjects](src/js/content/subjects.js), [syllabus items](src/js/content/syllabus.js), [worked examples](src/js/content/lessons.js), [self-checks](src/js/content/recall.js) and [flowcharts](src/js/content/graphs.js) share subject and lesson indices. Keep these indices and task IDs stable or migrate existing progress. Update [exam.js](src/js/content/exam.js) when the official syllabus changes.
 
-The connections are suggested study sequences. When changing the syllabus, update the subject rows in flow.js and run `npm test` to check topic coverage, node spacing and dependency order.
+Timetables, checklists, scores and preferences stay in the browser for the current site origin. [storage.js](src/js/storage.js) migrates earlier profiles. The focus timer uses session storage in the current tab.
+
+## Check and deploy
+
+```sh
+npm run lint
+npm run typecheck
+npm test
+npm run build
+```
+
+The build replaces the generated `dist/` directory with the contents of `src/`. Edit the source files and keep `dist/` out of Git. Vercel runs the test suite before building and publishes `dist/` using [vercel.json](vercel.json). For absolute social image URLs, set `SITE_URL` to the site origin or use Vercel’s automatic deployment hostname.
+
+## Official references
+
+GateGrid is an independent study aid. The official syllabus and papers take precedence over its study suggestions.
+
+- [GATE 2027 Computer Science syllabus](https://gate2027.iitm.ac.in/static/doc/GATE2027_Syllabus/CS_GATE2027_Syllabus.pdf)
+- [General Aptitude syllabus](https://gate2027.iitm.ac.in/static/doc/GATE2027_Syllabus/GA_GATE2027_Syllabus.pdf)
+- [Past papers and answer keys](https://gate2027.iitm.ac.in/download)

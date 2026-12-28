@@ -24,20 +24,24 @@
 <meta name="twitter:image:alt" content="GateGrid — Plan your GATE journey.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
-<link rel="icon" href="mark.svg" type="image/svg+xml" sizes="any">
+<link rel="icon" href="assets/icons/mark.svg" type="image/svg+xml" sizes="any">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<script src="storage.js"></script>
+<script src="js/storage.js"></script>
 <script>document.documentElement.dataset.theme=localStorage.gategridTheme||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')</script>
-<link rel="preload" href="assets/dm-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css">
-<link rel="stylesheet" href="learn.css"><link rel="stylesheet" href="calendar.css"><link rel="stylesheet" href="flow.css">
-<link rel="stylesheet" href="plans.css">
-<link rel="stylesheet" href="experience.css">
+<link rel="preload" href="assets/fonts/dm-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="styles/base.css">
+<link rel="stylesheet" href="styles/learn.css">
+<link rel="stylesheet" href="styles/calendar.css">
+<link rel="stylesheet" href="styles/flow.css">
+<link rel="stylesheet" href="styles/plans.css">
+<link rel="stylesheet" href="styles/header.css">
+<link rel="stylesheet" href="styles/focus.css">
+<link rel="stylesheet" href="styles/motion.css">
 </head>
 <body>
 <header>
   <div class="wrap bar">
-    <a href="#plans" class="brand"><img src="mark.svg" width="35" height="35" alt="">GateGrid</a>
+    <a href="#plans" class="brand"><img src="assets/icons/mark.svg" width="35" height="35" alt="">GateGrid</a>
     <nav id="primaryNav" aria-label="Primary">
       <a href="#plans">Study plans</a>
       <a href="#calendar">My timetable</a>
@@ -45,11 +49,11 @@
       <div class="resources">
         <button id="resourceBtn" aria-expanded="false" aria-controls="resourceLinks">Resources</button>
         <div id="resourceLinks" hidden>
-          <a href="#path">Study path</a>
-          <a href="#practice">Practice quizzes</a>
-          <a href="#papers">Past papers</a>
-          <a href="#saved">Saved subjects</a>
-          <a href="https://algohub-auggie.vercel.app/" target="_blank" rel="noopener">AlgoHub ↗</a>
+          <a href="#path" data-icon="tree">Study path</a>
+          <a href="#practice" data-icon="Practice">Practice quizzes</a>
+          <a href="#papers" data-icon="layers">Past papers</a>
+          <a href="#saved" data-icon="Bookmarks">Saved subjects</a>
+          <a href="https://algohub-auggie.vercel.app/" data-icon="code" target="_blank" rel="noopener">AlgoHub ↗</a>
         </div>
       </div>
     </nav>
@@ -65,7 +69,7 @@
 <section id="welcome" hidden>
   <div class="scenery" aria-hidden="true">
     <div class="panorama"></div>
-    <div class="drifter"><img alt="" width="85" height="112" src="assets/balloon.svg"></div>
+    <div class="drifter"><img alt="" width="85" height="112" src="assets/images/balloon.svg"></div>
     <div class="swifts"><i></i><i></i><i></i></div>
   </div>
   <div class="wrap">
@@ -93,5 +97,29 @@
 <div id="grid"></div>
 <footer><span>GateGrid · Progress is saved in this browser</span> <button onclick="sources()">Official references</button></footer></main>
 <dialog aria-labelledby="dialogTitle"><div class="row top"><div id="tag"></div><button aria-label="Close" onclick="modal.close()" id="close"></button></div><div id="body"></div></dialog>
-<script src="exam.js"></script><script src="data.js"></script><script src="syllabus.js"></script><script src="icons.js"></script><script src="recall.js"></script><script src="lessons.js"></script><script src="learn.js"></script><script src="schedules.js"></script><script src="timetable.js"></script><script src="planner.js"></script><script src="plans.js"></script><script src="calendar.js"></script><script src="flow.js"></script><script src="experience.js"></script><script src="focus.js"></script><script src="app.js"></script>
-</body></html>
+
+<script src="js/content/exam.js"></script>
+<script src="js/content/subjects.js"></script>
+<script src="js/content/syllabus.js"></script>
+<script src="js/content/recall.js"></script>
+<script src="js/content/lessons.js"></script>
+<script src="js/content/graphs.js"></script>
+<script src="js/content/schedules.js"></script>
+<script src="js/content/curated.js"></script>
+
+<script src="js/icons.js"></script>
+<script src="js/motion.js"></script>
+<script src="js/study/learn.js"></script>
+<script src="js/study/flow.js"></script>
+<script src="js/study/library.js"></script>
+
+<script src="js/planner/templates.js"></script>
+<script src="js/planner/schedule.js"></script>
+<script src="js/planner/plans.js"></script>
+<script src="js/planner/calendar.js"></script>
+<script src="js/planner/finder.js"></script>
+<script src="js/planner/focus.js"></script>
+
+<script src="js/app.js"></script>
+</body>
+</html>

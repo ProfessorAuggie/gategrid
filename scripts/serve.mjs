@@ -11,6 +11,7 @@ const types = {
   '.png': 'image/png',
   '.webp': 'image/webp',
   '.ico': 'image/x-icon',
+  '.txt': 'text/plain; charset=utf-8',
   '.woff2': 'font/woff2',
   '.webmanifest': 'application/manifest+json'
 }
@@ -18,9 +19,9 @@ const types = {
 createServer(async (req, res) => {
   const name = req.url.split('?')[0].slice(1) || 'index.html'
   const type = types[extname(name)]
-  if (type && /^(assets\/)?[\w-]+\.[\w]+$/.test(name)) {
+  if (type && /^(?:[\w-]+\/)*[\w-]+\.\w+$/.test(name)) {
     try {
-      const file = await readFile(new URL('../' + name, import.meta.url))
+      const file = await readFile(new URL('../src/' + name, import.meta.url))
       res.writeHead(200, { 'Content-Type': type })
       return res.end(file)
     } catch (err) {

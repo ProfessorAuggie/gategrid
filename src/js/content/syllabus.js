@@ -1,5 +1,5 @@
 // Topic groupings adapted from the IIT Madras GATE 2027 CS and GA syllabi.
-// Rows correspond to study notes in data.js. Items within each row are tracked separately.
+// Rows correspond to study notes in subjects.js. Items within each row are tracked separately.
 const outline = [
 [
 'Propositional logic;First-order logic;Sets, relations and functions;Partial orders and lattices;Monoids and groups;Graph connectivity;Matching and colouring;Combinatorial counting;Recurrence relations;Generating functions',

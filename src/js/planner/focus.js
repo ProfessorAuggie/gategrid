@@ -147,7 +147,7 @@ function openFocus(requested = null) {
       modal.close()
       selected = task.date
       sessionStorage.selectedPlanDay = selected
-      if (page === 5) pick(selected)
+      if (page === 'calendar') pick(selected)
       else location.hash = 'calendar'
     }
   }

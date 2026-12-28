@@ -1,11 +1,6 @@
 const test = require('node:test')
 const assert = require('node:assert/strict')
-const { readFileSync } = require('node:fs')
-const { runInNewContext } = require('node:vm')
-
-// Exercise the exact scripts loaded by the browser without introducing a bundler.
-const sources = ['data', 'schedules', 'timetable', 'planner', 'calendar', 'focus']
-const scripts = sources.map((name) => readFileSync(name + '.js', 'utf8'))
+const { loadPlanner } = require('./helpers.cjs')
 const {
   makePlan,
   plans,
@@ -19,11 +14,8 @@ const {
   timerText,
   focusRemaining,
   newFocus
-} = runInNewContext(
-  scripts.join('\n;\n') +
-    '\n;({makePlan,plans,calendarFile,iso,studySequence,timeOf,template,legacyPlan,matchSchedule,timerText,focusRemaining,newFocus})',
-  { localStorage: { getItem: () => null }, sessionStorage: {}, TextEncoder }
-)
+} = loadPlanner()
+
 const options = {
   version: 2,
   plan: 'structured',

@@ -1,7 +1,3 @@
-// Historical timetable data removed.
-const courses=[]
-const blocks=[]
-const rounds=[]
 const dayMs=86400000
 // Use a fixed non-leap reference year for month/day arithmetic only.
 const templateYear=2001
@@ -22,33 +18,6 @@ rounds.forEach((rows,r)=>rows.forEach(([date,c,n,end=date])=>{
  schedule(date,end,{c,title:(n<0?'Test ':'Revision ')+Math.abs(n)+' · Round '+(r+1),type:n<0?'Test':'Revision',subject:courses[c][1]})
 }))
 
-const plans={
- revision:{
-  name:'1 Month · Revision',duration:'1 Month',label:'Revision',months:1,days:31,hours:8,load:'8–9 hrs/day',
-  about:'Revise key topics, take daily mocks and review mistakes.',
-  audience:'You’ve covered the syllabus once and want exam practice.'
- },
- intensive:{
-  name:'3 Months · Intensive',duration:'3 Months',label:'Intensive',months:3,days:92,hours:7,load:'7 hrs/day',
-  about:'Study core topics, solve past papers and take weekly tests.',
-  audience:'You know the basics and can commit to longer study days.'
- },
- structured:{
-  name:'6 Months · Balanced',duration:'6 Months',label:'Balanced',months:6,days:184,hours:5,load:'5 hrs/day',
-  about:'Build strong fundamentals with regular practice and revision.',
-  audience:'You want time for concepts, practice and two revision rounds.'
- },
- annual:{
-  name:'1 Year · Comprehensive',duration:'1 Year',label:'Comprehensive',months:12,days:365,hours:4,load:'3–4 hrs/day',
-  about:'Cover the full syllabus with three rounds of revision.',
-  audience:'You’re starting out and want monthly goals and three revision rounds.'
- },
- original:{
-  name:'1 Year · Curated Plan',duration:'1 Year',label:'Curated',months:12,days:328,hours:4,load:'4 hrs/day',
-  about:'Follow Vaibhav Kushwaha’s topic-by-topic timetable with nine rounds of revision and tests.',
-  audience:'You want Vaibhav Kushwaha’s specific topic order and spaced revision rounds.'
- }
-}
 const reviewSubjects={
  'Maths':[0],'Discrete maths':[0],'Data structures':[3],'Digital logic':[1],
  'Algorithms, COA':[4,2],'Operating systems':[7],'TOC, compiler':[5,6],
@@ -62,7 +31,7 @@ function lessonSlice(codes,index,size){
 }
 function buildDays(plan){
  const result=[]
- for(const [size,focus,assessment,codes] of schedules[plan].rows){
+ for(const [size,focus,assessment,codes] of schedules[plan]){
   for(let k=0;k<size;k++){
    const n=result.length, tasks=[]
    result.push(tasks)
@@ -115,50 +84,4 @@ function buildDays(plan){
   }
  }
  return result
-}
-function makePlan(draft) {
- return draft.version===2 ? personalizedPlan(draft) : legacyPlan(draft)
-}
-// Existing browser saves keep their original dates and task IDs until edited.
-function legacyPlan({plan='original',start,week,finish,exam,mode='start'}){
- const dates=[],length=plans[plan].days,original=plan==='original'
- const back=mode==='exam'
- const anchor=back?Date.parse(exam)-(original?38:1)*dayMs:Date.parse(start)
- const limit=!back&&finish?Date.parse(finish):Infinity
- if(!week.some(n=>Number.isInteger(n)&&n>=0&&n<7)||!Number.isFinite(anchor))return new Map()
- for(let d=anchor;d<=limit&&dates.length<length;d+=(back?-1:1)*dayMs){
-  // Exam eve always has its own light checklist, even if it is a rest day.
-  if((back&&!original&&d===anchor)||week.includes(new Date(d).getUTCDay()))dates.push(d)
- }
- if(back)dates.reverse()
- if(!dates.length)return new Map()
- const days=new Map(dates.map(d=>[d,[]]))
- const source=original?template:buildDays(plan)
- source.forEach((tasks,n)=>{
-  // Keep the last day free of combined study sessions.
-  const slot=original?Math.floor(n*dates.length/length):Math.floor(n*(dates.length-1)/(length-1))
-  const date=dates[slot]
-  const weekend=[0,6].includes(new Date(date).getUTCDay())
-  for(const [k,task] of tasks.entries()){
-   if(original){
-    days.get(date).push({...task,id:n+'-'+k})
-    continue
-   }
-   // Allocate weekend practice within the annual plan's six-hour target.
-   const extra=plan==='annual'&&weekend&&task.id.endsWith('-pyq')&&task.minutes
-     ?Math.max(0,360-tasks.reduce((sum,t)=>sum+t.minutes,0)):0
-   days.get(date).push({...task,minutes:task.minutes+extra})
-  }
- })
- if(!original){
-  dates.forEach((d,i)=>{
-   if(i===dates.length-1)return
-   const weekday=new Date(d).getUTCDay()
-   const nextSunday=d+((7-weekday)%7)*dayMs
-   if(dates[i+1]>nextSunday){
-    days.get(d).push({id:'weekly-'+i,title:'Reread the weekly error log',type:'Revision',group:'Weekly review',minutes:0})
-   }
-  })
- }
- return days
 }

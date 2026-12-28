@@ -1,10 +1,9 @@
 const test=require('node:test')
 const assert=require('node:assert/strict')
-const {readFileSync}=require('node:fs')
-const {runInNewContext}=require('node:vm')
-const {outline,subjects,flowRows,subjectGraph,ancestors}=runInNewContext(
- ['data.js','syllabus.js','flow.js'].map(f=>readFileSync(f,'utf8')).join('\n')+
- '\n;({outline,subjects,flowRows,subjectGraph,ancestors})'
+const { loadScripts } = require('./helpers.cjs')
+const { outline, subjects, flowRows, subjectGraph, ancestors } = loadScripts(
+  ['content/subjects', 'content/syllabus', 'content/graphs', 'study/flow'],
+  'outline,subjects,flowRows,subjectGraph,ancestors'
 )
 assert.equal(flowRows.length,subjects.length)
 subjects.forEach(([name],i)=>test(name+' flowchart covers its syllabus in dependency order',()=>{

@@ -14,8 +14,7 @@ function resumeAt(i){
  return Math.max(0,outline[i].findIndex((_,j)=>!finished(i,j)))
 }
 function node(i){
- const name=subjects[i][0]
- const symbol=({0:'sigma',6:'layers',10:'bulb'})[i]||subjects[i][1]
+ const [name,symbol]=subjects[i]
  return `<a href="#flow-${i}" class="node ${pct(i)===100?'complete':''}">
  <span class="tile">${icon(symbol)}</span>
  <span>${name}<small>${outline[i].length} lessons · ${done(i)}/${counts[i]} topics</small></span>${icon('arrow')}</a>`
@@ -26,7 +25,11 @@ function roadmap(){
  const next=pct(current)===100?sequence.find(i=>pct(i)<100)??0:current
  $('#start').onclick=()=>location.hash=url(next,resumeAt(next))
  $('#start').innerHTML=(state.read!=null?'Resume lesson':'Start learning')+icon('arrow')
- $('#stats').textContent='11 subjects · 57 guided lessons · 156 syllabus topics'
+ const completed=subjects.reduce((sum,_,i)=>sum+done(i),0)
+ const percentage=completed===0?0:Math.max(1,Math.floor(100*completed/total))
+ $('#progress').innerHTML=`<span class="ring" style="--done:${100*completed/total}%"><b>${percentage}%</b></span><span class="progress-copy">Your progress<small>${completed} of ${total} topics completed</small><span class="row">View breakdown ${icon('arrow')}</span></span>`
+ const lessons=outline.reduce((sum,groups)=>sum+groups.length,0)
+ $('#stats').textContent=subjects.length+' subjects · '+lessons+' guided lessons · '+total+' syllabus topics'
  $('#learn').innerHTML=`<div class="mapHeading"><h2>Study path</h2><a href="#syllabus" class="row">Browse syllabus ${icon('arrow')}</a></div>
  <p>Choose a subject to explore its topic flowchart. Study aptitude alongside any branch.</p>
  <div class="map">

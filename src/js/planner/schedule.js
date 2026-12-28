@@ -1,3 +1,5 @@
+const iso=d=>new Date(d).toISOString().slice(0,10)
+
 // UTC midnight represents a calendar day in the student's local time zone.
 // Move by calendar months, clamping the day for shorter months.
 function shiftMonths(timestamp, months) {
@@ -161,4 +163,51 @@ function matchSchedule(today, exam, stage, hours) {
   )
     return null
   return { plan, start, settings }
+}
+
+function makePlan(draft) {
+ return draft.version===2 ? personalizedPlan(draft) : legacyPlan(draft)
+}
+// Existing browser saves keep their original dates and task IDs until edited.
+function legacyPlan({plan='original',start,week,finish,exam,mode='start'}){
+ const dates=[],length=plans[plan].days,original=plan==='original'
+ const back=mode==='exam'
+ const anchor=back?Date.parse(exam)-(original?38:1)*dayMs:Date.parse(start)
+ const limit=!back&&finish?Date.parse(finish):Infinity
+ if(!week.some(n=>Number.isInteger(n)&&n>=0&&n<7)||!Number.isFinite(anchor))return new Map()
+ for(let d=anchor;d<=limit&&dates.length<length;d+=(back?-1:1)*dayMs){
+  // Exam eve always has its own light checklist, even if it is a rest day.
+  if((back&&!original&&d===anchor)||week.includes(new Date(d).getUTCDay()))dates.push(d)
+ }
+ if(back)dates.reverse()
+ if(!dates.length)return new Map()
+ const days=new Map(dates.map(d=>[d,[]]))
+ const source=original?template:buildDays(plan)
+ source.forEach((tasks,n)=>{
+  // Keep the last day free of combined study sessions.
+  const slot=original?Math.floor(n*dates.length/length):Math.floor(n*(dates.length-1)/(length-1))
+  const date=dates[slot]
+  const weekend=[0,6].includes(new Date(date).getUTCDay())
+  for(const [k,task] of tasks.entries()){
+   if(original){
+    days.get(date).push({...task,id:n+'-'+k})
+    continue
+   }
+   // Allocate weekend practice within the annual plan's six-hour target.
+   const extra=plan==='annual'&&weekend&&task.id.endsWith('-pyq')&&task.minutes
+     ?Math.max(0,360-tasks.reduce((sum,t)=>sum+t.minutes,0)):0
+   days.get(date).push({...task,minutes:task.minutes+extra})
+  }
+ })
+ if(!original){
+  dates.forEach((d,i)=>{
+   if(i===dates.length-1)return
+   const weekday=new Date(d).getUTCDay()
+   const nextSunday=d+((7-weekday)%7)*dayMs
+   if(dates[i+1]>nextSunday){
+    days.get(d).push({id:'weekly-'+i,title:'Reread the weekly error log',type:'Revision',group:'Weekly review',minutes:0})
+   }
+  })
+ }
+ return days
 }

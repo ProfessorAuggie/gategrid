@@ -1,13 +1,12 @@
 #planLink{font-size:14px;margin-left:8px}
 .copy>.row,.planTop,.planTop>.row{flex-wrap:wrap}
-.planTop,.planner,.dateFields,.week,.jumps{display:flex;justify-content:space-between;gap:16px}
+.planTop,.dateFields,.week{display:flex;justify-content:space-between;gap:16px}
 .planTop{align-items:center;margin:32px 0 24px}
 .planTop h2{font-size:clamp(23px,3vw,30px);line-height:1.2;margin:8px 0 12px}
-.dateFields{margin:24px 0}
 .dateFields label,legend{font-weight:650;font-size:14px}
 .dateFields label{flex:1;min-width:0}
 .dateFields span,.fine{font-size:13px;font-weight:450;color:var(--quiet)}
-.dateFields input,.dateFields select{display:block;width:100%;height:44px;padding:8px 12px;border-radius:8px;background:var(--page);border:1px solid var(--border);margin-top:8px;min-width:0}
+.dateFields input,.dateFields select{display:block;width:100%;height:44px;padding:8px 12px;border-radius:8px;background:var(--surface);font-weight:520;cursor:pointer;border:1px solid var(--border);margin-top:8px;min-width:0}
 fieldset,legend{margin:0;padding:0;border:0;min-width:0}
 .week{margin:10px 0 15px;gap:6px}
 .week label{flex:1;position:relative}
@@ -15,7 +14,6 @@ fieldset,legend{margin:0;padding:0;border:0;min-width:0}
 .week span{display:block;text-align:center;padding:10px 0;font-size:14px;color:var(--quiet);border:1px solid var(--border);border-radius:8px}
 .week input:checked+span{text-decoration:none;background:var(--accent);border-color:var(--brand);color:var(--brand);font-weight:700}
 .week input:focus-visible+span{outline:2px solid var(--brand)}
-#setup details{font-size:14px;border:0;margin-top:12px;padding-bottom:0}
 #setup button:disabled{opacity:.5;cursor:default}
 .planner{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:22px;align-items:start}
 .month>.row{justify-content:center}
@@ -23,10 +21,10 @@ fieldset,legend{margin:0;padding:0;border:0;min-width:0}
 .month .tool{font-size:24px}
 .dates{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;text-align:center;margin:20px 0 15px}
 .dates b,.legend{font-size:12px;color:var(--quiet)}
-.dates button{padding:10px 0 6px;display:grid;gap:5px;place-items:center;border:1px solid transparent;line-height:1.2;color:var(--quiet);font-weight:500;border-radius:9px}
+.dates button{padding:10px 0 6px;display:grid;gap:5px;place-items:center;border:1px solid var(--rule);line-height:1.2;color:var(--quiet);font-weight:500;border-radius:9px}
 .dates .busy{color:var(--ink);background:var(--page);font-weight:650}
 .dates button:hover{border-color:var(--brand)}
-.dates button[aria-pressed=true]{border-color:var(--brand);background:var(--accent);color:var(--brand);box-shadow:inset 0 0 0 1px var(--brand)}
+.dates button[aria-pressed=true]{border-color:var(--brand);background:var(--brand);color:var(--action);box-shadow:inset 0 0 0 1px var(--brand)}
 .dots,.legend{display:flex;align-items:center;justify-content:center}
 .legend{gap:20px}
 .dots{height:12px;font-size:12px;gap:3px;color:var(--mint)}
@@ -36,27 +34,23 @@ fieldset,legend{margin:0;padding:0;border:0;min-width:0}
 #agenda h3{font-size:21px}
 #agenda p,.task small{font-size:14px}
 .task,.nextDate{border-top:1px solid var(--rule);padding-top:16px;margin-top:16px}
-.task label{font-weight:660}
+.task label{cursor:pointer;font-weight:660}
 .task small{margin:5px 0 6px 32px}
 .task button,.task a{margin-left:32px;color:var(--brand);font-size:13px}
 .nextDate,.jumps{justify-content:space-between;font-size:13px;color:var(--brand)}
-.jumps{max-width:510px;margin:20px auto;gap:8px}
-.planner+.jumps+p{text-align:center}
+.jumps{max-width:510px;margin:20px auto}
 @media(max-width:990px){.copy>.row{max-width:410px}#planLink{margin:5px 0}}
 @media(max-width:850px){
  .planner{grid-template-columns:minmax(0,1fr)}
 }
 @media(max-width:620px){
- .dateFields{flex-direction:column}
  .week span{font-size:12px}
  .week{gap:3px}
  .planTop{margin:22px 0 16px}
  .month h3{font-size:15px;text-align:center}
- .month{padding:12px}
- .month .tool{width:30px}
  .dates{gap:3px}
  .dates button{padding:6px 0 4px}
- .legend,.month>.row{gap:6px}
+ .legend{gap:6px}
  .legend{justify-content:space-evenly}
  .jumps button{font-size:12px}
  .copy>.row{max-width:340px}
@@ -78,17 +72,15 @@ fieldset,legend{margin:0;padding:0;border:0;min-width:0}
 #setup{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:start;gap:24px}
 #setup article,.month,#agenda{padding:clamp(20px,2vw,30px);border-radius:18px}
 #setup h2{font-size:21px;letter-spacing:-.033em;line-height:1.25}
-.preferences fieldset{margin-top:24px}
-.anchorMode{display:flex;background:var(--pale);padding:4px;border-radius:10px;margin-top:9px;gap:5px}
+.preferences fieldset{position:relative;margin-top:24px}
+.anchorMode{position:relative;isolation:isolate;display:flex;background:var(--pale);padding:4px;border-radius:10px;margin-top:9px;gap:5px}
 .anchorMode label{flex:1;position:relative;color:var(--body)}
 .anchorMode span{display:block;text-align:center;border:1px solid transparent;border-radius:7px;padding:9px 0;font-weight:630;font-size:14px}
 .anchorMode input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%;margin:0}
-.anchorMode input:checked+span{background:var(--surface);color:var(--brand);border-color:var(--rule);box-shadow:var(--shadow);text-decoration:none}
+.anchorMode input:checked+span{color:var(--brand);text-decoration:none}
 .anchorMode input:focus-visible+span{outline:2px solid var(--brand)}
 #setup .dateFields{margin:22px 0 9px}
-.dateFields input,.dateFields select{background:var(--surface);font-weight:520;cursor:pointer}
 .dateFields input::-webkit-date-and-time-value{text-align:left}
-#setup .week input{width:100%;height:100%}
 #setup .fine{line-height:1.5}
 .previewTitle{gap:12px;margin-bottom:20px}
 .previewTitle svg{color:var(--brand);width:22px;height:22px}
@@ -112,7 +104,6 @@ fieldset,legend{margin:0;padding:0;border:0;min-width:0}
 .taskLinks a,.taskLinks button{margin:0}
 .planTop .ghost{color:var(--body)}
 .planTop .ghost:hover{color:var(--brand)}
-.dates button{border:1px solid var(--rule)}
 .task time{display:block;font-size:13px;font-weight:650;color:var(--brand);margin:0 0 5px 32px;font-variant-numeric:tabular-nums}
 .taskProgress{padding:20px 0 4px;border-top:1px solid var(--rule)}
 .taskProgress .track{height:7px}
@@ -127,7 +118,6 @@ fieldset,legend{margin:0;padding:0;border:0;min-width:0}
 @media(max-width:800px){
  .setupPage{max-width:600px;margin:22px auto}
  #setup{grid-template-columns:1fr}
- #setup .dateFields{flex-direction:row}
  .setupHeading .stage{font-size:11px}
 }
 @media(max-width:620px){
@@ -140,7 +130,6 @@ fieldset,legend{margin:0;padding:0;border:0;min-width:0}
  .setupHeading .illustration{width:62px}
  #setup article{padding:18px}
  .dateFields label,.dateFields span,legend{font-size:13px}
- .dateFields input{width:100%;min-width:0}
  .planNumbers{font-size:12px}
  .planTop .ghost,.planTop .primary{font-size:12px;padding-inline:10px}
  .month .tool{width:32px;height:34px}
@@ -152,4 +141,62 @@ fieldset,legend{margin:0;padding:0;border:0;min-width:0}
  #setup .dateFields{flex-direction:column}
  .month .row{gap:5px}
  .planTop .ghost,.planTop .primary{padding-inline:7px}
+}
+
+/* Daily sessions */
+.dayHead{display:flex;justify-content:space-between;align-items:center;gap:5px}
+.dayRing{position:relative;display:grid;place-items:center;width:62px;aspect-ratio:1;flex:none;color:var(--brand);font-size:14px}
+.dayRing svg{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:var(--rule);stroke-width:4}
+#dayArc{stroke:var(--brand);stroke-linecap:round}
+.dayRing.finished{background:var(--accent);border-radius:50%}
+.task{position:relative;padding-right:38px}
+.task .startSession{position:absolute;right:0;top:17px;display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--accent);margin:0}
+.startSession:hover{color:var(--action);background:var(--brand)}
+.startSession svg{height:15px;width:15px;fill:currentColor}
+.task:has(:checked) .startSession,.task:has(:checked) small,.task:has(:checked) time{opacity:.6}
+.task label input[type=checkbox]{margin:0 3px;appearance:none;width:20px;height:20px;border-radius:7px;background:var(--surface);border:1.6px solid var(--border);display:grid;place-items:center;cursor:pointer}
+.task label input:checked{border-color:var(--brand);background:var(--brand)}
+.task label input:before{content:"";width:8px;height:4px;border:2px solid var(--action);border-right:none;border-top:none;transform:translateY(-1px) rotate(-45deg) scale(0)}
+.task label input:checked:before{transform:translateY(-1px) rotate(-45deg) scale(1)}
+.task label input:hover{border-color:var(--brand)}
+.dates button[aria-pressed=true] .dots{color:var(--action)}
+.dates button[aria-pressed=true] .Study{background:var(--action)}
+.dates button[aria-pressed=true] .Revision{background:#d3c4ff}
+@media(max-width:540px){
+ #agenda h3{font-size:18px}
+ .dayRing{width:50px;font-size:12px}
+ .task{padding-right:0}
+ .task time,.task label{padding-right:34px}
+}
+@media(prefers-reduced-motion:no-preference){
+ [data-motion=on] .task input:before{transition:transform .3s cubic-bezier(.1,.9,.2,1.5)}
+ [data-motion=on] #dayArc{transition:stroke-dashoffset .55s cubic-bezier(.25,.8,.3,1)}
+ [data-motion=on] .dates button:hover{translate:0 -2px}
+}
+
+/* Preview the day as a timeline of timed blocks. */
+.weekShortcuts{display:flex;gap:11px;position:absolute;right:0;top:-21px}
+.weekShortcuts button{font-size:12px;color:var(--brand);font-weight:650}
+.weekShortcuts button:hover{text-decoration:underline}
+.sampleNav{display:flex;align-items:center;justify-content:space-between}
+.sampleNav .tool{height:32px;width:32px}
+#sampleTitle{margin:0 0 2px}
+#sampleDate{color:var(--quiet);font-size:13px}
+.sampleBar{margin:15px 0 12px;display:flex;height:8px;gap:3px;transform-origin:left}
+.sampleBar i,.sample i{background:var(--brand);border-radius:5px}
+.sample i{width:7px;height:7px;flex:none;align-self:baseline}
+.sampleBar .Revision,.sample .Revision{background:#8881e6}
+.sampleBar .Test,.sample .Test{background:#e48a31}
+.sample b{margin-left:auto;white-space:nowrap;font-size:12px;font-weight:600;color:var(--quiet)}
+.anchorMode:before{content:'';position:absolute;inset:4px auto 4px 4px;width:calc(50% - 6.5px);border:1px solid var(--rule);border-radius:8px;background:var(--surface);box-shadow:var(--shadow);z-index:-1}
+.anchorMode:has(label:last-child input:checked):before{transform:translateX(calc(100% + 3px))}
+[data-motion=on] .anchorMode:before{transition:transform .3s cubic-bezier(.25,.82,.16,1.08)}
+[data-motion=on] .week span{transition:background .2s ease,color .2s ease}
+[data-motion=on] .week label:active{scale:.94}
+@media(max-width:455px){
+ .sample>div{gap:6px;font-size:13px}
+ .sample time{font-size:12px;min-width:56px}
+ .sample b{font-size:11px}
+ .weekShortcuts{gap:7px}
+ .weekShortcuts button{font-size:11px}
 }

@@ -1,0 +1,38 @@
+.confetti{pointer-events:none;position:fixed;z-index:7;width:0;height:0}
+dialog .confetti{position:absolute}
+.confetti i{position:absolute;border-radius:2px;height:9px;width:5px}
+.confetti i:nth-child(3n){border-radius:50%;height:7px;width:7px}
+@keyframes drift{0%,100%{transform:translate(1px,4px) rotate(-3deg)}50%{transform:translate(10px,-6px) rotate(3deg)}}
+@keyframes swoop{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes soar{from{translate:3vw -8px}to{translate:-4vw 6px}}
+@keyframes wing{0%,100%{transform:rotate(12deg)}50%{transform:rotate(-30deg)}}
+@keyframes twinkle{0%,100%{opacity:.3;transform:rotate(-5deg) scale(.7)}45%{opacity:.96;transform:rotate(30deg) scale(1.2)}}
+@keyframes dropIn{from{opacity:0;transform:translateY(-6px) scale(.98)}}
+@keyframes floatIn{from{opacity:0;transform:translateY(16px) scale(.96)}}
+@keyframes fade{from{opacity:0}}
+@media(prefers-reduced-motion:no-preference){
+ [data-motion=on] .drifter{animation:drift 7s ease-in-out infinite}
+ [data-motion=on] #welcome em path{stroke-dasharray:1;animation:swoop .75s .25s ease-out backwards}
+ [data-motion=on] .swifts{animation:soar 12s ease-in-out infinite alternate}
+ [data-motion=on] .swifts i:before,[data-motion=on] .swifts i:after{animation:wing 1.8s ease-in-out infinite}
+ [data-motion=on] .swifts i:after{animation-direction:reverse;animation-delay:-.9s}
+ [data-motion=on] .swifts i:nth-child(2){animation:drift 5s ease-in-out infinite}
+ [data-motion=on] .postcard i{animation:twinkle 3.2s ease-in-out infinite}
+ [data-motion=on] .postcard i+i{animation-delay:-1s}
+ [data-motion=on] .planCard:nth-child(even) i{animation-delay:-1.65s}
+ [data-motion=on] .cardTop .illustration,[data-motion=on] .specialCard .illustration,[data-motion=on] .postcard:before,[data-motion=on] .action svg,[data-motion=on] .primary svg,[data-motion=on] .comparison svg{transition:transform .4s cubic-bezier(.2,.85,.32,1.35)}
+ [data-motion=on] :is(.planCard,.specialCard):is(:hover,:focus-visible){translate:0 -5px}
+ [data-motion=on] .planCard:is(:hover,:focus-visible) .illustration{transform:translate(var(--dx,0),var(--dy,-3px)) rotate(var(--tilt,5deg)) scale(1.12)}
+ [data-motion=on] .planCard:is(:hover,:focus-visible) .postcard:before{transform:scale(1.13)}
+ [data-motion=on] .specialCard:is(:hover,:focus-visible) .illustration{transform:rotate(-6deg) scale(1.06)}
+ [data-motion=on] :is(.planCard,.specialCard,.comparison a):hover svg:last-child,[data-motion=on] .primary:hover svg:last-child{transform:translateX(4px)}
+ [data-motion=on] .findButton:hover svg{transform:rotate(20deg) scale(1.12)}
+ [data-motion=on] :is(button,.primary,.planCard):active{scale:.98}
+ [data-motion=on] #resourceLinks:not([hidden]),[data-motion=on] #primaryNav.open{animation:dropIn .22s ease-out}
+ [data-motion=on] dialog[open]{animation:floatIn .26s cubic-bezier(.18,.72,.26,1)}
+ [data-motion=on] dialog::backdrop{animation:fade .2s ease}
+ [data-motion=on] .track>div{transition:width .42s ease}
+}
+@media(prefers-reduced-motion:reduce){
+ *,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+}

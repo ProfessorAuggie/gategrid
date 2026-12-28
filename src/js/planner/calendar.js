@@ -13,7 +13,6 @@ function todayUTC(){
  const now=new Date()
  return Date.UTC(now.getFullYear(),now.getMonth(),now.getDate())
 }
-const iso=d=>new Date(d).toISOString().slice(0,10)
 /** @param {number} d @param {Intl.DateTimeFormatOptions} [options] */
 const fmt=(d,options={day:'numeric',month:'short',year:'numeric'})=>new Date(d).toLocaleDateString('en-GB',{...options,timeZone:'UTC'})
 const hours=m=>[m>=60?Math.floor(m/60)+'h':'',m%60?m%60+'m':''].filter(Boolean).join(' ')

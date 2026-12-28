@@ -5,7 +5,7 @@ module.exports = [
   js.configs.recommended,
   { files: ['**/*.cjs', '**/*.mjs'], languageOptions: { globals: globals.node } },
   {
-    files: ['*.js'],
+    files: ['src/js/**/*.js'],
     languageOptions: { sourceType: 'script', globals: globals.browser },
     // Classic scripts share globals. TypeScript checks names across files.
     rules: { 'no-undef': 'off', 'no-unused-vars': ['error', { vars: 'local' }] }
