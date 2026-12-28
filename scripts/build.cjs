@@ -1,6 +1,8 @@
 const fs = require('node:fs')
 const path = require('node:path')
 
+const { accountAssets, withAccounts } = require('./accounts.cjs')
+const assets = accountAssets(process.env)
 const source = path.join(__dirname, '../src')
 const output = path.join(__dirname, '../dist')
 const host = process.env.VERCEL_PROJECT_PRODUCTION_URL || process.env.VERCEL_URL
@@ -16,5 +18,6 @@ if (base) {
 // Rebuild only the generated directory so removed and renamed files don't ship.
 fs.rmSync(output, { recursive: true, force: true })
 fs.cpSync(source, output, { recursive: true })
-fs.writeFileSync(path.join(output, 'index.html'), html)
+if (assets) fs.copyFileSync(assets.sdk, path.join(output, 'js/supabase.js'))
+fs.writeFileSync(path.join(output, 'index.html'), withAccounts(html, assets))
 console.log('GateGrid static site built in dist/')

@@ -14,7 +14,7 @@
 
 ## Run locally
 
-Use Node.js 22 or 24. The site uses plain HTML, CSS and JavaScript with no runtime dependencies.
+Use Node.js 22.12+ or 24. GateGrid runs in guest mode without a database. [Enable student accounts](supabase/README.md) with Supabase Auth, PostgreSQL and Vercel.
 
 ```sh
 npm ci
@@ -29,6 +29,9 @@ Visit [localhost:3000](http://localhost:3000). The development server reads dire
 | --- | --- |
 | [src/index.html](src/index.html) | Page structure, metadata and browser script order |
 | [src/js/app.js](src/js/app.js) | Navigation, shared progress and dialogs |
+| [src/js/account.js](src/js/account.js) | Sign-in, email confirmation, recovery and account controls |
+| [src/js/progress.js](src/js/progress.js) | Guest storage, account snapshots, validation and save retries |
+| [supabase/](supabase/) | Setup and database migration with row-level security |
 | [src/js/content/](src/js/content/) | Plan data, syllabus, lessons, quizzes and official references |
 | [src/js/planner/](src/js/planner/) | Plan matching, scheduling, calendar export and focus timer |
 | [src/js/study/](src/js/study/) | Subject library, guided lessons and interactive flowcharts |
@@ -47,7 +50,7 @@ Visit [localhost:3000](http://localhost:3000). The development server reads dire
 
 [Subjects](src/js/content/subjects.js), [syllabus items](src/js/content/syllabus.js), [worked examples](src/js/content/lessons.js), [self-checks](src/js/content/recall.js) and [flowcharts](src/js/content/graphs.js) share subject and lesson indices. Keep these indices and task IDs stable or migrate existing progress. Update [exam.js](src/js/content/exam.js) when the official syllabus changes.
 
-Timetables, checklists, scores and preferences stay in the browser for the current site origin. [storage.js](src/js/storage.js) migrates earlier profiles. The focus timer uses session storage in the current tab.
+Guests save progress on this device. Students can copy their guest progress when opening a new account. Signed-in students sync timetables, task completion, lesson position, topic checklists, bookmarks and quiz scores. Scratch work, display settings and the focus timer stay on the device. [storage.js](src/js/storage.js) migrates earlier guest profiles.
 
 ## Check and deploy
 

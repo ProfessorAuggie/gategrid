@@ -49,7 +49,7 @@ function lessonPage(i,j){
  state.place??={}
  state.place[i]=j
  state.read=i
- if(changed)localStorage.gategrid=JSON.stringify(state)
+ if(changed)saveStudy()
  const list=rows.map((_,m)=>`<a href="${url(i,m)}" ${m===j?'aria-current="step"':''}><b>${finished(i,m)?'✓':m+1}</b>${note(i,m)[0]}</a>`).join('')
  $('#learn').innerHTML=`<div class="crumb"><a href="#path">Study path</a> / <a href="#flow-${i}" class="row">${icon('tree')} ${subjects[i][0]} flowchart</a></div>
  <div class="classroom"><aside>
@@ -71,7 +71,7 @@ function lessonPage(i,j){
  <div class="row next"><button class="ghost" onclick="quiz(${i})">Subject quiz</button>
  <a class="primary row" href="${continuation}">${j+1<rows.length?'Next lesson':next==null?'Past papers':'Next subject'} ${icon('arrow')}</a></div></div></div>`
  courseStatus(i)
- const draft='working-'+i+'-'+j
+ const draft=(profile?'student-'+profile.user.id+'-':'')+'working-'+i+'-'+j
  const field=$('.try textarea')
  field.value=localStorage.getItem(draft)||''
  field.oninput=()=>localStorage.setItem(draft,field.value)
@@ -83,15 +83,17 @@ function courseStatus(i){
 function learned(box,i,j,k){
  state[key(i,j,k)]=box.checked
  state.last=i
- localStorage.gategrid=JSON.stringify(state)
+ saveStudy()
  $('.course [aria-current] b').textContent=finished(i,j)?'✓':j+1
  courseStatus(i)
 }
 function trace(i,j,n){
  const data=examples[i][j].split('|')
  state.step??={}
- state.step[i+'-'+j]=n
- localStorage.gategrid=JSON.stringify(state)
+ if(state.step[i+'-'+j]!==n){
+  state.step[i+'-'+j]=n
+  saveStudy()
+ }
  $('#steps').innerHTML=[0,1,2].map(m=>`<button class="${m===n?'now':m<n?'past':''}" onclick="trace(${i},${j},${m})" aria-label="Step ${m+1}" aria-current="${m===n?'step':'false'}"><small>Step ${m+1}</small>${m<=n?data[1+2*m]:'…'}</button>`).join('')
  $('#reason').textContent=data[2+2*n]
  $('#prev').disabled=n===0

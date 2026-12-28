@@ -24,7 +24,7 @@ $('#resourceBtn').onclick=()=>toggleResources(resourceMenu.hidden)
 document.addEventListener('click',e=>{
  if(!(e.target instanceof Element))return
  if(!e.target.closest('.resources'))toggleResources(false)
- if(!e.target.closest('header')||e.target.closest('a,#progressLink,#timerButton'))toggleNav(false)
+ if(!e.target.closest('header')||e.target.closest('a,#progressLink,#timerButton,.accountLink'))toggleNav(false)
 })
 document.addEventListener('keydown',e=>{
  if(e.key!=='Escape'||modal.open)return
@@ -52,7 +52,7 @@ $('#theme').onclick=()=>{
 theme()
 
 // Shared syllabus progress
-const state=JSON.parse(localStorage.gategrid||'{}')
+let state=JSON.parse(localStorage.gategrid||'{}')
 const counts=outline.map(rows=>rows.flat().length),total=counts.reduce((a,b)=>a+b)
 const key=(i,j,k)=>'item-'+i+'-'+j+'-'+k
 const label=i=>i===10?'General aptitude':'Section '+String(i+1).padStart(2,'0')
@@ -68,7 +68,7 @@ outline.forEach((rows,i)=>rows.forEach((row,j)=>{
  }
 }))
 function save(){
- localStorage.gategrid=JSON.stringify(state)
+ saveStudy()
  render()
 }
 
@@ -136,15 +136,13 @@ $('.search').insertAdjacentHTML('afterbegin',icon('search'))
 $('.filter').insertAdjacentHTML('beforeend',icon('filter')+'<span id="filterText"></span>')
 $('#close').innerHTML=icon('close')
 initMotion()
-initFocus()
 $('#source').insertAdjacentHTML('afterbegin',icon('book'))
 
 modal.addEventListener('click',e=>{
  if(e.target.closest('a[href^="#"]'))modal.close()
 })
 search.oninput=filter.onchange=render
-window.onhashchange=()=>{modal.close();route()}
 window.onkeydown=e=>{
  if(e.key==='/'&&!modal.open&&!$('.toolbar').hidden&&!$('.tools').hidden&&document.activeElement!==search){e.preventDefault();search.focus()}
 }
-route()
+startAccounts()

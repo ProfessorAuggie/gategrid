@@ -145,7 +145,7 @@ function flowPage(i){
   $('#topicDone').onchange=e=>{
    state[key(i,c.j,c.k)]=e.target.checked
    state.last=i
-   localStorage.gategrid=JSON.stringify(state)
+   saveStudy()
    refresh()
   }
   content.querySelectorAll('[data-go]').forEach(btn=>btn.onclick=()=>{

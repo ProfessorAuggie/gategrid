@@ -1,0 +1,65 @@
+/* Signed-in and sign-in controls share the existing header and dialog. */
+.accountLink {
+  white-space:nowrap;
+  padding:10px 13px;
+  border-radius:10px;
+  font-size:14px;
+  background:var(--brand);
+  color:var(--action);
+}
+.accountLink:hover { color:var(--action); box-shadow:0 0 0 4px var(--accent) }
+#mobileAccount { display:none }
+[data-accounts] .bar { display:flex; justify-content:space-between }
+[data-accounts] .end { gap:9px }
+[data-accounts] .divider { display:none }
+[data-accounts] #timerButton { margin-right:0 }
+[data-accounts] #progressLink {
+  width:36px;
+  height:36px;
+  padding:0;
+  font-size:0;
+  gap:0;
+  justify-content:center;
+}
+#syncNotice {
+  padding:12px var(--gap);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:16px;
+  font-size:14px;
+  background:var(--accent);
+}
+#syncNotice button { color:var(--brand); text-decoration:underline }
+dialog:has(.accountPanel) { width:min(430px,94%) }
+.accountPanel { display:grid; gap:15px; overflow-wrap:anywhere }
+.accountPanel :is(p,.primary) { margin:0 }
+.accountPanel p:empty, .accountPanel strong:empty { display:none }
+.accountPanel label { display:grid; gap:6px; font-size:14px; font-weight:650 }
+.accountPanel input {
+  width:100%;
+  min-width:0;
+  padding:11px 13px;
+  border-radius:9px;
+  border:1px solid var(--border);
+  background:var(--page);
+  font-size:16px;
+  font-weight:450;
+}
+.accountPanel button { justify-content:center; min-height:42px }
+.accountPanel button[data-mode] { color:var(--brand); font-size:14px; min-height:30px }
+.accountPanel button[data-mode=reset] { justify-self:end; margin-top:-8px }
+.accountPanel button:disabled { opacity:.65; cursor:wait }
+#authFeedback, #accountError { background:var(--pale); border-radius:9px; padding:10px 12px }
+@media (min-width:876px) and (max-width:1080px) {
+  [data-accounts] .end { gap:3px }
+  [data-accounts] nav { gap:12px }
+  #account { padding:10px; gap:5px }
+  #account svg { display:none }
+}
+@media (max-width:600px), (min-width:876px) and (max-width:960px) {
+  #account { display:none }
+  #mobileAccount { display:flex; justify-content:center; min-height:38px; margin:6px 0 }
+  [data-accounts] .end { gap:4px }
+}
+@media(max-width:360px) { [data-accounts] .end { gap:1px } }

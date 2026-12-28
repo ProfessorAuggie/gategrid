@@ -1,7 +1,9 @@
-// A dependency-free local preview of the same static files served by Vercel.
 import { createServer } from 'node:http'
 import { readFile } from 'node:fs/promises'
 import { extname } from 'node:path'
+
+import accounts from './accounts.cjs'
+const assets = accounts.accountAssets(process.env)
 
 const types = {
   '.html': 'text/html; charset=utf-8',
@@ -21,9 +23,10 @@ createServer(async (req, res) => {
   const type = types[extname(name)]
   if (type && /^(?:[\w-]+\/)*[\w-]+\.\w+$/.test(name)) {
     try {
-      const file = await readFile(new URL('../src/' + name, import.meta.url))
+      const sdk = name === 'js/supabase.js' && assets
+      const file = await readFile(sdk ? assets.sdk : new URL('../src/' + name, import.meta.url))
       res.writeHead(200, { 'Content-Type': type })
-      return res.end(file)
+      return res.end(name === 'index.html' ? accounts.withAccounts(file.toString(), assets) : file)
     } catch (err) {
       if (err.code !== 'ENOENT') console.error(err)
     }

@@ -138,7 +138,7 @@ function setup(plan) {
     <div class="row previewTitle">${icon('calendar')}<h2>Timetable preview</h2></div>
     <div id="estimate" aria-live="polite"></div>
     <button class="primary" type="submit">${saved ? 'Save timetable' : 'Create timetable'} ${icon('arrow')}</button>
-    <p class="fine saveText">${saved ? 'Matching tasks keep their progress.' : 'Saved in this browser. You can edit your plan anytime.'}</p>
+    <p class="fine saveText">${saved ? 'Matching tasks keep their progress.' : profile ? 'Saved to your account. You can edit your plan anytime.' : 'Saved in this browser. You can edit your plan anytime.'}</p>
    </article>
   </form>
  </div>`
@@ -279,7 +279,7 @@ function setup(plan) {
     const { draft, dates } = preview
     if (config) archive(config)
     config = { ...draft, checked: saved?.checked || {} }
-    localStorage.setItem(plannerKey, JSON.stringify(config))
+    saveTimetable()
     selected =
       fromCalendar && dates.includes(selected)
         ? selected

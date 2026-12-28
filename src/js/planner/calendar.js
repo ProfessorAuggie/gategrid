@@ -2,10 +2,13 @@ const plannerKey='gategridSchedule'
 let config=JSON.parse(localStorage.getItem(plannerKey)||'null')
 if(config&&!config.plan)config.plan='original'
 function archive(current){
+ if(profile){profile.saved[current.plan]=current;return}
  localStorage.setItem(plannerKey+'-'+current.plan,JSON.stringify(current))
 }
 function savedPlan(id){
- return config?.plan===id?config:JSON.parse(localStorage.getItem(plannerKey+'-'+id)||'null')
+ if(config?.plan===id)return config
+ if(profile)return profile.saved[id]||null
+ return JSON.parse(localStorage.getItem(plannerKey+'-'+id)||'null')
 }
 let agenda,selected=sessionStorage.selectedPlanDay ? Number(sessionStorage.selectedPlanDay) : null,month
 const weekdays=['Sun','Mon','Tue','Wed','Thu','Fri','Sat']
@@ -134,7 +137,7 @@ function updateProgress(){
 }
 function toggleTask(id,value,box){
  config.checked[id]=value
- localStorage.setItem(plannerKey,JSON.stringify(config))
+ saveTimetable()
  const finished=updateProgress()
  if(value){
    feedback(box,true)

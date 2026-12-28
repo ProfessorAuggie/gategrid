@@ -36,6 +36,7 @@
 <link rel="stylesheet" href="styles/plans.css">
 <link rel="stylesheet" href="styles/header.css">
 <link rel="stylesheet" href="styles/focus.css">
+<link rel="stylesheet" href="styles/account.css">
 <link rel="stylesheet" href="styles/motion.css">
 </head>
 <body>
@@ -56,16 +57,19 @@
           <a href="https://algohub-auggie.vercel.app/" data-icon="code" target="_blank" rel="noopener">AlgoHub ↗</a>
         </div>
       </div>
+      <button class="accountLink" id="mobileAccount" hidden></button>
     </nav>
     <div class="row end">
       <button id="timerButton" aria-label="Focus timer" title="Focus timer"></button>
       <button id="theme"></button>
       <span class="divider"></span>
       <button id="progressLink" aria-label="My progress" title="My progress" onclick="overview()">My progress</button>
+      <button class="accountLink" id="account" hidden></button>
       <button id="menu" aria-label="Navigation" aria-controls="primaryNav" aria-expanded="false"></button>
     </div>
   </div>
 </header>
+<div id="syncNotice" role="status" hidden><span></span><button>Review</button></div>
 <section id="welcome" hidden>
   <div class="scenery" aria-hidden="true">
     <div class="panorama"></div>
@@ -95,7 +99,7 @@
 <div id="views" class="row" role="group" aria-label="Subject layout"></div>
 </div></div>
 <div id="grid"></div>
-<footer><span>GateGrid · Progress is saved in this browser</span> <button onclick="sources()">Official references</button></footer></main>
+<footer><span id="saveLocation">GateGrid · Progress is saved in this browser</span> <button onclick="sources()">Official references</button></footer></main>
 <dialog aria-labelledby="dialogTitle"><div class="row top"><div id="tag"></div><button aria-label="Close" onclick="modal.close()" id="close"></button></div><div id="body"></div></dialog>
 
 <script src="js/content/exam.js"></script>
@@ -120,6 +124,9 @@
 <script src="js/planner/finder.js"></script>
 <script src="js/planner/focus.js"></script>
 
+<!-- Supabase SDK -->
+<script src="js/progress.js"></script>
+<script src="js/account.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>
