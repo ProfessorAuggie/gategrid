@@ -11,6 +11,7 @@ function insightText(parent, tag, text, className = '') {
 function profileDisplay(key, value) {
   if (key === 'strong_subjects' || key === 'weak_subjects')
     return value.map(i => subjects[i][0]).join(', ')
+  if (key === 'weekly_slots') return weekSummary(value)
   if (key === 'study_days') return value.map(day => weekdays[day]).join(', ')
   if (key === 'coverage') return value + '%'
   if (key === 'study_hours') return value + ' h'

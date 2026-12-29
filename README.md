@@ -16,7 +16,9 @@ Signed-in students can set up their profile in five steps or return later throug
 
 The four standard plans are free. For the paid curated plan, students sign in and select **Request access** to contact the owner by email. After confirming payment separately, use **Admin portal → Users → select student → Grant access**. Revoking access stops future downloads. Existing calendar exports cannot be recalled.
 
-Daily hours include ten-minute breaks between focus blocks. The planner keeps full mocks uninterrupted, leaves the final checklist light and counts each task once even across several blocks. The calendar export includes break times in the daily event notes.
+Choose **By weekday** in the plan finder, profile or timetable editor to set exact local start and end times. Use **+** for a second session and turn a day off by selecting its name. Timings repeat Monday to Sunday. In the timetable editor, choose **Change one week** and pick a date to change that week only. Turn off every day in a custom week for a week off. **Reset week** restores the usual schedule. Date-range breaks take priority. For overnight study, end at midnight and add a second session the next day.
+
+Daily hours include ten-minute breaks between focus blocks. The planner keeps full mocks uninterrupted, leaves the final checklist light and counts each task once even across several blocks. Calendar exports create an event for each separate session with breaks in the notes. Time between sessions stays free.
 
 ## Run locally
 

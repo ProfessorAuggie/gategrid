@@ -178,7 +178,8 @@ function studentSummary(snapshot) {
     return {
       title: plans[plan.plan].name, active: plan === config,
       first: dates.length ? fmt(dates[0]) : 'Locked', last: dates.length ? fmt(dates.at(-1)) : 'Unavailable',
-      hours: plan.version === 2 ? plan.hours : null,
+      hours: plan.version === 2 && !plan.slots ? plan.hours : null,
+      weekly: plan.slots ? weekTotal(plan.slots) : '',
       complete: tasks.filter(task => plan.checked[task.id]).length, total: tasks.length
     }
   })
@@ -199,7 +200,7 @@ function studentProgress(snapshot) {
   const topics = subjectsDone.reduce((n,s) => n+s.complete, 0)
   return `<h3>Timetables · ${schedules.length}</h3>` + (schedules.map(plan =>
     `<div class="adminPlan"><b>${plan.title}${plan.active ? ' · Active' : ''}</b>
-     <p>${plan.first} – ${plan.last}${plan.hours ? ' · ' + plan.hours + ' h/day' : ''}</p>
+     <p>${plan.first} – ${plan.last}${plan.weekly ? ' · '+plan.weekly+' per week' : plan.hours ? ' · ' + plan.hours + ' h/day' : ''}</p>
      <p>${plan.complete} of ${plan.total} tasks completed</p>${bar(100*plan.complete/(plan.total||1))}</div>`
   ).join('') || '<p>No timetables saved.</p>') +
   `<h3>Syllabus · ${topics} of ${total} topics</h3>

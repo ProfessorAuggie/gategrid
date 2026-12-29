@@ -2,7 +2,7 @@
 let studentDetails
 const profileColumns = 'full_name,college,target_year,onboarded,region,student_status,degree,academic_year,branch,' +
   'attempt,rank_goal,goal,exam_date,gate_marks,stage,coverage,mock_marks,strong_subjects,weak_subjects,' +
-  'study_hours,start_time,study_days,study_language,learning_style,pause_from,pause_to'
+  'study_hours,start_time,study_days,weekly_slots,study_language,learning_style,pause_from,pause_to'
 
 function cleanField(value) {
   return typeof value === 'string' ? value.trim().replace(/\s+/gu, ' ') : ''

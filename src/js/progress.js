@@ -77,6 +77,10 @@ function readTimetable(id, value) {
     if (!Number.isFinite(hours) || typeof time !== 'string' || !/^([01]\d|2[0-3]):[0-5]\d$/.test(time))
       throw Error('Invalid study hours')
     Object.assign(clean, { version, hours, time })
+    if (value.slots != null) {
+      if (!validSlots(value.slots) || !validSpecialWeeks(value.specialWeeks)) throw Error('Invalid weekly availability')
+      Object.assign(clean,slotSettings(value.slots),{specialWeeks:value.specialWeeks || {}})
+    } else if (value.specialWeeks != null) throw Error('Missing weekly availability')
     if (value.pauseFrom && isDate(value.pauseFrom) && isDate(value.pauseTo) && value.pauseTo >= value.pauseFrom)
       Object.assign(clean, { pauseFrom: value.pauseFrom, pauseTo: value.pauseTo })
     if (Array.isArray(value.focus))

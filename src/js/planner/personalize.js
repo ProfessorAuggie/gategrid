@@ -21,6 +21,7 @@ function studyChoices(details) {
     hours: details.study_hours || undefined,
     time: details.start_time || undefined,
     week: details.study_days || undefined,
+    ...(details.weekly_slots ? slotSettings(details.weekly_slots) : {}),
     pauseFrom: details.pause_from || '',
     pauseTo: details.pause_to || '',
     focus: details.weak_subjects || []
@@ -35,13 +36,14 @@ function recommendProfile(details, today, guided = false) {
   const defaultHours = stage === 'revision' ? 8 : stage === 'basics' ? 5 : 4
   const remaining = Math.floor((1440 - timeInMinutes(choices.time || '08:00')) / 30) / 2
   const hours = choices.hours || Math.min(defaultHours,remaining)
+  const pace = choices.slots ? weeklyPace(choices.slots) : hours
   let match
   if (deadline) {
-    match = matchSchedule(today, deadline, guided ? 'guided' : stage, hours)
+    match = matchSchedule(today, deadline, guided ? 'guided' : stage, pace, choices.slots)
     if (!match) return null
   } else {
     const plan = guided ? 'original' : stage === 'revision' ? 'revision' :
-      stage === 'beginner' || hours < 4 ? 'annual' : hours >= 7 ? 'intensive' : 'structured'
+      stage === 'beginner' || pace < 4 ? 'annual' : pace >= 7 ? 'intensive' : 'structured'
     match = { plan, settings: { mode:'start', start:iso(today) } }
   }
   const settings = { ...match.settings, ...choices, hours,
@@ -66,10 +68,12 @@ function plannerDefaults() {
   const form = $('#setup')
   if (!form) return config
   const fields = form.elements
+  const availability = weeklyEditors.get(form)?.read()
   return {
     hours: Number(fields.hours.value), time: fields.time.value,
     exam: fields.mode.value === 'exam' ? fields.exam.value : '',
     week: Array.from(form.querySelectorAll('[name=week]:checked'), box => Number(box.value)),
+    ...(availability?.slots ? availability : {}),
     pauseFrom: fields.pauseFrom.value, pauseTo: fields.pauseTo.value
   }
 }

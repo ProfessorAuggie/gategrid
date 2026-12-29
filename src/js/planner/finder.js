@@ -25,7 +25,8 @@ function findPlan() {
        )
        .join('')}</div>
     </fieldset>
-    <div class="hoursField">
+    <div data-availability></div>
+    <div class="hoursField" data-uniform>
      <label for="dailyRange">Daily time including breaks</label><output for="dailyRange"></output>
      <input type="range" id="dailyRange" name="daily" min="1" max="12" step="0.5" value="5">
     </div>
@@ -49,13 +50,26 @@ function findPlan() {
   deadline.value = known >= iso(current + 3 * dayMs) ? known : afterMonths(6)
   if (details) stage.value = stageFor(details)
   daily.value = details?.study_hours || config?.hours || 5
+  const preset = studyChoices(details)
+  const availability = availabilityEditor(form,{
+    initial:{slots:preset.slots || config?.slots},
+    startWeekly:!details?.study_hours && !config,
+    defaults:()=>repeatSlots(preset.week || config?.week || studyWeek,preset.time || config?.time,Number(daily.value)),
+    onChange:()=>update()
+  })
   const hint = document.createElement('p')
   hint.className = 'fine'
   deadline.after(hint)
   function update() {
     hint.textContent = known && !details?.exam_date && details?.target_year && deadline.value === known
       ? 'Planning estimate only. Enter your confirmed exam date when available.' : ''
-    const hours = Number(daily.value)
+    const timing = availability.read()
+    if (timing.error) {
+      submit.disabled = true
+      output.textContent = timing.error
+      return
+    }
+    const hours = timing.slots ? weeklyPace(timing.slots) : Number(daily.value)
     form.querySelector('output').textContent = hours + ' ' + (hours === 1 ? 'hour' : 'hours')
     fillRange(daily)
     const target = deadline.value
@@ -70,8 +84,18 @@ function findPlan() {
       current,
       target,
       canGuide && guided.checked ? 'guided' : stage.value,
-      hours
+      hours,timing.slots
     )
+    if (match && timing.slots) {
+      Object.assign(match.settings,preset,timing)
+      const dates = personalizedPlan({plan:match.plan,...match.settings})
+      if (!dates.size) {
+        submit.disabled = true
+        output.textContent = 'These sessions are too short for this plan. Add time or study days, or choose a later date.'
+        return
+      }
+      match.start = dates.keys().next().value
+    }
     submit.disabled = !match || !deadline.validity.valid
     if (submit.disabled) {
       output.textContent = deadline.validity.valid
@@ -90,6 +114,7 @@ function findPlan() {
           ? 'With the basics covered, you can take the intensive track.'
           : info.about
     const detail =
+      timing.slots ? ' Your weekly schedule includes '+weekTotal(timing.slots)+' across '+timing.week.length+(timing.week.length===1?' day.':' days.') :
       hours < info.hours ? ' This is a lighter daily pace than the suggested ' + info.load + '.' : ''
     const old = output.dataset.plan
     output.dataset.plan = plan
@@ -110,7 +135,8 @@ function findPlan() {
     e.preventDefault()
     const choice = update()
     if (!choice) return
-    choice.settings = { ...studyChoices(details), ...choice.settings }
+    if (!choice.settings.slots)
+      choice.settings = { ...preset, slots:undefined, week:preset.week || studyWeek, ...choice.settings }
     choice.stage = stage.value
     openRecommendation(choice)
   }

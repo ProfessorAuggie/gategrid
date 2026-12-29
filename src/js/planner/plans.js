@@ -118,6 +118,8 @@ function setup(plan) {
       <label>Exam date<input type="date" name="exam" min="1902-01-01" max="9999-12-31" required></label>
     </div>
     <p class="fine" id="modeHint"></p>
+    <div data-availability></div>
+    <div data-uniform>
     <fieldset>
      <legend>Study days</legend>
      <div class="weekShortcuts"><button type="button" data-days="5">Weekdays</button>
@@ -138,6 +140,7 @@ function setup(plan) {
       </select>
      </label>
      <label>Start studying at<input name="time" type="time" required></label>
+    </div>
     </div>
     <p class="fine">We suggest ${info.load} for this plan. Your daily time includes 10-minute breaks between focus blocks. Full mock exams stay uninterrupted.</p>
     <details class="planBreak" ${preference?.pauseFrom ? 'open' : ''}>
@@ -164,12 +167,18 @@ function setup(plan) {
   fields.start.value = preference?.start || iso(todayUTC())
   fields.exam.value = preference?.exam || ''
   fields.finish.value = preference?.finish || ''
-  fields.hours.value = preference?.hours || info.hours
+  fields.hours.value = preference?.slots ? info.hours : preference?.hours || info.hours
   fields.time.value = preference?.time || saved?.time || '08:00'
   fields.pauseFrom.value = preference?.pauseFrom || ''
   fields.pauseTo.value = preference?.pauseTo || ''
 
   let sampleIndex = 0
+  const availability = availabilityEditor(form,{
+    initial:preference, exceptions:true, startWeekly:!saved && !preference?.hours && !preference?.time,
+    defaults:()=>repeatSlots(Array.from(form.querySelectorAll('[name=week]:checked'),box=>Number(box.value)),
+      fields.time.value,Number(fields.hours.value)),
+    onChange:()=>{sampleIndex=0; estimate()}
+  })
   form.querySelectorAll('[data-days]').forEach(
     (button) =>
       (button.onclick = () => {
@@ -193,6 +202,8 @@ function setup(plan) {
     function invalid(message) {
       out.innerHTML = `<p class="unavailable">${message}</p>`
     }
+    const timing = availability.read()
+    if (timing.error) return invalid(timing.error)
     if (!form.checkValidity()) return invalid('Enter a valid date and study time to preview your plan.')
     const data = new FormData(form)
     const draft = {
@@ -205,6 +216,7 @@ function setup(plan) {
       hours: Number(data.get('hours')),
       time: data.get('time'),
       week: data.getAll('week').map(Number),
+      ...timing,
       pauseFrom: fields.pauseFrom.value, pauseTo: fields.pauseTo.value,
       focus: fields.focus?.checked ? focus : []
     }
@@ -213,7 +225,7 @@ function setup(plan) {
     if (!draft.week.length) return invalid('Select at least one study day.')
     if (draft.finish && draft.finish <= draft.start)
       return invalid('Choose a finish date after your start date.')
-    if (timeInMinutes(draft.time) + draft.hours * 60 > 1440)
+    if (!timing.slots && timeInMinutes(draft.time) + draft.hours * 60 > 1440)
       return invalid('Your study session runs past midnight. Start earlier or choose fewer hours.')
     const days = makePlan(draft)
     if (!days.size)
@@ -225,7 +237,7 @@ function setup(plan) {
     const count = tasks.filter((t) => t.title === 'Full mock').length
     const first = dates.find((d) => days.get(d).length)
     const busy = dates.filter((d) => days.get(d).length).length
-    const short = busy * draft.hours < info.hours * (plan === 'original' ? 365 : info.days) * 0.65
+    const short = (timeOf(tasks)+pauseMinutes(tasks))/60 < info.hours * (plan === 'original' ? 365 : info.days) * 0.65
     const warnings = []
     if (tentative && (draft.exam === preference.exam || draft.finish === preference.finish && draft.finish))
       warnings.push('1 February is an estimate. Check the official exam date before saving.')
@@ -234,7 +246,18 @@ function setup(plan) {
         'This plan starts in the past. Adjust your dates or choose a shorter plan to start later.'
       )
     if (short) warnings.push('This is a condensed schedule. Allow extra time for difficult topics.')
-    if (draft.hours < 4) warnings.push('Short timed papers replace full mocks to leave time for review.')
+    if (tasks.some(t=>t.id.endsWith('-mock') && t.title!=='Full mock'))
+      warnings.push('Short timed papers replace mocks when a three-hour paper and review cannot fit.')
+    if (timing.slots) {
+      const bounds = studyDates({...draft,week:studyWeek,slots:null,pauseFrom:'',pauseTo:''})
+      const dateField = form.querySelector('.weekDate')
+      if (bounds.length) {
+        dateField.min = iso(mondayOf(bounds[0]))
+        dateField.max = iso(mondayOf(bounds.at(-1))+6*dayMs)
+      }
+      const unused = Object.keys(timing.specialWeeks).some(d=>d<dateField.min || d>dateField.max)
+      if (unused) warnings.push('A custom week is outside this plan’s dates. It will have no effect.')
+    }
     const keepPhasesOpen = out.querySelector('details')?.open
     out.innerHTML = `
     <div class="period">${fmt(dates[0])} – ${fmt(dates.at(-1))}</div>
@@ -250,15 +273,20 @@ function setup(plan) {
       <button type="button" class="tool" id="sampleNext" aria-label="Next study day">${icon('next')}</button></div>
     </div>
     <div class="sampleBar"></div>
-    <div class="sample"></div>
+    <div class="sample${timing.slots?' exactTimes':''}"></div>
     ${warnings.map((w) => `<p class="warning">${w}</p>`).join('')}
     <details><summary>View study phases</summary>${phases(days)}</details>`
     if (keepPhasesOpen) out.querySelector('details').open = true
     const studyDays = dates.filter((d) => days.get(d).length)
+    if (timing.slots && availability.monday) {
+      const position = studyDays.findIndex(d=>iso(mondayOf(d))===availability.monday)
+      if (position>=0) sampleIndex = position
+    }
     sampleIndex = Math.min(sampleIndex, studyDays.length - 1)
     const renderSample = () => {
       const date = studyDays[sampleIndex]
       const rows = sessionRows(days.get(date))
+      const dayWindows = timing.slots ? slotsOn(draft,date) : []
       $('#sampleBack').disabled = sampleIndex === 0
       $('#sampleNext').disabled = sampleIndex === studyDays.length - 1
       $('#sampleTitle').textContent = 'Study day ' + (sampleIndex + 1) + ' of ' + studyDays.length
@@ -268,6 +296,8 @@ function setup(plan) {
         month: 'short',
         year: 'numeric'
       })
+      if (dayWindows.length)
+        $('#sampleDate').textContent += ' · '+dayWindows.map(([a,b])=>clockTime(a)+'–'+clockTime(b)).join(' / ')
       $('.sampleBar').innerHTML = rows
         .filter((t) => t.minutes)
         .map(
@@ -278,7 +308,7 @@ function setup(plan) {
       $('.sample').innerHTML = rows
         .map(
           (t) =>
-            `<div class="${t.type === 'Break' ? 'breakSample' : ''}"><i class="${t.type}"></i><time>${t.startTime === undefined ? 'Reminder' : clockTime(t.startTime)}</time><span>${taskName(t)}</span><b>${hours(t.minutes)}</b></div>`
+            `<div class="${t.type === 'Break' ? 'breakSample' : ''}"><i class="${t.type}"></i><time>${t.startTime === undefined ? 'Reminder' : clockTime(t.startTime)+(timing.slots?' – '+clockTime(t.startTime+t.minutes):'')}</time><span>${taskName(t)}</span><b>${hours(t.minutes)}</b></div>`
         )
         .join('')
       reveal($('.sample'))

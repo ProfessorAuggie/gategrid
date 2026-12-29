@@ -128,6 +128,10 @@ function updateProgress(){
  const percent=Math.round(count*100/tasks.length)
  const finished=count===tasks.length
  $('#daySummary').textContent=(finished?'Day complete':count+' of '+tasks.length+' done')+(timeOf(tasks)?' · '+hours(timeOf(tasks))+' study':'')+(pauseMinutes(tasks)?' · '+hours(pauseMinutes(tasks))+' breaks':'')
+ if(config.slots){
+   const slots=slotsOn(config,selected)
+   if(slots.length>1)$('#daySummary').textContent+=' · Available '+slots.map(([a,b])=>clockTime(a)+'–'+clockTime(b)).join(' / ')
+ }
  $('#dayArc').style.strokeDashoffset=String(100-percent)
  $('.dayRing b').textContent=percent+'%'
  $('.dayRing').classList.toggle('finished',finished)
@@ -159,15 +163,28 @@ function calendarFile(days, plan) {
  const lines=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//GateGrid//Study plan//EN']
  for(const [d,tasks] of days){
   if(!tasks.length)continue
-  const first=tasks[0]
-  const detail=sessionRows(tasks).map(t=>(t.startTime!==undefined?clockTime(t.startTime)+' · ':'')+groupName(t)+' - '+taskName(t)+(t.minutes?' ('+hours(t.minutes)+')':'')).join('\n')
-  lines.push('BEGIN:VEVENT','UID:'+compact(d)+'-'+plan+'-gategrid@study.local','DTSTAMP:'+stamp)
-  if(first.startTime===undefined){
-    lines.push('DTSTART;VALUE=DATE:'+compact(d),'DTEND;VALUE=DATE:'+compact(d+dayMs))
-  }else{
-    lines.push('DTSTART:'+dateTime(d,first.startTime),'DTEND:'+dateTime(d,first.startTime+timeOf(tasks)+pauseMinutes(tasks)))
+  // Separate events keep classes, work and other gaps free on import.
+  const sessions=new Map()
+  let part=0
+  for(const row of sessionRows(tasks)){
+    if(row.startTime!==undefined)part=row.windowIndex
+    if(!sessions.has(part))sessions.set(part,[])
+    sessions.get(part).push(row)
   }
-  lines.push('SUMMARY:GateGrid - '+escapeText(first.title)+(tasks.length>1?' + '+(tasks.length-1):''),'DESCRIPTION:'+escapeText(detail),'END:VEVENT')
+  for(const [slot,entries] of sessions){
+    const first=entries[0]
+    const detail=entries.map(t=>(t.startTime!==undefined?clockTime(t.startTime)+' · ':'')+groupName(t)+' - '+taskName(t)+(t.minutes?' ('+hours(t.minutes)+')':'')).join('\n')
+    const suffix=slot?'-slot-'+slot:''
+    lines.push('BEGIN:VEVENT','UID:'+compact(d)+'-'+plan+suffix+'-gategrid@study.local','DTSTAMP:'+stamp)
+    if(first.startTime===undefined){
+      lines.push('DTSTART;VALUE=DATE:'+compact(d),'DTEND;VALUE=DATE:'+compact(d+dayMs))
+    }else{
+      const last=entries.filter(t=>t.startTime!==undefined).at(-1)
+      lines.push('DTSTART:'+dateTime(d,first.startTime),'DTEND:'+dateTime(d,last.startTime+last.minutes))
+    }
+    const count=new Set(entries.filter(t=>t.type!=='Break').map(t=>t.id)).size
+    lines.push('SUMMARY:GateGrid - '+escapeText(tasks[first.index].title)+(count>1?' + '+(count-1):''),'DESCRIPTION:'+escapeText(detail),'END:VEVENT')
+  }
  }
  lines.push('END:VCALENDAR')
  // RFC 5545 limits folded physical lines to 75 UTF-8 octets.

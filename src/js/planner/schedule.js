@@ -10,7 +10,8 @@ function shiftMonths(timestamp, months) {
   return Date.UTC(y, m, Math.min(last, date.getUTCDate()))
 }
 
-function studyDates({ plan, start, finish, exam, week, mode, pauseFrom = '', pauseTo = '' }) {
+function studyDates(draft) {
+  const { plan, start, finish, exam, week, mode, pauseFrom = '', pauseTo = '' } = draft
   const months = plans[plan].months
   const backwards = mode === 'exam'
   const startDay = backwards ? shiftMonths(Date.parse(exam), -months) : Date.parse(start)
@@ -20,7 +21,7 @@ function studyDates({ plan, start, finish, exam, week, mode, pauseFrom = '', pau
   const from = Date.parse(pauseFrom), to = Date.parse(pauseTo)
   for (let d = startDay; d < until; d += dayMs) {
     if (d >= from && d <= to) continue
-    if (week.includes(new Date(d).getUTCDay())) dates.push(d)
+    if (draft.slots ? slotsOn(draft,d).length : week.includes(new Date(d).getUTCDay())) dates.push(d)
   }
   return dates
 }
@@ -75,7 +76,8 @@ function allocateTime(tasks, minutes, start, focus = [], allowFull = minutes >= 
   const full = mock && allowFull && minutes >= 180 + (tasks.length - 1) * 5
   if (mock && !full) mock.title = 'Timed practice from a past paper'
   const flexible = tasks.filter((t) => !full || t !== mock)
-  const budget = (minutes - (full ? 180 : 0)) / 5
+  const unit = minutes%5===0 ? 5 : 1
+  const budget = (minutes - (full ? 180 : 0) - flexible.length*5) / unit
   const weight = task => {
     const base = task.minutes || (task.type === 'Test' ? 60 : task.type === 'Revision' ? 20 : 45)
     const priority = focus.includes(task.subject) || task.refs?.some(([i]) => focus.includes(i))
@@ -91,8 +93,8 @@ function allocateTime(tasks, minutes, start, focus = [], allowFull = minutes >= 
       task.minutes = 180
     } else {
       cumulative += weight(task)
-      const portion = Math.round(((budget - flexible.length) * cumulative) / sum)
-      task.minutes = (1 + portion - assigned) * 5
+      const portion = Math.round((budget * cumulative) / sum)
+      task.minutes = 5 + (portion - assigned)*unit
       assigned = portion
     }
     time += task.minutes
@@ -163,13 +165,13 @@ function sessionRows(tasks) {
     const spans = task.spans || [task]
     spans.forEach((span,part) => {
       if (span.rest) rows.push({type:'Break',title:'10-minute break',minutes:breakMinutes,
-        startTime:span.startTime-breakMinutes})
+        startTime:span.startTime-breakMinutes,windowIndex:span.windowIndex || 0})
       const title = spans.length > 1 ? task.title+' · Block '+(part+1)+' of '+spans.length : task.title
       rows.push({...task, index, blockIndex:part, title, more:part<spans.length-1,
-        startTime:span.startTime, minutes:span.minutes})
+        startTime:span.startTime, minutes:span.minutes, windowIndex:span.windowIndex || 0})
     })
   })
-  return rows
+  return rows.sort((a,b)=>(a.startTime ?? 1440)-(b.startTime ?? 1440))
 }
 
 function pauseMinutes(tasks) {
@@ -178,36 +180,45 @@ function pauseMinutes(tasks) {
 
 function personalizedPlan(draft) {
   if (draft.plan === 'original' && !hasCurated()) return new Map()
+  if (draft.slots && (!validSlots(draft.slots) || !validSpecialWeeks(draft.specialWeeks))) return new Map()
   const dates = studyDates(draft)
-  const start = timeInMinutes(draft.time)
+  const start = draft.slots ? 0 : timeInMinutes(draft.time)
   const minutes = draft.hours * 60
   if (
     dates.length < 2 ||
-    !Number.isFinite(start) ||
+    (!draft.slots && (!Number.isFinite(start) ||
     !Number.isInteger(minutes / 5) ||
     minutes < 60 ||
     minutes > 720 ||
-    start + minutes > 1440
+    start + minutes > 1440))
   )
     return new Map()
   const source = studySequence(draft.plan)
   const days = new Map(dates.map((date) => [date, []]))
   // Keep the lighter final checklist separate even on a compressed schedule.
-  source.forEach((tasks, n) => {
+  if (draft.slots && source.length>=dates.length) assignWeeklyLessons(source,dates,draft,days)
+  else source.forEach((tasks, n) => {
     const slot = Math.floor((n * (dates.length - 1)) / (source.length - 1))
     days.get(dates[slot]).push(...tasks)
   })
+  if (draft.slots) balanceShortDays(dates,draft,days)
   for (const [index, date] of dates.entries()) {
     const tasks = consolidate(days.get(date))
     const last = index === dates.length - 1
     const sunday = date + ((7 - new Date(date).getUTCDay()) % 7) * dayMs
-    if (tasks.length && !last && dates[index + 1] > sunday && draft.plan !== 'original') {
+    if (tasks.length && !last && dates[index + 1] > sunday && draft.plan !== 'original' &&
+        (!draft.slots || (tasks.length+1)*5 <= slotMinutes(slotsOn(draft,date)))) {
       tasks.push({
         id: 'weekly-' + index,
         title: 'Review this week’s error log',
         group: 'Weekly review',
         type: 'Revision'
       })
+    }
+    if (draft.slots) {
+      if (!fitStudyWindows(tasks,slotsOn(draft,date),draft.focus,last)) return new Map()
+      days.set(date,tasks)
+      continue
     }
     if (tasks.length * 5 > minutes) return new Map()
     if (last) {
@@ -224,7 +235,7 @@ function personalizedPlan(draft) {
 
 // Recommend a window that fits before the exam. Preserve the final month for
 // students who explicitly want revision, even when their exam is further away.
-function matchSchedule(today, exam, stage, hours) {
+function matchSchedule(today, exam, stage, hours, slots = null) {
   const end = Date.parse(exam)
   const fits = (months) => shiftMonths(end, -months) >= today
   if (!Number.isFinite(end) || end - today < 3 * dayMs) return null
@@ -243,7 +254,7 @@ function matchSchedule(today, exam, stage, hours) {
     : { mode: 'exam', exam, hours }
   // Even studying every day may not accommodate the minimum task lengths.
   if (
-    compressed &&
+    compressed && !slots &&
     !personalizedPlan({ plan, ...settings, time: '08:00', week: [0, 1, 2, 3, 4, 5, 6] }).size
   )
     return null

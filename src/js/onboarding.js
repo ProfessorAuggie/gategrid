@@ -11,7 +11,7 @@ const profileLabels = {
   rank_goal:'Target rank', exam_date:'Exam date', gate_marks:'Previous GATE marks',
   stage:'Preparation level', coverage:'Syllabus covered', mock_marks:'Latest mock marks',
   strong_subjects:'Strong subjects', weak_subjects:'Focus subjects', study_hours:'Daily study time',
-  start_time:'Start studying at', study_days:'Study days', study_language:'Preferred language',
+  start_time:'Start studying at', study_days:'Study days', weekly_slots:'Weekly times', study_language:'Preferred language',
   learning_style:'How you learn best', pause_from:'First day off', pause_to:'Last day off'
 }
 const studyTimes = {Morning:'07:00',Afternoon:'13:00',Evening:'17:00',Night:'20:00'}
@@ -22,8 +22,9 @@ function profileDraft(user, saved, timetable, finderStage, completed) {
   if (saved?.onboarded) return values
   const inferred = { beginner:'Beginner', basics:'Intermediate', revision:'Revision' }
   values.stage ||= inferred[finderStage] || null
-  values.study_hours ??= timetable?.hours || null
-  values.start_time ??= timetable?.time || null
+  values.weekly_slots ??= timetable?.slots || null
+  values.study_hours ??= timetable?.slots ? null : timetable?.hours || null
+  values.start_time ??= timetable?.slots ? null : timetable?.time || null
   values.study_days ??= timetable?.week || null
   values.pause_from ??= timetable?.pauseFrom || null
   values.pause_to ??= timetable?.pauseTo || null
@@ -76,12 +77,15 @@ function studentQuestions(values) {
           <div class="answerChips">${['Strong','Weak'].map(tag=>`<label><input type="checkbox" name="subject_${i}" aria-label="${title} · ${tag}" value="${tag}"><span>${tag}</span></label>`).join('')}</div></div>`).join('')}
       </details>`,
     `<p class="introNote">Your daily time includes 10-minute breaks between focus blocks.</p>
+      <div data-availability></div>
+      <div data-uniform class="introUniform">
       <div class="introPair"><label>Daily study time<select name="study_hours"><option value="">Suggest hours</option>
         ${Array.from({length:23},(_,i)=>1+i/2).map(n=>`<option value="${n}">${n} ${n===1?'hour':'hours'}</option>`).join('')}</select></label>
       ${field('start_time','time')}</div>
       <div class="timeShortcuts">${Object.keys(studyTimes).map(key=>`<button type="button" data-period="${key}">${key}</button>`).join('')}</div>
       <fieldset><legend>Weekly days off</legend><div class="answerChips offDays">${studyWeek.map(i=>
         `<label><input name="rest" type="checkbox" value="${i}"><span>${weekdays[i]}</span></label>`).join('')}</div></fieldset>
+      </div>
       <div class="introPair">${dropdown('study_language',['English','Hindi','Hinglish','Other'])}
         ${dropdown('learning_style',['Videos','Notes','Practice questions','Mixed'])}</div>
       <details class="introBreak" ${values.pause_from?'open':''}><summary>Break for exams or work</summary>
@@ -102,7 +106,7 @@ function populateQuestions(form, values) {
   }
 }
 
-function answersFromForm(form) {
+function answersFromForm(form, availability = null) {
   const data = new FormData(form)
   const row = { full_name:cleanField(data.get('full_name')), college:cleanField(data.get('college')) || null,
     target_year: Number(data.get('target_year')) || null, onboarded:true }
@@ -111,6 +115,11 @@ function answersFromForm(form) {
     if (row[key] !== null) row[key] = Number(row[key])
   const rest = data.getAll('rest').map(Number)
   row['study_days'] = rest.length ? studyWeek.filter(day => !rest.includes(day)) : null
+  row['weekly_slots'] = availability?.slots || null
+  if (availability?.slots) {
+    row['study_days'] = availability.week
+    row['study_hours'] = row['start_time'] = null
+  }
   for (const type of ['Strong','Weak']) {
     const chosen = subjects.map((_,i)=>i).filter(i => data.get('subject_' + i) === type)
     row[type.toLowerCase() + '_subjects'] = chosen.length ? chosen : null
@@ -159,6 +168,15 @@ function editProfile(welcome = false) {
   const quick = form.querySelector('.quickSave')
   let current = 0
   populateQuestions(form, values)
+  const availability = availabilityEditor(form,{
+    initial:{slots:values.weekly_slots}, optional:true,
+    startWeekly: !values.study_hours && !values.start_time && !values.study_days,
+    defaults: () => repeatSlots(
+      fields.study_hours.value || fields.start_time.value || values.study_days
+        ? studyWeek.filter(day=>!form.querySelector('[name=rest][value="'+day+'"]').checked) : [],
+      fields.start_time.value, Number(fields.study_hours.value)),
+    onChange:()=>{error.hidden=true}
+  })
 
   function refresh() {
     const n = form.querySelectorAll('.subjectChoice input:checked').length
@@ -206,9 +224,11 @@ function editProfile(welcome = false) {
         !fields.exam_date.value.startsWith(fields.target_year.value+'-'))
       return warn(2,fields.exam_date,'Choose a date in your target year or change the year in step 1.')
     if (index === 4) {
-      if (form.querySelectorAll('[name=rest]:checked').length === 7)
+      const timing = availability.read()
+      if (timing.error) return warn(4,form.querySelector('.weekIssue'),timing.error)
+      if (!availability.enabled && form.querySelectorAll('[name=rest]:checked').length === 7)
         return warn(4,fields.rest[0],'Leave at least one day for study.')
-      if (fields.start_time.value && timeInMinutes(fields.start_time.value) + Number(fields.study_hours.value || 1)*60 > 1440)
+      if (!availability.enabled && fields.start_time.value && timeInMinutes(fields.start_time.value) + Number(fields.study_hours.value || 1)*60 > 1440)
         return warn(4,fields.start_time,'Choose an earlier start or fewer hours to finish by midnight.')
       const from = fields.pause_from.value, to = fields.pause_to.value
       if ((from || to) && (!from || !to || from > to))
@@ -220,7 +240,7 @@ function editProfile(welcome = false) {
   async function save(showPlan) {
     if (form.inert || switchingStudent) return
     for (let i=0; i<steps.length; i++) if (!valid(i)) return
-    const answers = answersFromForm(form)
+    const answers = answersFromForm(form,availability.read())
     form.inert = true
     form.setAttribute('aria-busy','true')
     const oldLabel = advance.innerHTML
@@ -279,12 +299,16 @@ function profileRecommendation(guided = false) {
   const today = todayUTC()
   const match = recommendProfile(details, today, guided)
   const info = match && plans[match.plan]
+  const scheduleStats = !match ? [] : match.settings.slots
+    ? [[match.days,'Study days'],[weekTotal(match.settings.slots),'Per week'],[match.settings.week.length,'Days a week']]
+    : [[match.days,'Study days'],[match.settings.hours+' h','Per day'],[clockTime(timeInMinutes(match.settings.time)),'Start time']]
   show(profile?.preview ? 'Student test · Only in this tab' : 'Student profile', match ? 'Your recommended plan' : 'Let’s adjust your schedule',
     `<div id="profileMatch">
       ${match ? `<div class="matchHero row">${planArt(match.plan)}<div>
         <h3>${info.name}</h3><p>Starts ${fmt(match.start)}</p></div></div>
-        <div class="matchStats">${[[match.days,'Study days'],[match.settings.hours+' h','Per day'],[clockTime(timeInMinutes(match.settings.time)),'Start time']].map(([v,label])=>
+        <div class="matchStats">${scheduleStats.map(([v,label])=>
           `<div><strong>${v}</strong>${label}</div>`).join('')}</div>
+        ${match.settings.slots ? '<p class="introNote">'+weekSummary(match.settings.slots)+'</p>' : ''}
         <p id="matchReason"></p>
         <p id="focusNote"></p>
         ${match.tentative ? '<p class="introNote">We used 1 February as a planning estimate. Confirm the actual date before saving your timetable.</p>' : ''}

@@ -1,0 +1,70 @@
+/* The editor appears in two dialogs and in the timetable's left column. */
+[data-availability] {
+  width:100%;
+  min-width:0;
+  container-type:inline-size;
+  font-size:14px;
+}
+#setup [data-availability]{margin:22px 0 12px}
+#profileForm .introUniform{display:grid;gap:14px}
+.availabilityTitle{font-weight:680;color:var(--ink);margin-bottom:9px}
+.timingSwitch{display:grid;grid-template-columns:1fr 1fr;gap:4px;border-radius:12px;padding:4px;background:var(--pale)}
+.timingSwitch button{border-radius:9px;padding:9px 4px;color:var(--body)}
+.timingSwitch button[aria-pressed=true]{color:var(--action);background:var(--brand)}
+.weekBody .slotHint,.weekBody .weekIssue{font-size:13px;line-height:1.5;margin:11px 0;color:var(--body)}
+.weekBody .weekIssue{font-weight:650;color:var(--ink);padding-left:10px;border-left:3px solid #e48a31}
+.chooseWeek,.addWeek,.copyWeek{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.chooseWeek{margin-bottom:14px}
+.addWeek{width:100%;align-items:end;padding:8px 0}
+.addWeek label{display:grid;gap:5px;flex:1 1 150px;font-size:13px;min-width:0}
+.weekBody input,.weekBody select,.weekBody button{
+  border:1px solid var(--border);
+  border-radius:9px;
+  background:var(--surface);
+  color:var(--brand);
+  min-height:38px;
+  padding:6px 10px;
+  font-size:13px;
+}
+.weekBody select,.weekBody input{min-width:0;max-width:100%;color:var(--ink)}
+.weekBody select{flex:1 1 160px;text-overflow:ellipsis}
+.weekBody button:hover{border-color:var(--brand)}
+.weekBody .dayToggle{color:var(--quiet);padding:5px}
+.dayToggle[aria-pressed=true]{color:var(--brand);border-color:var(--brand);background:var(--accent)}
+.slotDay{
+  display:grid;grid-template-columns:64px minmax(0,1fr) 34px;
+  gap:7px;align-items:start;padding:7px 0;border-top:1px solid var(--rule);
+}
+.dayRanges{display:grid;gap:6px;min-width:0}
+.dayRanges>span{line-height:38px;color:var(--quiet);font-size:13px;padding-left:6px}
+.timePair{
+  display:grid;
+  grid-template-columns:minmax(0,1fr) auto minmax(0,1fr) 34px;
+  gap:5px;align-items:center;color:var(--quiet);font-variant-numeric:tabular-nums;
+}
+[data-availability] .timePair input[type=time]{
+  min-width:0;width:100%;height:38px;margin:0;padding:4px 5px;
+  font-size:14px;font-weight:550;line-height:normal;box-sizing:border-box;
+}
+.timePair input::-webkit-calendar-picker-indicator{padding:0;margin:0;cursor:pointer}
+.slotDay button[data-action=add],.timePair button{padding:2px;font-size:19px;line-height:1}
+.timePair button{color:var(--quiet);border-color:transparent}
+.copyWeek{font-size:13px;margin:9px 0 12px;color:var(--body)}
+.copyWeek span{margin-right:auto}
+.weekRecap{padding:10px 12px;background:var(--accent);color:var(--brand);font-weight:650;border-radius:10px}
+.weekRecap:empty{display:none}
+.sample.exactTimes time{flex:0 0 78px;line-height:1.45}
+@container (max-width: 424px){
+  .slotDay{grid-template-columns:76px minmax(0,1fr) 38px}
+  .slotDay:has(.timePair) .dayRanges{grid-row:2;grid-column:1/-1}
+  .slotDay [data-action=add]{grid-column:3;grid-row:1}
+  .timePair{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr) 38px}
+  .copyWeek span{flex:1 0 100%}
+  .weekBody .whichWeek{flex-basis:100%}
+}
+@container (max-width: 290px){
+  .timePair{grid-template-columns:minmax(0,1fr) 38px}
+  .timePair input{grid-column:1}
+  .timePair span{display:none}
+  .timePair button{grid-column:2;grid-row:1/3}
+}
