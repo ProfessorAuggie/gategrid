@@ -5,7 +5,7 @@ const {loadScripts,sampleCourse} = require('./helpers.cjs')
 const api = loadScripts([
   'content/subjects','content/schedules','content/curated','planner/templates','planner/weekly',
   'planner/schedule','planner/plan-preview','planner/calendar','planner/personalize'
-], 'sampleWeek,sessionRows,installCurated,nextStudy,makePlan,mondayOf,weekLabel', {sessionStorage:{}})
+], 'sampleWeek,sessionRows,installCurated,nextStudy,makePlan,mondayOf,weekLabel,calendarFile', {sessionStorage:{},TextEncoder})
 const start='2028-02-27'
 
 test('all four free previews follow the planner across the leap day and include real breaks',()=>{
@@ -17,6 +17,22 @@ test('all four free previews follow the planner across the leap day and include 
     assert.equal(rows[0].startTime,480)
     assert.ok(rows.some(r=>r.type==='Break' && r.minutes===10))
   }
+})
+
+test('a custom sample exports one week with the selected hours and ten-minute breaks',()=>{
+  const week=api.sampleWeek('structured',start,3.5,'16:30')
+  for(const [,tasks] of week){
+    const rows=api.sessionRows(tasks)
+    assert.equal(rows[0].startTime,990)
+    assert.equal(rows.at(-1).startTime+rows.at(-1).minutes,1200)
+    assert.equal(rows.filter(row=>row.type==='Break' && row.minutes===10).length,3)
+  }
+  const ics=api.calendarFile(new Map(week),'structured').replace(/\r\n /g,'')
+  assert.equal(ics.match(/BEGIN:VEVENT/g).length,7)
+  assert.match(ics,/DTSTART:20280227T163000/)
+  assert.match(ics,/DTEND:20280304T200000/)
+  assert.match(ics,/10-minute break/)
+  assert.equal(api.sampleWeek('structured',start,3.5,'21:00').length,0)
 })
 
 test('a plan preview never includes private study sessions even on an unlocked account',()=>{

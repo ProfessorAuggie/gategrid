@@ -2,7 +2,7 @@
 .accountLink {
   white-space:nowrap;
   padding:10px 13px;
-  border-radius:10px;
+  border-radius:8px;
   font-size:14px;
   background:var(--brand);
   color:var(--action);
@@ -77,10 +77,10 @@ dialog:has(.accountPanel) { width:min(430px,94%) }
   box-shadow:0 16px 50px -25px #102e231f;
 }
 .accessIntro { background:var(--pale); display:flex; flex-direction:column }
-.accessIntro.original { --air:#dbd1ff; --tint:var(--accent); --edge:#ab8eff }
+.accessIntro.original { --tint:var(--accent) }
 .accessIntro .cardTop { --pad:0px; height:auto; min-height:210px; flex:1 }
 .accessIntro .illustration { width:152px }
-.accessIntro.original .illustration { width:200px; aspect-ratio:1.45 }
+.accessIntro.original .illustration { width:160px }
 .accessIntro>div:last-child, #plannerLogin { padding:clamp(24px,4vw,42px) }
 .accessIntro h1 { font-size:clamp(25px,3vw,33px); margin:10px 0 14px; line-height:1.18 }
 .accessIntro .row { margin-top:16px; font-weight:630; color:var(--brand) }

@@ -2,7 +2,6 @@ const $=s=>document.querySelector(s),modal=$('dialog'),content=$('#body'),search
 const root=document.documentElement
 $('#resourceBtn').insertAdjacentHTML('beforeend',icon('chevron'))
 $('#progressLink').insertAdjacentHTML('afterbegin',icon('chart'))
-$('.examLabel').insertAdjacentHTML('afterbegin',icon('cap'))
 $('#menu').innerHTML=icon('menu')
 const quickNav = $('#quickNav')
 quickNav.innerHTML = [['plans','Subjects','Plans'],['calendar','calendar','Timetable'],

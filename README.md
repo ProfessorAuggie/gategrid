@@ -2,7 +2,7 @@
 
 [Open GateGrid](https://gategrid.vercel.app/) to build a personal GATE CSE timetable, work through guided lessons and track daily progress.
 
-Guests can choose **Preview a day** on the homepage and compare the first week of the four free plans. The preview uses the standard study hours and never changes saved work. Signed-in students can use **Continue studying** to open their next unfinished day. On small screens the timetable opens one week at a time. Choose **Month** for the full calendar and study phases.
+Guests can switch between the four free plans on the homepage. Tap a day, adjust the start time and hours, expand a task to see its sessions, or tap the break total to see the ten-minute breaks. Choose **Download week** to save the free sample as an ICS calendar without signing in. The sample week leaves saved work untouched. Signed-in students can use **Continue studying** to open their next unfinished day. On small screens the timetable opens one week at a time. Choose **Month** for the full calendar and study phases.
 
 **Find my plan** recommends a schedule based on the student's target date, preparation stage and available hours. Students can preview individual study days, start a focus timer, check off tasks and export their timetable as an ICS calendar.
 
@@ -30,7 +30,7 @@ Daily hours include ten-minute breaks between focus blocks. The planner keeps fu
 
 ## Run locally
 
-Use Node.js 22.12+ or 24. Guest mode lets students explore plans and study materials. Students sign in with email and password or [Google when enabled](supabase/README.md#enable-google-sign-in) to create, edit and download timetables. [Set up student accounts](supabase/README.md) with Supabase Auth, PostgreSQL and Vercel.
+Use Node.js 22.12+ or 24. Guest mode lets students explore plans and study materials. Students sign in with email and password or [Google when enabled](supabase/README.md#enable-google-sign-in) to create, edit and download full timetables. [Set up student accounts](supabase/README.md) with Supabase Auth, PostgreSQL and Vercel.
 
 ```sh
 npm ci
@@ -81,7 +81,7 @@ Visit [localhost:3000](http://localhost:3000). The development server reads dire
 
 [Subjects](src/js/content/subjects.js), [syllabus items](src/js/content/syllabus.js), [worked examples](src/js/content/lessons.js), [self-checks](src/js/content/recall.js) and [flowcharts](src/js/content/graphs.js) share subject and lesson indices. Keep these indices and task IDs stable or migrate existing progress. Update [exam.js](src/js/content/exam.js) when the official syllabus changes.
 
-Guests can compare all five plan descriptions and use the plan finder. Guest study progress stays in the browser. Old browser timetables are available for optional import when first opening an account. Calendar downloads use the latest saved revision from the signed-in student’s private database row. Signed-in students sync timetables, task completion, lesson position, topic checklists, bookmarks and quiz scores. Scratch work, display settings and the focus timer stay on the device. [storage.js](src/js/storage.js) migrates earlier guest profiles.
+Guests can compare all five plan descriptions and use the plan finder. Guest study progress stays in the browser. Old browser timetables are available for optional import when first opening an account. Full timetable downloads use the latest saved revision from the signed-in student’s private database row. Signed-in students sync timetables, task completion, lesson position, topic checklists, bookmarks and quiz scores. Scratch work, display settings and the focus timer stay on the device. [storage.js](src/js/storage.js) migrates earlier guest profiles.
 
 ## Check and deploy
 

@@ -2,11 +2,10 @@ const planArt = (id) => `<span aria-hidden="true" class="illustration ${id}"></s
 
 function choosePlan() {
   const resume = config && (config.plan!=='original'||hasCurated()) ? nextStudy(config,todayUTC()) : null
+  const find = `<button class="findButton row ${resume?'':'primary'}" onclick="findPlan()">${icon('compass')}Find my plan</button>`
   $('.welcomeActions').innerHTML = resume
-    ? `<a class="primary row" href="#calendar">${resume.next ? 'Continue studying' : 'My timetable'} ${icon('arrow')}</a>
-       <button class="demoButton" onclick="findPlan()">${icon('sparkle')} Find my plan</button>`
-    : `<button class="primary findButton" onclick="findPlan()">${icon('sparkle')} Find my plan</button>
-       <button class="demoButton" onclick="previewDay()">${icon('play')} Preview a day</button>`
+    ? `<a class="primary row" href="#calendar">${resume.next?'Continue studying':'My timetable'} ${icon('arrow')}</a>${find}`
+    : `${find}<a href="#syllabus" class="browse row">Explore syllabus ${icon('arrow')}</a>`
   const intro = $('.resumeDetails')
   intro.replaceChildren()
   intro.hidden = !resume
@@ -24,44 +23,40 @@ function choosePlan() {
       sessionStorage.selectedPlanDay = selected
     }
   }
-  const editable = canPlan()
-  const action = id => id === 'original' && !hasCurated() ? 'View packages' :
-    !editable ? 'View plan' : config?.plan === id ? 'Open timetable' : savedPlan(id) ? 'Resume plan' : 'Customize plan'
-  const destination = id => config?.plan === id && (id!=='original'||hasCurated()) ? '#calendar' : '#setup/' + id
+  const unlocked = hasCurated()
+  const paidUrl = config?.plan==='original' && unlocked ? '#calendar' : '#setup/original'
   $('#learn').innerHTML = `
-  <section class="chooser">
-    <div class="chooseHeading">
-      <h2>Choose your <span>study </span>plan</h2>
-      <button onclick="comparePlans()">${icon('compare')} Compare plans</button>
-    </div>
-    <div class="planCards">
-    ${freePlanIds.map(id => {
-      const info = plans[id]
-      const label = action(id)
-      const cta = `class="action row" aria-label="${label} · ${info.name}">${label} ${icon('arrow')}`
-      const choice = editable ? `<a href="${destination(id)}" ${cta}</a>` :
-        `<button onclick="previewDay('${id}')" ${cta}</button>`
-      return `<article class="planCard ${id}">
-        <div class="cardTop"><span class="tag">${info.label}</span>
-          <h3>${info.duration}</h3>
-          <span class="load row">${icon('clock')}${info.load}</span>
-          ${planArt(id)}
-        </div>
-        <p>${info.about}</p>
-        ${choice}
-      </article>`
-    }).join('')}
-    </div>
-    <a class="specialCard" href="${destination('original')}">
-      ${planArt('original')}
-      <div class="specialText">
-        <div class="specialLabel">${icon('crown')} ${hasCurated() ? 'Paid plan · Unlocked' : 'Premium · From ₹599'}</div>
-        <h3>1 Year <span>·</span> Curated Plan</h3>
-        <p>${plans.original.about}</p>
+  <div class="chooser">
+    <section class="planShelf" aria-labelledby="chooseTitle">
+      <div class="chooseHeading">
+        <h2 id="chooseTitle">Study plans</h2>
+        <button onclick="comparePlans()" aria-label="Compare plans">${icon('compare')} Compare</button>
       </div>
-      <span class="primary row">${action('original')} ${icon('arrow')}</span>
-    </a>
-  </section>
+      <div class="planCards" role="group" aria-label="Preview a free plan">
+        ${freePlanIds.map(id=>{
+          const info = plans[id]
+          return `<button type="button" data-plan="${id}" aria-controls="previewWeek" class="planCard ${id}">
+            ${planArt(id)}
+            <span class="planInfo">
+              <strong>${info.duration}</strong>
+              <span class="planName">${info.label}</span>
+              <span class="planLoad">${icon('clock')} ${info.load}</span>
+            </span>
+            <span class="selectedMark" aria-hidden="true">${icon('check')}</span>
+          </button>`
+        }).join('')}
+      </div>
+      <a class="specialCard" href="${paidUrl}">
+        ${planArt('original')}
+        <span class="planInfo">
+          <strong>1 Year · Curated</strong>
+          <span class="planLoad">${unlocked?'Unlocked':'From ₹599'} · By Vaibhav Kushwaha</span>
+        </span>
+        ${icon(unlocked?'arrow':'lock')}
+      </a>
+    </section>
+    <section id="previewWeek" aria-labelledby="weekTitle"></section>
+  </div>
   <section class="studyTools">
     <h2>Study tools</h2>
     <div>${[
@@ -69,9 +64,9 @@ function choosePlan() {
       ['practice','Practice','Quick quizzes','Test yourself by subject'],
       ['papers','layers','Past papers','Practise with official exams'],
       ['saved','Bookmarks','Saved subjects','Revisit your bookmarks']
-    ].map(([target,symbol,title,help])=>`<a href="#${target}"><i>${icon(symbol)}</i><span>${title}<small>${help}</small></span>${icon('next')}</a>`).join('')}</div>
+    ].map(([target,symbol,title,help])=>`<a href="#${target}">${icon(symbol)}<span>${title}<small>${help}</small></span>${icon('next')}</a>`).join('')}</div>
   </section>`
-  enableCardEffects()
+  initWeekPreview(config?.plan)
 }
 
 function comparePlans() {
@@ -102,6 +97,8 @@ function setup(plan) {
   if (plan === 'original' && !hasCurated()) return curatedGate()
   const saved = savedPlan(plan)
   const info = plans[plan]
+  // A student signing in from a guest preview may already have a custom week.
+  if (saved && recommendedSettings?.sample) recommendedSettings = undefined
   const preference = recommendedSettings?.plan === plan ? recommendedSettings.settings : saved || studyChoices(studentDetails)
   const week = preference?.week || saved?.week || studyWeek
   const focus = preference?.focus || saved?.focus || []

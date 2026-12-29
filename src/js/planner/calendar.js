@@ -234,6 +234,15 @@ function calendarFile(days, plan) {
  }).join('\r\n')+'\r\n'
 }
 
+function downloadCalendar(days, plan, prefix) {
+  const file = new Blob([calendarFile(days, plan)], { type: 'text/calendar;charset=utf-8' })
+  const link = document.createElement('a')
+  link.href = URL.createObjectURL(file)
+  link.download = prefix + plan + '-' + iso(days.keys().next().value) + '.ics'
+  link.click()
+  setTimeout(() => URL.revokeObjectURL(link.href), 3000)
+}
+
 // Download only the current student's saved revision. A signed-out or stale
 // tab must not generate an export from its in-memory copy.
 async function exportPlan(button) {
@@ -255,13 +264,7 @@ async function exportPlan(button) {
       if (!approved) return curatedGate()
     }
     const saved = readTimetable(plan, row.progress.saved[plan])
-    const days = makePlan(saved)
-    const file = new Blob([calendarFile(days, plan)], { type: 'text/calendar;charset=utf-8' })
-    const link = document.createElement('a')
-    link.href = URL.createObjectURL(file)
-    link.download = (student.preview ? 'gategrid-test-' : 'gategrid-') + plan + '-' + iso(days.keys().next().value) + '.ics'
-    link.click()
-    setTimeout(() => URL.revokeObjectURL(link.href), 3000)
+    downloadCalendar(makePlan(saved), plan, student.preview ? 'gategrid-test-' : 'gategrid-')
   } catch {
     if (canPlan() && button.isConnected)
       show('My timetable', 'Couldn’t download calendar',

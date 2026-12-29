@@ -10,7 +10,7 @@
 .orderGate.trackedOrder{max-width:720px;margin:clamp(16px,3vw,38px) auto;padding:20px clamp(18px,3vw,32px) 24px;border-radius:22px}
 .orderGate[data-status=approved]{max-width:944px}
 .trackedOrder .paidTitle{gap:14px}
-.trackedOrder .paidTitle .illustration{width:72px;aspect-ratio:1.1}
+.trackedOrder .paidTitle .illustration{width:72px;aspect-ratio:1}
 .trackedOrder .paidTitle h1{font-size:clamp(21px,2.3vw,28px);letter-spacing:-.045em}
 .trackedOrder .paidTitle + p{display:none}
 .trackedOrder .orderBadge{
@@ -37,14 +37,14 @@
 }
 .checkoutTotal{
   position:relative;overflow:hidden;isolation:isolate;display:grid;gap:2px;align-items:center;
-  background:linear-gradient(115deg,#312467,#5a40bf 82%);color:white;
+  background:linear-gradient(115deg,#183569,#214ea5 82%);color:white;
   margin:0 -20px 2px;padding:18px 21px;grid-template-columns:minmax(0,1fr) minmax(0,46%);
 }
 .checkoutTotal:after,.checkoutTotal:before{
   content:"";position:absolute;z-index:-1;width:280px;height:280px;top:-60%;right:-180px;
-  border-radius:50%;border:1px solid #c5b2ff5c;box-shadow:0 0 0 17px #b5a8ff19,0 0 0 35px #edceff11;
+  border-radius:50%;border:1px solid #91beff5c;box-shadow:0 0 0 17px #9dc4f019,0 0 0 35px #d0e5ff11;
 }
-.checkoutTotal:before{width:180px;height:180px;right:10px;top:82%;border-color:#e1d3ff32}
+.checkoutTotal:before{width:180px;height:180px;right:10px;top:82%;border-color:#c1d4f932}
 .checkoutTotal .paymentAmount{font-size:36px;line-height:1.12;font-variant-numeric:tabular-nums;color:white}
 .checkoutTotal small{color:#e8e0ff;letter-spacing:.02em;font-size:13px}
 .checkoutTotal>span{grid-column:2;grid-row:1/3;justify-self:end;color:white;text-align:right;font-size:14px;font-weight:620}

@@ -2,31 +2,18 @@
 dialog .confetti{position:absolute}
 .confetti i{position:absolute;border-radius:2px;height:9px;width:5px}
 .confetti i:nth-child(3n){border-radius:50%;height:7px;width:7px}
-@keyframes drift{0%,100%{transform:translate(1px,4px) rotate(-3deg)}50%{transform:translate(10px,-6px) rotate(3deg)}}
-@keyframes swoop{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
-@keyframes twinkle{0%,100%{opacity:.3;transform:rotate(-5deg) scale(.7)}45%{opacity:.96;transform:rotate(30deg) scale(1.2)}}
 @keyframes dropIn{from{opacity:0;transform:translateY(-6px) scale(.98)}}
 @keyframes floatIn{from{opacity:0;transform:translateY(16px) scale(.96)}}
-@keyframes drawTrail{to{stroke-dashoffset:-120}}
-@keyframes fade{from{opacity:0}}
 @media(prefers-reduced-motion:no-preference){
- [data-motion=on] .plane{animation:drift 7s ease-in-out infinite}
- [data-motion=on] .studyScene i,[data-motion=on] .planCard .cardTop:after{animation:twinkle 4.4s ease-in-out infinite}
- [data-motion=on] .studyScene i:nth-of-type(even){animation-delay:-1.7s}
- [data-motion=on] .studyScene .trail{animation:drawTrail 12s linear infinite}
  [data-motion=on] #quickNav [aria-current] svg{animation:dropIn .23s ease-out}
- [data-motion=on] #welcome em path{stroke-dasharray:1;animation:swoop .75s .25s ease-out backwards}
- [data-motion=on] .postcard i{animation:twinkle 3.2s ease-in-out infinite}
- [data-motion=on] .postcard i+i{animation-delay:-1s}
- [data-motion=on] .planCard:nth-child(even) .cardTop:after{animation-delay:-1.65s}
- [data-motion=on] .cardTop .illustration,[data-motion=on] .specialCard .illustration,[data-motion=on] .action svg,[data-motion=on] .primary svg,[data-motion=on] .comparison svg{transition:transform .4s cubic-bezier(.2,.85,.32,1.35)}
- [data-motion=on] :is(.planCard,.specialCard):is(:hover,:focus-visible){translate:0 -5px}
- [data-motion=on] .planCard:is(:hover,:focus-visible) .illustration{transform:translate(var(--dx,0),var(--dy,-3px)) rotate(var(--tilt,5deg)) scale(1.12)}
- [data-motion=on] .planCard:focus-within .illustration{transform:scale(1.075) rotate(5deg)}
- [data-motion=on] .specialCard:is(:hover,:focus-visible) .illustration{transform:rotate(-6deg) scale(1.06)}
- [data-motion=on] :is(.planCard .action,.specialCard,.comparison a):hover svg:last-child,[data-motion=on] .primary:hover svg:last-child{transform:translateX(4px)}
- [data-motion=on] .findButton:hover svg{transform:rotate(20deg) scale(1.12)}
- [data-motion=on] :is(button,.primary,.planCard):active{scale:.98}
+ [data-motion=on] .campus path{transition:transform .5s cubic-bezier(.2,.78,.23,1)}
+ [data-motion=on] .illustration{transition:transform .24s ease}
+ [data-motion=on] .planCard[aria-pressed=true] .illustration{transform:rotate(-4deg) translateY(-1px)}
+ [data-motion=on] .primary svg{transition:transform .18s ease}
+ [data-motion=on] .primary:hover svg:last-child{transform:translateX(3px)}
+ [data-motion=on] .comparison a:hover .illustration,[data-motion=on] .specialCard:hover .illustration{transform:rotate(-5deg)}
+ [data-motion=on] button:active{scale:.985}
+ [data-motion=on] .previewTask[open] .blockInfo{animation:dropIn .18s}
  [data-motion=on] #resourceLinks:not([hidden]),[data-motion=on] #primaryNav.open{animation:dropIn .22s ease-out}
  [data-motion=on] dialog[open]{animation:floatIn .26s cubic-bezier(.18,.72,.26,1)}
  [data-motion=on] dialog::backdrop{animation:fade .2s ease}

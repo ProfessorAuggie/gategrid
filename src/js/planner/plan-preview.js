@@ -1,10 +1,10 @@
 // Samples never open an account or reuse saved tasks. The paid sequence isn't a sample.
 const freePlanIds = ['revision','intensive','structured','annual']
 
-function sampleWeek(plan, start) {
+function sampleWeek(plan, start, daily=plans[plan]?.hours, time='08:00') {
   if (!freePlanIds.includes(plan)) return []
   const days = makePlan({
-    plan,version:2,mode:'start',start,week:studyWeek,time:'08:00',hours:plans[plan].hours
+    plan,version:2,mode:'start',start,week:studyWeek,time,hours:daily
   })
   return Array.from(days).slice(0,7)
 }
@@ -22,49 +22,148 @@ function nextStudy(schedule, today) {
   return total ? {total,complete,next:next || overdue} : null
 }
 
-function previewDay(initial = 'structured') {
-  if (!freePlanIds.includes(initial)) return
+// A preview is a scratchpad. Only the customization form can save a change.
+function initWeekPreview(initial) {
+  let plan = freePlanIds.includes(initial) ? initial : 'structured'
   const start = iso(todayUTC())
-  let week, day = 0
-  show('Free plans · Sample week','Preview a study day',`
-    <div class="dayDemo">
-      <div class="demoChoices" role="group" aria-label="Plan length">
-        ${freePlanIds.map(id=>`<button data-plan="${id}" class="${id}">${planArt(id)}${plans[id].duration}</button>`).join('')}
+  const choices = new Map()
+  const buttons = document.querySelectorAll('.planCards button[data-plan]')
+  const panel = $('#previewWeek')
+  let day = 0, week
+  panel.innerHTML = `
+    <div class="previewHead">
+      <h2 id="weekTitle">Sample week <span></span></h2>
+      <div class="adjustHours" role="group" aria-label="Daily time including breaks">
+        <button aria-label="Reduce daily study time">${icon('minus')}</button>
+        <output aria-live="polite"></output>
+        <button aria-label="Increase daily study time">${icon('plus')}</button>
       </div>
-      <div class="demoAbout"></div>
-      <div class="demoNav" role="group" aria-label="Sample study day">
-        ${Array.from({length:7},(_,i)=>`<button aria-label="Day ${i+1}">${i+1}</button>`).join('')}
+    </div>
+    <div class="dateStrip" role="group" aria-label="Preview day"></div>
+    <div class="paceLine">
+      <label>Start <select aria-label="Start studying at"></select>${icon('chevron')}</label>
+      <div class="workload">
+        <span></span>
+        <button class="breakToggle" aria-expanded="false" aria-controls="previewRows">
+          <span></span>${icon('chevron')}
+        </button>
       </div>
-      <div class="demoDay" aria-live="polite"></div>
-      <div class="demoNext"><a class="primary row"></a></div>
-    </div>`)
-  const timeline = $('.demoDay')
-  const tabs = $('.demoChoices').querySelectorAll('button')
-  const buttons = $('.demoNav').querySelectorAll('button')
-  function selectDay(index) {
+    </div>
+    <div class="dayRows" id="previewRows" aria-live="polite"></div>
+    <div class="previewBottom">
+      <button id="downloadWeek" title="Download the sample week as an ICS calendar">${icon('download')} Download week</button>
+      <a class="primary row" id="usePlan"></a>
+    </div>`
+  const minus = panel.querySelector('.adjustHours button')
+  const plus = panel.querySelector('.adjustHours button:last-child')
+  const select = panel.querySelector('select')
+  const toggle = panel.querySelector('.breakToggle')
+  const startPlan = $('#usePlan')
+  const strip = panel.querySelector('.dateStrip')
+  const dayRows = panel.querySelector('.dayRows')
+  const times = Array.from({length:48},(_,n)=>n*30)
+  select.innerHTML = times.map(t=>`<option value="${t}">${clockTime(t)}</option>`).join('')
+
+  // Each plan keeps its own time budget while comparing the sample days.
+  function settings() {
+    if (!choices.has(plan)) choices.set(plan,{daily:plans[plan].hours,at:480,edited:false})
+    return choices.get(plan)
+  }
+  const startAt = () => new Date(settings().at*60000).toISOString().slice(11,16)
+
+  function showDay(index,animate=true) {
     day = index
-    buttons.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===day)))
-    const [date,tasks] = week[day]
-    const rows = sessionRows(tasks)
-    timeline.innerHTML = `<div class="row meta"><b>Day ${day+1} · ${fmt(date,{day:'numeric',month:'short'})}</b>
-      <span>${hours(timeOf(tasks)) || '0m'} study · ${hours(pauseMinutes(tasks)) || '0m'} breaks</span></div>
-      <div class="sampleBar" aria-hidden="true">${rows.filter(t=>t.minutes).map(t=>
-        `<i class="${t.type}" style="flex:${t.minutes}"></i>`).join('')}</div>
-      <ol>${rows.map(t=>`<li class="${t.type}"><time>${t.startTime===undefined?'Reminder':clockTime(t.startTime)}</time>
-        <span>${taskName(t)}</span><small>${hours(t.minutes)}</small></li>`).join('')}</ol>`
-    reveal(timeline)
+    const [,tasks] = week[index]
+    const rest = pauseMinutes(tasks)
+    strip.querySelectorAll('button').forEach((button,i)=>button.setAttribute('aria-pressed',String(i===index)))
+    $('.workload span').textContent = tasks.length ? hours(timeOf(tasks))+' study' : 'Rest day'
+    const expanded = rest>0 && toggle.getAttribute('aria-expanded')==='true'
+    toggle.hidden = !rest
+    toggle.title = expanded ? 'Hide breaks' : 'Show breaks'
+    toggle.querySelector('span').textContent = hours(rest)+' breaks'
+    toggle.setAttribute('aria-label',toggle.title+' · '+hours(rest)+' total')
+    const rows = expanded ? sessionRows(tasks) : tasks
+    dayRows.innerHTML = rows.map(task=>previewRow(task,expanded)).join('') ||
+      '<p>No sessions today. Take a break or catch up on a missed topic.</p>'
+    if (animate) moveElement(dayRows,[{opacity:.45,translate:'0 4px'},{opacity:1,translate:'0 0'}],180)
   }
-  function selectPlan(id) {
-    week = sampleWeek(id,start)
-    tabs.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.plan===id)))
-    const info = plans[id]
-    $('.demoAbout').innerHTML = `<strong>${info.label} · ${info.load}</strong><p>${info.about}</p>`
-    const action = $('.demoNext a')
-    action.href = '#setup/'+id
-    action.innerHTML = (canPlan()?'Customize this plan':'Sign in to customize')+icon('arrow')
-    selectDay(day)
+
+  function refresh(animate=true) {
+    const {daily,at} = settings()
+    week = sampleWeek(plan,start,daily,startAt())
+    minus.disabled = daily<=1
+    plus.disabled = daily>=12 || at+(daily+.5)*60>1440
+    panel.querySelector('.adjustHours output').textContent = daily+' h / day'
+    select.value = String(at)
+    $('#hourHand').setAttribute('transform','rotate('+(at%720)/2+')')
+    $('#minuteHand').setAttribute('transform','rotate('+(at%60)*6+')')
+    for (const option of select.options) option.disabled = Number(option.value)+daily*60>1440
+    if (!strip.childElementCount) {
+      strip.innerHTML = week.map(([date])=>`<button aria-label="${fmt(date,{weekday:'long',day:'numeric',month:'long'})}">
+        <span>${fmt(date,{weekday:'short'})}</span>${new Date(date).getUTCDate()}</button>`).join('')
+      strip.querySelectorAll('button').forEach((button,i)=>button.onclick=()=>showDay(i))
+    }
+    for(const button of buttons) button.setAttribute('aria-pressed',String(button.getAttribute('data-plan')===plan))
+    $('#weekTitle span').textContent = plans[plan].duration.toLowerCase()+' · '+weekLabel(week[0][0])
+    const active = config?.plan===plan && !settings().edited
+    const saved = savedPlan(plan)
+    startPlan.href = active?'#calendar':'#setup/'+plan
+    const label = active?'Open timetable':!canPlan()?'Sign in to customize':saved?'Edit saved plan':'Customize plan'
+    startPlan.innerHTML = label+' '+icon('arrow')
+    showDay(day,animate)
   }
-  tabs.forEach(b=>b.onclick=()=>selectPlan(b.dataset.plan))
-  buttons.forEach((b,i)=>b.onclick=()=>selectDay(i))
-  selectPlan(initial)
+  function change(duration,at) {
+    if (duration<1 || duration>12 || at+duration*60>1440) return
+    choices.set(plan,{daily:duration,at,edited:true})
+    refresh()
+  }
+  buttons.forEach(button=>button.addEventListener('click',()=>{
+    plan = button.getAttribute('data-plan')
+    refresh()
+  }))
+  minus.onclick = () => change(settings().daily-.5,settings().at)
+  plus.onclick = () => change(settings().daily+.5,settings().at)
+  select.onchange = () => change(settings().daily,Number(select.value))
+  toggle.onclick = () => {
+    toggle.setAttribute('aria-expanded',String(toggle.getAttribute('aria-expanded')!=='true'))
+    showDay(day)
+  }
+  $('#downloadWeek').onclick = () => {
+    if (freePlanIds.includes(plan) && week.length===7) {
+      downloadCalendar(new Map(week),plan,'gategrid-sample-')
+    }
+  }
+  startPlan.onclick = e => {
+    // Don't overwrite a student's custom weeks with the uniform sample.
+    if (savedPlan(plan) || !settings().edited) return
+    e.preventDefault()
+    openRecommendation({plan,sample:true,settings:{start,mode:'start',week:studyWeek,hours:settings().daily,time:startAt()}})
+  }
+  refresh(false)
+}
+
+function previewRow(task,expanded) {
+  const t = task.startTime
+  const stamp = `<time>${t==null?'Reminder':clockTime(t)}</time>`
+  const mins = `<span class="length">${hours(task.minutes)}</span>`
+  if (task.type==='Break') return `<div class="scheduleRow restSlot">${stamp}${icon('coffee')}<span>Break</span>${mins}</div>`
+  const shortNames = {
+    pyq:'Previous-year questions', sheet:'Update subject notes', review:'Recall and review',
+    apt:'General aptitude practice', analysis:'Review mock answers', mock:task.title
+  }
+  const kind = task.id.split('-').at(-1)
+  const short = shortNames[kind] || task.title.replace(/^Learn · /,'')
+  const title = expanded && task.spans?.length>1 ? short.split(' · Block ')[0]+' · '+(task.blockIndex+1)+'/'+task.spans.length : short
+  const blockList = expanded ? [task] : task.spans || [task]
+  const intervals = blockList.map(block=>block.startTime===undefined ? '' :
+    clockTime(block.startTime)+' – '+clockTime(block.startTime+block.minutes)).filter(Boolean)
+  const label = task.title===title ? groupName(task) : task.title
+  const related = task.refs?.[0]
+  const link = related ? `<a href="${url(related[0],related[1])}">Open lesson ${icon('arrow')}</a>` :
+    task.papers ? `<a href="#papers">Past papers ${icon('arrow')}</a>` : ''
+  return `<details class="previewTask">
+    <summary class="scheduleRow">${stamp}<i class="slotDot ${task.type}"></i>
+      <b>${title}</b>${mins}${icon('chevron')}</summary>
+    <div class="blockInfo"><b>${label}</b><span>${intervals.join(' · ')}</span>${link}</div>
+  </details>`
 }

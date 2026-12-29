@@ -1,4 +1,4 @@
-// The motion setting applies to scripted interactions and the CSS scenery.
+// Use one motion preference for the planner and the study tools.
 const motionPreference = matchMedia('(prefers-reduced-motion: reduce)')
 function motionEnabled() {
   return !motionPreference.matches && preferences.gategridMotion !== 'off'
@@ -9,7 +9,7 @@ function initMotion() {
     const on = motionEnabled()
     root.dataset.motion = on ? 'on' : 'off'
     button.hidden = motionPreference.matches
-    button.innerHTML = icon(on ? 'pause' : 'play')
+    button.innerHTML = icon(on ? 'pause' : 'play')+(on?'Pause motion':'Enable motion')
     button.title = on ? 'Pause animations' : 'Play animations'
     button.setAttribute('aria-label', button.title)
     if (!on) {
@@ -49,8 +49,8 @@ function reveal(el, delay = 0) {
 }
 function enterPage() {
   if (page === 'plans') {
-    document.querySelectorAll('#welcome .welcomeCopy>:not([hidden]),#welcome .studyScene').forEach((e, i) => reveal(e, i * 50))
-    document.querySelectorAll('.planCard,.specialCard').forEach((e, i) => reveal(e, 65 + i * 55))
+    reveal($('.welcomeCopy'))
+    reveal($('.chooser'),55)
   } else {
     reveal($('#grid').hidden ? $('#learn') : $('#grid'))
   }
@@ -90,20 +90,4 @@ function celebrate(anchor) {
     bit.animate(frames, { id: 'gategrid', duration: 830 + Math.random() * 350, fill: 'forwards' })
   }
   setTimeout(() => pieces.remove(), 1220)
-}
-function enableCardEffects() {
-  for (const card of document.querySelectorAll('.planCard')) {
-    const art = card.querySelector('.illustration')
-    if (!(card instanceof HTMLElement) || !(art instanceof HTMLElement)) continue
-    card.addEventListener('pointermove', (e) => {
-      if (!motionEnabled() || e.pointerType !== 'mouse') return
-      const box = card.getBoundingClientRect()
-      const x = (e.clientX - box.left) / box.width - 0.5
-      const y = (e.clientY - box.top) / box.height - 0.5
-      art.style.setProperty('--dx', x * 26 + 'px')
-      art.style.setProperty('--dy', y * 14 + 'px')
-      art.style.setProperty('--tilt', x * 16 + 'deg')
-    })
-    card.addEventListener('pointerleave', () => art.removeAttribute('style'))
-  }
 }
