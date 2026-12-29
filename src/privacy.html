@@ -52,7 +52,7 @@ if (matchMedia('(prefers-color-scheme: dark)').matches) document.documentElement
   <p>Guest progress, display preferences and lesson scratch work stay in your browser. When you first sign in, you can choose to copy guest progress into your account. Scratch work stays on the device even if you sign out. On a shared device, sign out and clear GateGrid’s site data to remove local copies.</p>
 
   <h2>Who can see your data</h2>
-  <p>Other students cannot view your account or saved progress through GateGrid. Authorized GateGrid administrators can view your profile answers, individual marks and coverage history, email, account ID, verification status, signup and last sign-in times, timetable and progress. The portal is read-only. Administrators use these records to help with account or progress issues and review study needs across students.</p>
+  <p>Other students cannot view your account or saved progress through GateGrid. Authorized GateGrid administrators can view your profile answers, individual marks and coverage history, email, account ID, verification status, signup and last sign-in times, timetable and progress. Student profiles and progress reports are read-only. Administrators can permanently remove an account that has requested deletion. Administrators use these records to help with account or progress issues and review study needs across students.</p>
   <p>Reports summarize preparation levels, study plans, subjects, colleges, locations, target years, coverage and marks. A sign-in or progress save within the last seven days counts as recent activity.</p>
   <p>Vercel hosts the site. Supabase provides authentication and database storage. These services may process technical information such as your IP address and request times to operate and protect the service. GateGrid uses Google account information for sign-in and account identification. It does not sell that information or use it for advertising.</p>
 
@@ -61,8 +61,10 @@ if (matchMedia('(prefers-color-scheme: dark)').matches) document.documentElement
 
   <section class="contact">
     <h2>Access and deletion</h2>
-    <p>GateGrid keeps your saved profile and progress with your account. To delete them, sign in and choose <strong>Account → Delete account</strong> within 15 minutes. Enter your account email and choose <strong>Permanently delete account</strong>.</p>
-    <p>Deletion removes your GateGrid login, profile, marks and coverage history, and linked study progress from the active database. This cannot be undone. Your Google account stays intact. Clear site data on your devices and remove exported calendar files or imported events separately.</p>
+    <p>To request deletion, sign in and choose <strong>Account → Delete account</strong> within 15 minutes. Type your account email and choose <strong>Request account deletion</strong>. This closes your account immediately, signs you out on all devices and blocks further access. You can’t undo the request.</p>
+    <p><strong>Your data will be permanently deleted within 30 days.</strong> Until then, Supabase holds your closed account and linked data. GateGrid removes you from student reports. Authorized administrators can see your name, email, request time and deletion deadline in a separate queue.</p>
+    <p>For earlier deletion, email <a href="mailto:devbyauggie@gmail.com?subject=GateGrid%20immediate%20deletion">devbyauggie@gmail.com</a> from your account address after submitting the request. An administrator can then delete your data immediately.</p>
+    <p>Permanent deletion removes the GateGrid login, profile, marks, coverage history, timetables, progress and pending request from the active database. GateGrid keeps anonymous daily counts of automatic and manual deletions. Your Google account stays intact. Clear site data on your devices and remove exported calendars separately.</p>
     <p>For a copy, correction or help deleting your data, email <a href="mailto:devbyauggie@gmail.com">devbyauggie@gmail.com</a> from your account address. Never send a password or verification code.</p>
   </section>
 </main>

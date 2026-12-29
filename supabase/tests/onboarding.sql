@@ -2,6 +2,7 @@
 begin;
 do $$
 declare
+  pending_ticket uuid;
   owner_id uuid := gen_random_uuid();
   student_id uuid := gen_random_uuid();
   owner_session uuid := gen_random_uuid();
@@ -68,8 +69,11 @@ begin
     or not exists(select 1 from gategrid_private.study_history where user_id=student_id and metric='coverage')
     then raise exception 'Unexpected history after clearing marks'; end if;
   set local role authenticated;
-  perform public.gategrid_delete_my_account(student_id::text || '@example.test');
+  perform public.gategrid_request_deletion(student_id::text || '@example.test');
   reset role;
+  update gategrid_private.deletion_requests set requested_at=now()-interval '720 hours' where user_id=student_id;
+  select ticket into strict pending_ticket from gategrid_private.deletion_requests where user_id=student_id;
+  perform gategrid_private.purge_due(pending_ticket);
   if exists(select 1 from gategrid_private.study_history where user_id=student_id)
     then raise exception 'History survived account deletion'; end if;
 end;

@@ -27,7 +27,7 @@ Visit [localhost:3000](http://localhost:3000). The development server reads dire
 
 ## Review a release
 
-[Admin portal](https://gategrid.vercel.app/#admin) is available under **Account → Admin portal** for [authorized accounts](supabase/README.md#admin-access). **Users** shows accounts, sign-in activity and saved study data. Search by name or email and select an account to see its profile, timetable and subject progress. All reports are read-only.
+[Admin portal](https://gategrid.vercel.app/#admin) is available under **Account → Admin portal** for [authorized accounts](supabase/README.md#admin-access). **Users** shows accounts, sign-in activity and saved study data. Search by name or email and select an account to see its profile, timetable and subject progress. Study reports are read-only. [Deleted accounts](https://gategrid.vercel.app/#admin/deleted) lists students who requested deletion. Access closes immediately and automatic erasure follows after 30 days. For an early request, verify the sender's account email and choose **Delete now**. Type the email to confirm. Active accounts cannot be deleted from this panel.
 
 **Insights** shows sign-in and progress activity, active plans, common weak subjects, preparation levels, target years, colleges and states. Coverage and mock trends use self-reported updates. Open an account under **Users** to review its profile answers and progress history.
 

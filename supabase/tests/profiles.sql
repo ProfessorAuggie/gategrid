@@ -2,6 +2,7 @@
 begin;
 do $$
 declare
+  pending_ticket uuid;
   student uuid := gen_random_uuid();
   other_student uuid := gen_random_uuid();
   active_session uuid := gen_random_uuid();
@@ -20,7 +21,7 @@ begin
   insert into public.gategrid_profiles(user_id,full_name) values(other_student,'Other student');
 
   set local role anon;
-  if has_function_privilege(current_user,'public.gategrid_delete_my_account(text)','execute')
+  if has_function_privilege(current_user,'public.gategrid_request_deletion(text)','execute')
     or has_table_privilege(current_user,'public.gategrid_profiles','select') then
     raise exception 'Guest access must be denied';
   end if;
@@ -41,7 +42,7 @@ begin
   exception when check_violation then null;
   end;
   begin
-    perform public.gategrid_delete_my_account(other_student::text || '@example.test');
+    perform public.gategrid_request_deletion(other_student::text || '@example.test');
     raise exception 'Wrong confirmation accepted';
   exception when insufficient_privilege then null;
   end;
@@ -60,7 +61,7 @@ begin
   perform set_config('request.jwt.claims',jsonb_build_object('sub',student,'session_id',other_session)::text,true);
   set local role authenticated;
   begin
-    perform public.gategrid_delete_my_account(address);
+    perform public.gategrid_request_deletion(address);
     raise exception 'Session did not match';
   exception when sqlstate 'GG401' then null;
   end;
@@ -69,7 +70,7 @@ begin
   perform set_config('request.jwt.claims',jsonb_build_object('sub',student,'session_id',active_session)::text,true);
   set local role authenticated;
   begin
-    perform public.gategrid_delete_my_account(address);
+    perform public.gategrid_request_deletion(address);
     raise exception 'Old session accepted';
   exception when sqlstate 'GG401' then null;
   end;
@@ -77,8 +78,14 @@ begin
   update auth.sessions set created_at=now() where id=active_session;
   insert into gategrid_private.admins(user_id) values(student);
   set local role authenticated;
-  if public.gategrid_delete_my_account(upper(address)) is distinct from true then raise exception 'Delete failed'; end if;
+  if public.gategrid_request_deletion(upper(address)) is distinct from now()+interval '720 hours'
+    then raise exception 'Request failed'; end if;
   reset role;
+  if exists(select from gategrid_private.admins where user_id=student)
+    then raise exception 'Admin access survived request'; end if;
+  update gategrid_private.deletion_requests set requested_at=now()-interval '720 hours' where user_id=student;
+  select ticket into strict pending_ticket from gategrid_private.deletion_requests where user_id=student;
+  perform gategrid_private.purge_due(pending_ticket);
   if exists(select 1 from auth.users where id=student)
      or exists(select 1 from auth.sessions where user_id=student)
      or exists(select 1 from public.gategrid_profiles where user_id=student)

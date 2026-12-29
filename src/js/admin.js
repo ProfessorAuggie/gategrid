@@ -1,4 +1,4 @@
-// This flag controls navigation only. Both report operations check privileges
+// This flag controls navigation only. All admin operations check privileges
 // again in Postgres using the current Supabase session.
 let adminAccess = false
 async function checkAdmin(client) {
@@ -40,6 +40,7 @@ function adminPortal() {
     <div class="adminTabs row">
       <button aria-pressed="true" aria-controls="directory">${icon('person')} Users</button>
       <button aria-pressed="false" aria-controls="insights">${icon('chart')} Insights</button>
+      <button aria-pressed="false" aria-controls="deleted">${icon('trash')} Deleted accounts</button>
       <button aria-pressed="false" aria-controls="release">${icon('code')} Release checks</button>
     </div>
     <section id="directory">
@@ -54,28 +55,42 @@ function adminPortal() {
       </article>
     </section>
     <section id="insights" hidden></section>
+    <section id="deleted" hidden></section>
     <section id="release" hidden></section>
   </section>`
   const tabs = $('.adminTabs').querySelectorAll('button')
   for (const button of tabs) {
     button.onclick = () => {
+      const deleted = button.getAttribute('aria-controls') === 'deleted'
+      if (deleted || location.hash === '#admin/deleted')
+        history.replaceState(null,'',deleted ? '#admin/deleted' : '#admin')
       for (const tab of tabs) {
         const active = tab === button
         tab.setAttribute('aria-pressed', String(active))
         const panel = document.getElementById(tab.getAttribute('aria-controls'))
         panel.hidden = !active
+        if (panel.id === 'deleted') {
+          if (active) deletionPanel(panel)
+          else panel.replaceChildren()
+        }
         if (active && panel.id === 'insights') showInsights(panel)
+        if (active && panel.id === 'directory') $('#adminRefresh').click()
         if (active) reveal(panel)
       }
     }
   }
   releaseChecks()
   adminDirectory()
+  if (location.hash === '#admin/deleted') $('.adminTabs [aria-controls=deleted]').click()
 }
 
 async function adminReport(params, insights = false) {
+  return adminOperation(insights ? 'gategrid_admin_insights' : 'gategrid_admin_report', params)
+}
+
+async function adminOperation(method, params) {
   if (!adminAccess || switchingStudent) throw Error('No access')
-  const { data, error } = await accountClient.rpc(insights ? 'gategrid_admin_insights' : 'gategrid_admin_report', params)
+  const { data, error } = await accountClient.rpc(method, params)
   if (error) {
     if (error.code === '42501' && page === 'admin') {
       adminAccess = false

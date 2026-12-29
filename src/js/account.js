@@ -92,6 +92,7 @@ const authScreens = {
 
 function authError(error) {
   const messages = {
+    user_banned: 'This account is closed or disabled. If you requested deletion, your data will be deleted within 30 days.',
     invalid_credentials: 'Check your email and password and try again.',
     email_not_confirmed: 'Confirm your email before signing in.',
     email_address_not_authorized: 'Email delivery is limited to the testing team. You can still study as a guest.',
@@ -354,8 +355,9 @@ async function startAccounts() {
     '<p>Try signing in again or use your email and password.</p>')
   else if (callback?.linkError) show('Student account', 'Link unavailable',
     '<p>This link expired or was opened in a different browser. Request a new link in the browser you’ll use to open it.</p>')
-  else if (!accountUser && sessionStorage.getItem('gategridAccountDeleted') === 'yes') {
-    sessionStorage.removeItem('gategridAccountDeleted')
-    show('GateGrid', 'Account deleted', '<p>Your GateGrid account, student profile and saved progress have been deleted.</p>')
+  else if (sessionStorage.getItem('gategridDeletionDue')) {
+    const deadline = sessionStorage.getItem('gategridDeletionDue')
+    sessionStorage.removeItem('gategridDeletionDue')
+    show('GateGrid', 'Deletion requested', deletionNotice(deadline))
   } else promptForProfile()
 }

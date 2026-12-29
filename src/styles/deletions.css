@@ -1,0 +1,32 @@
+.deletionStats { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px; margin:20px 0 }
+.deletionStats article { display:grid; gap:5px; font-weight:600; color:var(--body) }
+.deletionStats article:first-child,.deletionMessage { background:var(--accent); color:var(--brand) }
+.deletionStats strong { font-size:30px; letter-spacing:-.04em; color:var(--ink) }
+.deletionStats small,.requestRow small { font-size:13px; color:var(--quiet); margin:0 }
+.deletionMessage,.latePurge { border-radius:10px; padding:12px 16px; margin-top:16px; font-weight:600 }
+.latePurge { grid-column:1/-1; background:var(--pale); border-left:3px solid #ca8638 }
+.requestRow { padding:20px 24px; border-top:1px solid var(--rule); display:grid; align-items:center; gap:16px; grid-template-columns:minmax(0,1.5fr) 1fr 1fr auto }
+.requestRow .userIdentity span { font-size:13px; color:var(--body) }
+.requestRow small { margin-bottom:4px }
+.purgeButton { display:inline-flex; align-items:center; justify-content:center; min-height:42px; padding:8px 15px; border-radius:9px; font-size:14px; color:#ac182c; background:#fff0f1; border:1px solid #f0b9be }
+[data-theme=dark] .purgeButton { color:#ffacb3; background:#3d2229; border-color:#914851 }
+.purgeButton:enabled:hover { background:#b12433; color:white }
+.purgeEmail { color:var(--brand); user-select:all; overflow-wrap:anywhere }
+.deletionHistory { margin:12px 0 }
+.deletionHistory summary { color:var(--brand) }
+.requestList .adminPages button:disabled { opacity:.5; cursor:default }
+@media(max-width:800px){
+ .requestRow { grid-template-columns:repeat(2,minmax(0,1fr)); padding:16px; font-size:13px; gap:14px }
+ .requestRow .userIdentity,.purgeButton { grid-column:1/-1 }
+ .deletionStats { gap:10px }
+ .deletionStats article { padding:14px }
+}
+@media(max-width:680px){
+ .adminTabs { display:grid; grid-template-columns:1fr 1fr; gap:0 12px }
+ .adminTabs button { justify-content:center; font-size:13px; gap:6px; min-height:44px }
+ .deletionStats { grid-template-columns:1fr 1fr }
+ .deletionStats article:first-child { grid-column:1/-1 }
+ .deletionStats strong { font-size:23px }
+ .deletionStats small,.deletionStats article { font-size:13px }
+ .requestList .adminPages button { padding-inline:9px }
+}

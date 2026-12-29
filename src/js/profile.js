@@ -71,10 +71,12 @@ function matchesAccount(input, email) {
 async function deleteOwnAccount(confirmation) {
   if (!accountUser || switchingStudent || profile?.preview || !matchesAccount(confirmation, accountUser.email))
     throw Error('Account confirmation required')
-  const { data, error } = await accountClient.rpc('gategrid_delete_my_account', {
+  const { data, error } = await accountClient.rpc('gategrid_request_deletion', {
     p_confirmation: confirmation.trim()
   })
-  if (error || data !== true) throw error || Error('Deletion not confirmed')
+  if (error || typeof data !== 'string' || !Number.isFinite(Date.parse(data)))
+    throw error || Error('Deletion request not confirmed')
+  return data
 }
 
 function clearMyDrafts(storage, id) {
@@ -83,7 +85,18 @@ function clearMyDrafts(storage, id) {
   }
 }
 
-async function finishDeletion() {
+function deletionNotice(deadline) {
+  const date = new Date(deadline)
+  const when = Number.isFinite(date.getTime())
+    ? ' Scheduled for <strong>' + date.toLocaleDateString('en-GB',
+      {day:'numeric', month:'long', year:'numeric', timeZone:'Asia/Kolkata'}) + '</strong> (India time).' : ''
+  return '<p>Your account is closed. You’ve been signed out on all devices.</p>' +
+    '<p><strong>Your data will be permanently deleted within 30 days.</strong>' + when + '</p>' +
+    '<p>For immediate deletion, email <a href="mailto:devbyauggie@gmail.com?subject=GateGrid%20immediate%20deletion">devbyauggie@gmail.com</a> from your account address.</p>' +
+    '<p>Your Google account, guest data and exported calendars are unchanged.</p>'
+}
+
+async function finishDeletion(deadline) {
   switchingStudent = true
   profile?.sync.stop()
   adminAccess = false
@@ -91,7 +104,7 @@ async function finishDeletion() {
   try {
     clearMyDrafts(localStorage, accountUser.id)
     sessionStorage.removeItem('gategridIntro-' + accountUser.id)
-    sessionStorage.setItem('gategridAccountDeleted', 'yes')
+    sessionStorage.setItem('gategridDeletionDue', deadline)
   } catch { /* Local preferences must never prevent sign-out. */ }
   try {
     await accountClient.auth.signOut({ scope: 'local' })
@@ -103,10 +116,11 @@ async function finishDeletion() {
 
 function confirmAccountDeletion() {
   if (!accountUser || profile?.preview || switchingStudent) return
-  show('My account', 'Delete account?',
+  show('My account', 'Delete your account?',
     `<form class="accountPanel" id="deleteForm">
-      <p class="deleteWarning">This permanently deletes your GateGrid account, profile, marks and coverage history, timetables, bookmarks, quiz scores and saved progress. You can’t undo this.</p>
+      <p class="deleteWarning">Your account will close immediately on all devices. Your data will be permanently deleted within 30 days. You can’t undo this request.</p>
       ${adminAccess ? '<p><strong>You’ll also lose admin access.</strong> Signing up again won’t restore it.</p>' : ''}
+      <p>This includes your profile, marks, study history and timetables. An admin can delete your data sooner if you ask. <a href="privacy.html" target="_blank" rel="noopener">Privacy policy</a></p>
       <p>Your Google account, guest data and exported calendars will stay intact.</p>
       <label>Type your email to confirm<strong id="confirmEmail"></strong>
         <input type="text" name="confirmation" inputmode="email" autocomplete="off" autocapitalize="none" spellcheck="false" required maxlength="254">
@@ -114,7 +128,7 @@ function confirmAccountDeletion() {
       <p>For security, you must have signed in within the last 15 minutes.</p>
       <p role="alert" class="authFeedback"></p>
       <button type="button" class="ghost">Cancel</button>
-      <button type="submit" class="deleteButton permanent" disabled>${icon('trash')} Permanently delete account</button>
+      <button type="submit" class="deleteButton permanent" disabled>${icon('trash')} Request account deletion</button>
     </form>`)
   const form = $('#deleteForm')
   const email = accountUser.email
@@ -130,9 +144,10 @@ function confirmAccountDeletion() {
     if (submit.disabled || !matchesAccount(input.value, email)) return
     input.disabled = submit.disabled = cancel.disabled = $('#close').disabled = true
     modal.oncancel = e => e.preventDefault()
-    feedback.textContent = 'Deleting your account…'
+    feedback.textContent = 'Requesting deletion…'
+    let deadline
     try {
-      await deleteOwnAccount(input.value)
+      deadline = await deleteOwnAccount(input.value)
     } catch (error) {
       const stale = error?.code === 'GG401'
       feedback.textContent = stale
@@ -148,7 +163,7 @@ function confirmAccountDeletion() {
       modal.oncancel = null
       cancel.disabled = $('#close').disabled = false
     }
-    feedback.textContent = 'Account deleted. Signing out…'
-    await finishDeletion()
+    feedback.textContent = 'Request received. Your data will be deleted within 30 days. Signing out…'
+    await finishDeletion(deadline)
   }
 }

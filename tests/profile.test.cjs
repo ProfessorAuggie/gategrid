@@ -63,9 +63,10 @@ test('a missing profile prompts once per tab without interrupting other dialogs 
   assert.deepEqual(shown, [true])
 })
 
-test('only the signed-in owner can submit an email confirmation and the server must return true', async () => {
+test('only the signed-in owner can submit an email confirmation and the server must supply a deletion date', async () => {
   const calls = []
-  let response = {data:true}
+  const deadline = '2028-02-01T10:00:00+00:00'
+  let response = {data:deadline}
   const ctx = {
     accountUser:user, profile:{preview:true}, switchingStudent:false,
     accountClient:{rpc:async (method, params) => { calls.push([method, params]); return response }}
@@ -79,10 +80,12 @@ test('only the signed-in owner can submit an email confirmation and the server m
   await assert.rejects(deleteOwnAccount(user.email))
   assert.equal(calls.length, 0)
   ctx.switchingStudent = false
-  await deleteOwnAccount('  STUDENT@example.test  ')
-  assert.equal(calls[0][0], 'gategrid_delete_my_account')
+  assert.equal(await deleteOwnAccount('  STUDENT@example.test  '),deadline)
+  assert.equal(calls[0][0], 'gategrid_request_deletion')
   assert.deepEqual(Object.keys(calls[0][1]), ['p_confirmation'])
   assert.equal(calls[0][1].p_confirmation,'STUDENT@example.test')
+  response = {data:true}
+  await assert.rejects(deleteOwnAccount(user.email))
   response = {data:null}
   await assert.rejects(deleteOwnAccount(user.email))
   response = {error:{code:'GG401'}}
