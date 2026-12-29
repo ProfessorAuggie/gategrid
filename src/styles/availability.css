@@ -9,7 +9,7 @@
 #profileForm .introUniform{display:grid;gap:14px}
 .availabilityTitle{font-weight:680;color:var(--ink);margin-bottom:9px}
 .timingSwitch{display:grid;grid-template-columns:1fr 1fr;gap:4px;border-radius:12px;padding:4px;background:var(--pale)}
-.timingSwitch button{border-radius:9px;padding:9px 4px;color:var(--body)}
+.timingSwitch button{justify-content:center;border-radius:9px;padding:9px 4px;color:var(--body)}
 .timingSwitch button[aria-pressed=true]{color:var(--action);background:var(--brand)}
 .weekBody .slotHint,.weekBody .weekIssue{font-size:13px;line-height:1.5;margin:11px 0;color:var(--body)}
 .weekBody .weekIssue{font-weight:650;color:var(--ink);padding-left:10px;border-left:3px solid #e48a31}

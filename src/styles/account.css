@@ -77,7 +77,7 @@ dialog:has(.accountPanel) { width:min(430px,94%) }
   box-shadow:0 16px 50px -25px #102e231f;
 }
 .accessIntro { background:var(--pale); display:flex; flex-direction:column }
-.accessIntro.original { --air:#95dac1; --tint:#dbf5e7; --edge:#238467 }
+.accessIntro.original { --air:#dbd1ff; --tint:var(--accent); --edge:#ab8eff }
 .accessIntro .cardTop { --pad:0px; height:auto; min-height:210px; flex:1 }
 .accessIntro .illustration { width:152px }
 .accessIntro.original .illustration { width:200px; aspect-ratio:1.45 }

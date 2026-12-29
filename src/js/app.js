@@ -4,6 +4,10 @@ $('#resourceBtn').insertAdjacentHTML('beforeend',icon('chevron'))
 $('#progressLink').insertAdjacentHTML('afterbegin',icon('chart'))
 $('.examLabel').insertAdjacentHTML('afterbegin',icon('cap'))
 $('#menu').innerHTML=icon('menu')
+const quickNav = $('#quickNav')
+quickNav.innerHTML = [['plans','Subjects','Plans'],['calendar','calendar','Timetable'],
+ ['syllabus','book','Syllabus'],['practice','Practice','Practice']].map(([id,symbol,label])=>
+  `<a href="#${id}">${icon(symbol)}${label}</a>`).join('')
 const resourceMenu=$('#resourceLinks'),nav=$('nav')
 resourceMenu.querySelectorAll('[data-icon]').forEach(a=>a.insertAdjacentHTML('afterbegin',icon(a.dataset.icon)))
 function toggleResources(open) {
@@ -87,9 +91,9 @@ function route() {
 
 function render() {
   disposeFlow()
-  const active = page === 'setup' ? 'plans' : page
-  nav.querySelectorAll('a').forEach(a => {
-    if (a.hash === '#' + active) a.setAttribute('aria-current', 'page')
+  const active = ['setup','plan-request'].includes(page) ? 'plans' : page
+  document.querySelectorAll('#primaryNav a,#quickNav a').forEach(a => {
+    if (a.getAttribute('href') === '#' + active) a.setAttribute('aria-current', 'page')
     else a.removeAttribute('aria-current')
   })
   $('#resourceBtn').classList.toggle('active', !!resourceMenu.querySelector('[aria-current]'))

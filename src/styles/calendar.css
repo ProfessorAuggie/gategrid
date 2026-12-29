@@ -178,7 +178,7 @@ fieldset,legend{margin:0;padding:0;border:0;min-width:0}
 .weekShortcuts{display:flex;gap:11px;position:absolute;right:0;top:-21px}
 .weekShortcuts button{font-size:12px;color:var(--brand);font-weight:650}
 .weekShortcuts button:hover{text-decoration:underline}
-.sampleNav{display:flex;align-items:center;justify-content:space-between}
+.sampleNav{display:flex;margin-top:18px;align-items:center;justify-content:space-between}
 .sampleNav .tool{height:32px;width:32px}
 #sampleTitle{margin:0 0 2px}
 #sampleDate{color:var(--quiet);font-size:13px}
@@ -199,4 +199,128 @@ fieldset,legend{margin:0;padding:0;border:0;min-width:0}
  .sample b{font-size:11px}
  .weekShortcuts{gap:7px}
  .weekShortcuts button{font-size:11px}
+}
+
+/* Study workspace */
+.planTop,.setupHeading{
+ background:radial-gradient(ellipse 40% 200% at 93% 120%,#9586fb26,transparent),linear-gradient(110deg,var(--accent),var(--surface));
+ padding:22px 25px;border-radius:21px;border:1px solid var(--rule)
+}
+.planTop{margin:24px 0 20px}
+.planIdentity{display:flex;align-items:center;gap:19px}
+.planTop h2{font-size:clamp(21px,2.3vw,29px);margin:5px 0;letter-spacing:-.046em}
+#learn .planTop p{font-size:14px;line-height:1.45;text-wrap:balance}
+.planIdentity .illustration,.setupHeading .illustration{width:85px;filter:drop-shadow(0 6px 4px #321e6512)}
+.setupHeading{margin:16px 0 20px}
+.setupHeading h1{font-size:clamp(23px,2.55vw,32px)}
+.planner{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr)}
+.monthNav .tool{font-size:14px}
+.monthNav .tool svg{width:16px}
+.monthNav .ghost{padding:0 12px;min-height:40px}
+#calendarMode{background:var(--accent);border-color:transparent;color:var(--brand)}
+#calendarMode:hover{border-color:var(--brand)}
+.dates b{font-weight:600;padding-bottom:5px}
+.dates button{border-color:transparent;border-radius:12px}
+.dates .busy{border-color:var(--rule);background:color-mix(in srgb,var(--accent) 29%,var(--surface))}
+.dates button[aria-current=date]{border-color:var(--brand);box-shadow:inset 0 0 0 .5px var(--brand);color:var(--brand)}
+.dates .doneDate:not([aria-pressed=true]){background:var(--aqua);color:var(--mint)}
+.dates button[aria-pressed=true]{background:var(--brand);color:var(--action);box-shadow:0 4px 10px -2px #6754db44}
+.planner .Revision,.sampleBar .Revision,.sample .Revision{background:#1ab495}
+.planner .Test,.sampleBar .Test,.sample .Test{background:#f39931}
+.sampleBar i.Break,.sample i.Break{background:#8da2c8}
+.dates button[aria-pressed=true] .Revision{background:#57efbe}
+.month .jumps{gap:8px}
+.month .jumps button{padding:7px 10px;background:var(--pale);border-radius:9px}
+.month .jumps button:hover{background:var(--accent)}
+#agenda .dayHead,.planNumbers{padding:18px;border-radius:15px;background:var(--accent)}
+#agenda h3{margin:5px 0;font-size:20px}
+#agenda #daySummary{font-size:13px}
+#agenda .dayRing svg{stroke:color-mix(in srgb,var(--brand) 14%,var(--surface))}
+#agenda .task{
+ --session:var(--brand);padding:12px 42px 12px 0;margin:14px 0 0;border-radius:12px;
+ border:1px solid var(--rule);border-left:4px solid var(--session)
+}
+#agenda .task[data-type=Revision]{--session:#19ae8b}
+#agenda .task[data-type=Test]{--session:#f39a30}
+#agenda .task:has(:checked){border-color:transparent;background:var(--pale)}
+#agenda .studyBreak{background:var(--aqua);color:var(--mint);padding:10px 14px;margin:11px 0}
+#agenda .studyBreak button{color:var(--mint);min-height:37px;height:auto}
+#agenda .task .startSession{right:9px;top:10px;width:34px;height:34px}
+#agenda .task label{gap:8px;padding-left:5px}
+#agenda .task time,#agenda .continues,#agenda .task label{padding-right:0}
+#agenda .task small{font-size:13px}
+#agenda .task time,#agenda .taskLinks,#agenda .task small{margin-left:39px}
+#agenda .continues{padding-left:39px}
+#agenda .nextDate button{min-height:40px}
+.editorTitle>svg,.previewTitle>svg{background:var(--accent);color:var(--brand);width:35px;height:35px;padding:8px;border-radius:11px;flex:none}
+.jumpPreview{display:none}
+.planNumbers{color:var(--body);padding:15px 0}
+.planNumbers strong{font-size:20px;letter-spacing:-.045em;color:var(--brand);margin-bottom:1px}
+.planNumbers>div+div{border-color:color-mix(in srgb,var(--brand) 19%,transparent)}
+@media(min-width:1100px) and (min-height:840px){
+ .planner .month{position:sticky;top:20px}
+ .planner .month:has(details[open]){position:relative;top:0}
+}
+@media(max-width:1100px){
+ .planTop{padding:18px}
+ .planIdentity{gap:12px}
+ .planIdentity .illustration{width:64px}
+ .planTop .row{gap:6px}
+ .planTop .ghost,.planTop .primary{font-size:13px;padding:0 10px}
+ .month .jumps button{font-size:12px;padding-inline:7px}
+ .planNumbers strong{font-size:16px}
+ .month h3{font-size:17px}
+}
+@media(max-width:850px){
+ .planner{grid-template-columns:minmax(0,1fr);gap:14px}
+ .planTop,.setupHeading{padding:16px;margin:15px 0}
+ .planTop>.row{width:100%}
+ .planTop>.row>*{flex:auto;justify-content:center}
+ .weekMode .month{padding:16px}
+ .weekMode .month .dates{margin:13px 0 0}
+ .weekMode .month .legend,.weekMode .month .jumps,.weekMode .month details,.weekMode .taskProgress{display:none}
+ .weekMode .calendarSync{margin:11px 0 0;font-size:12px}
+}
+@media(max-width:800px){
+ .jumpPreview{display:flex;margin-left:auto;gap:5px;color:var(--brand);font-size:13px;min-height:36px}
+ .jumpPreview svg{width:15px;height:15px}
+ .previewTitle .jumpPreview svg{transform:rotate(180deg)}
+ .previewTitle,.editorTitle{gap:8px}
+ #setup h2{font-size:18px}
+ #setup article{scroll-margin-top:10px}
+}
+@media(max-width:620px){
+ .planIdentity .illustration,.setupHeading .illustration{width:54px}
+ .planIdentity .stage,.setupHeading .stage{font-size:10px}
+ .planTop h2{font-size:20px}
+ .planTop,#agenda .dayHead,.setupHeading{padding:13px}
+ #learn .planTop p{font-size:12px}
+ .planTop .ghost,.planTop .primary{font-size:12px;padding-inline:7px}
+ .month .monthNav{gap:6px}
+ .month .monthNav .ghost{padding:0 9px;font-size:12px;min-height:36px}
+ .month h3{font-size:15px;letter-spacing:-.038em}
+ .weekMode .month,.month,#agenda{padding:13px}
+ .weekMode .dates button{padding:9px 0 5px}
+ #agenda .task{padding-right:37px}
+ #agenda .task label{font-size:14px;gap:5px;padding-left:2px}
+ #agenda .task time,#agenda .task small,#agenda .taskLinks{margin-left:32px}
+ #agenda .continues{padding-left:32px;font-size:14px}
+ #agenda .task .startSession{right:5px}
+ #agenda h3{font-size:17px}
+ #agenda #daySummary{font-size:12px}
+ .month .jumps{gap:4px}
+ .month .jumps button{font-size:11.5px;padding-inline:6px}
+ #agenda .studyBreak{gap:4px;padding:8px 10px}
+ #agenda .studyBreak strong{font-size:14px}
+}
+@media(max-width:375px){
+ .planTop .ghost,.planTop .primary{font-size:11.5px;padding-inline:5px}
+ .planTop .row{gap:4px}
+ .month .monthNav .ghost{padding-inline:5px}
+ .month .monthNav{gap:4px}
+ .month .tool{width:28px}
+ .month h3{font-size:13px}
+ .editorTitle>svg,.previewTitle>svg{display:none}
+ .setupHeading h1{font-size:20px}
+ .planNumbers strong{font-size:14px}
 }

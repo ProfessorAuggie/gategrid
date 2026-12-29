@@ -19,7 +19,7 @@ function node(i){
  <span class="tile">${icon(symbol)}</span>
  <span>${name}<small>${outline[i].length} lessons · ${done(i)}/${counts[i]} topics</small></span>${icon('arrow')}</a>`
 }
-function roadmap(){
+function showStudyProgress(){
  $('#planLink').innerHTML=icon('calendar')+(config?'My timetable':'Plan my schedule')
  const current=state.read??state.last??0
  const next=pct(current)===100?sequence.find(i=>pct(i)<100)??0:current
@@ -30,6 +30,10 @@ function roadmap(){
  $('#progress').innerHTML=`<span class="ring" style="--done:${100*completed/total}%"><b>${percentage}%</b></span><span class="progress-copy">Your progress<small>${completed} of ${total} topics completed</small><span class="row">View breakdown ${icon('arrow')}</span></span>`
  const lessons=outline.reduce((sum,groups)=>sum+groups.length,0)
  $('#stats').textContent=subjects.length+' subjects · '+lessons+' guided lessons · '+total+' syllabus topics'
+}
+
+function roadmap(){
+ showStudyProgress()
  $('#learn').innerHTML=`<div class="mapHeading"><h2>Study path</h2><a href="#syllabus" class="row">Browse syllabus ${icon('arrow')}</a></div>
  <p>Choose a subject to explore its topic flowchart. Study aptitude alongside any branch.</p>
  <div class="map">

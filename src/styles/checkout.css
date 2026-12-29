@@ -37,16 +37,16 @@
 }
 .checkoutTotal{
   position:relative;overflow:hidden;isolation:isolate;display:grid;gap:2px;align-items:center;
-  background:linear-gradient(115deg,#073f34,#07664e 82%);color:white;
+  background:linear-gradient(115deg,#312467,#5a40bf 82%);color:white;
   margin:0 -20px 2px;padding:18px 21px;grid-template-columns:minmax(0,1fr) minmax(0,46%);
 }
 .checkoutTotal:after,.checkoutTotal:before{
   content:"";position:absolute;z-index:-1;width:280px;height:280px;top:-60%;right:-180px;
-  border-radius:50%;border:1px solid #adf1ba5c;box-shadow:0 0 0 17px #76dfa119,0 0 0 35px #a1f5c111;
+  border-radius:50%;border:1px solid #c5b2ff5c;box-shadow:0 0 0 17px #b5a8ff19,0 0 0 35px #edceff11;
 }
-.checkoutTotal:before{width:180px;height:180px;right:10px;top:82%;border-color:#aaf3cc32}
+.checkoutTotal:before{width:180px;height:180px;right:10px;top:82%;border-color:#e1d3ff32}
 .checkoutTotal .paymentAmount{font-size:36px;line-height:1.12;font-variant-numeric:tabular-nums;color:white}
-.checkoutTotal small{color:#d7f1e6;letter-spacing:.02em;font-size:13px}
+.checkoutTotal small{color:#e8e0ff;letter-spacing:.02em;font-size:13px}
 .checkoutTotal>span{grid-column:2;grid-row:1/3;justify-self:end;color:white;text-align:right;font-size:14px;font-weight:620}
 .checkout .paymentCard .privateMessage{margin:0;border:0;background:none;box-shadow:none;padding:3px 0;gap:7px}
 .checkout .paymentCard .privateMessage h3{margin:0;color:var(--body);font-size:13px;letter-spacing:0;font-weight:600}

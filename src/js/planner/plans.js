@@ -1,48 +1,75 @@
 const planArt = (id) => `<span aria-hidden="true" class="illustration ${id}"></span>`
 
 function choosePlan() {
-  $('.welcomeActions').innerHTML = config
-    ? `<a class="primary row" href="#calendar">My timetable ${icon('arrow')}</a>
-       <button class="findButton" onclick="findPlan()">${icon('sparkle')} Find my plan</button>`
-    : `<button class="primary findButton" onclick="findPlan()">${icon('sparkle')} Find my plan</button>`
-
-  const action = (id) =>
-    id === 'original' && !hasCurated() ? 'View packages' :
-    !canPlan() ? 'Sign in to plan' : config?.plan === id ? 'Open timetable' : savedPlan(id) ? 'Resume plan' : 'Customize plan'
-  const destination = (id) => (config?.plan === id ? '#calendar' : '#setup/' + id)
+  const resume = config && (config.plan!=='original'||hasCurated()) ? nextStudy(config,todayUTC()) : null
+  $('.welcomeActions').innerHTML = resume
+    ? `<a class="primary row" href="#calendar">${resume.next ? 'Continue studying' : 'My timetable'} ${icon('arrow')}</a>
+       <button class="demoButton" onclick="findPlan()">${icon('sparkle')} Find my plan</button>`
+    : `<button class="primary findButton" onclick="findPlan()">${icon('sparkle')} Find my plan</button>
+       <button class="demoButton" onclick="previewDay()">${icon('play')} Preview a day</button>`
+  const intro = $('.resumeDetails')
+  intro.replaceChildren()
+  intro.hidden = !resume
+  $('.welcomeCopy p').hidden = !!resume
+  if (resume) {
+    const {next,complete,total} = resume
+    const resumeButton = $('.welcomeActions a')
+    intro.innerHTML = `<span class="resumeCount">${plans[config.plan].name}<strong>${complete} / ${total} tasks</strong></span>
+      ${bar(100*complete/total)}<span class="nextTopic"></span>`
+    intro.querySelector('.nextTopic').textContent = next
+      ? 'Up next · '+fmt(next.date,{day:'numeric',month:'short'})+' · '+taskName(next.task)
+      : 'All tasks completed. Revisit any day in your timetable.'
+    if (next) resumeButton.onclick = () => {
+      selected = next.date
+      sessionStorage.selectedPlanDay = selected
+    }
+  }
+  const editable = canPlan()
+  const action = id => id === 'original' && !hasCurated() ? 'View packages' :
+    !editable ? 'View plan' : config?.plan === id ? 'Open timetable' : savedPlan(id) ? 'Resume plan' : 'Customize plan'
+  const destination = id => config?.plan === id && (id!=='original'||hasCurated()) ? '#calendar' : '#setup/' + id
   $('#learn').innerHTML = `
   <section class="chooser">
-   <div class="chooseHeading">
-    <h2>Choose your plan</h2>
-    <button onclick="comparePlans()">${icon('compare')} Compare plans</button>
-   </div>
-   <div class="planCards">
-    ${Object.entries(plans)
-      .filter(([id]) => id !== 'original')
-      .map(
-        ([id, info]) => `
-     <a class="planCard ${id}" href="${destination(id)}">
-      <div class="cardTop">
-        <div class="postcard" aria-hidden="true"><i></i><i></i></div>
-        ${planArt(id)}
-      </div>
-      <div class="cardTitle"><h3>${info.duration}</h3><span class="tag">${info.label}</span></div>
-      <p>${info.about}</p>
-      <span class="load row">${icon('clock')}${info.load}</span>
-      <span class="action row">${action(id)} ${icon('arrow')}</span>
-     </a>`
-      )
-      .join('')}
-   </div>
-   <a class="specialCard" href="${destination('original')}">
-    ${planArt('original')}
-    <div class="specialText">
-      <div class="specialLabel">${icon('crown')} ${hasCurated() ? 'Paid plan · Unlocked' : 'From ₹599'}</div>
-      <h3>1 Year <span>·</span> Curated Plan</h3>
-      <p>${plans.original.about}</p>
+    <div class="chooseHeading">
+      <h2>Choose your <span>study </span>plan</h2>
+      <button onclick="comparePlans()">${icon('compare')} Compare plans</button>
     </div>
-    <span class="primary row">${action('original')} ${icon('arrow')}</span>
-   </a>
+    <div class="planCards">
+    ${freePlanIds.map(id => {
+      const info = plans[id]
+      const label = action(id)
+      const cta = `class="action row" aria-label="${label} · ${info.name}">${label} ${icon('arrow')}`
+      const choice = editable ? `<a href="${destination(id)}" ${cta}</a>` :
+        `<button onclick="previewDay('${id}')" ${cta}</button>`
+      return `<article class="planCard ${id}">
+        <div class="cardTop"><span class="tag">${info.label}</span>
+          <h3>${info.duration}</h3>
+          <span class="load row">${icon('clock')}${info.load}</span>
+          ${planArt(id)}
+        </div>
+        <p>${info.about}</p>
+        ${choice}
+      </article>`
+    }).join('')}
+    </div>
+    <a class="specialCard" href="${destination('original')}">
+      ${planArt('original')}
+      <div class="specialText">
+        <div class="specialLabel">${icon('crown')} ${hasCurated() ? 'Paid plan · Unlocked' : 'Premium · From ₹599'}</div>
+        <h3>1 Year <span>·</span> Curated Plan</h3>
+        <p>${plans.original.about}</p>
+      </div>
+      <span class="primary row">${action('original')} ${icon('arrow')}</span>
+    </a>
+  </section>
+  <section class="studyTools">
+    <h2>Study tools</h2>
+    <div>${[
+      ['path','tree','Study path','Follow the lessons in order'],
+      ['practice','Practice','Quick quizzes','Test yourself by subject'],
+      ['papers','layers','Past papers','Practise with official exams'],
+      ['saved','Bookmarks','Saved subjects','Revisit your bookmarks']
+    ].map(([target,symbol,title,help])=>`<a href="#${target}"><i>${icon(symbol)}</i><span>${title}<small>${help}</small></span>${icon('next')}</a>`).join('')}</div>
   </section>`
   enableCardEffects()
 }
@@ -105,7 +132,8 @@ function setup(plan) {
   }
   <form id="setup">
    <article class="preferences">
-    <h2>Study schedule</h2>
+    <div class="row editorTitle">${icon('tune')}<h2>Study schedule</h2>
+      <button class="jumpPreview" type="button">Preview ${icon('chevron')}</button></div>
     <fieldset>
      <legend>Plan around</legend>
      <div class="anchorMode">
@@ -155,7 +183,8 @@ function setup(plan) {
       subjects.filter((_, i) => focus.includes(i)).map(row => row[0]).join(', ') + '</label>' : ''}
    </article>
    <article class="previewPanel">
-    <div class="row previewTitle">${icon('calendar')}<h2>Timetable preview</h2></div>
+    <div class="row previewTitle">${icon('calendar')}<h2>Timetable preview</h2>
+     <button class="jumpPreview" type="button">Edit ${icon('chevron')}</button></div>
     <div id="estimate" aria-live="polite"></div>
     <button class="primary" type="submit">${saved ? 'Save timetable' : 'Create timetable'} ${icon('arrow')}</button>
     <p class="fine saveText">${saved ? 'Matching tasks keep their progress.' : 'Saved to your account. You can edit your plan anytime.'}</p>
@@ -164,6 +193,14 @@ function setup(plan) {
  </div>`
   const form = $('#setup')
   form.dataset.stage = stage || ''
+  for (const button of form.querySelectorAll('.jumpPreview')) {
+    button.onclick = () => {
+      const target = form.querySelector(button.closest('.preferences') ? '.previewPanel' : '.preferences')
+      target.tabIndex = -1
+      target.focus({preventScroll:true})
+      target.scrollIntoView({block:'start',behavior:motionEnabled()?'smooth':'instant'})
+    }
+  }
   const fields = form.elements
   fields.start.value = preference?.start || iso(todayUTC())
   fields.exam.value = preference?.exam || ''

@@ -31,10 +31,16 @@ function calendar(){
  if(!agenda.size)return setup(config.plan)
  const dates=[...agenda.keys()]
  const first=dates[0],last=dates.at(-1)
- $('#learn').innerHTML=`<div class="planTop"><div><div class="stage">Preparation calendar</div><h2>${config.plan==='original'&&config.version!==2?'Vaibhav Kushwaha’s original timetable':plans[config.plan].name}</h2><p>${fmt(first)} – ${fmt(last)} · ${dates.length} scheduled days${config.mode==='exam'?' · Exam '+fmt(Date.parse(config.exam)):''}</p></div>
+ $('#learn').innerHTML=`<div class="planTop"><div class="planIdentity">${planArt(config.plan)}<div><div class="stage">Preparation calendar</div><h2>${config.plan==='original'&&config.version!==2?'Vaibhav Kushwaha’s original timetable':plans[config.plan].name}</h2><p>${fmt(first)} – ${fmt(last)} · ${dates.length} scheduled days${config.mode==='exam'?' · Exam '+fmt(Date.parse(config.exam)):''}</p></div></div>
  <div class="row"><a class="ghost row" href="#plans">Change plan</a><a class="ghost row" href="#setup/${config.plan}">${icon('tune')} Edit plan</a><button class="primary" id="exportCalendar" onclick="exportPlan(this)">${icon('download')} Export calendar</button></div></div>
  <div class="planner"><article class="month">
- <div class="row"><button class="tool" aria-label="Previous month" onclick="shiftMonth(-1)">‹</button><h3 id="month"></h3><button class="tool" aria-label="Next month" onclick="shiftMonth(1)">›</button><button class="ghost" onclick="pick(todayUTC())">Today</button></div>
+ <div class="row monthNav">
+   <button class="tool" id="prevPeriod" onclick="shiftMonth(-1)">${icon('previous')}</button>
+   <h3 id="month"></h3>
+   <button class="tool" id="nextPeriod" onclick="shiftMonth(1)">${icon('next')}</button>
+   <button class="ghost" onclick="pick(todayUTC())">Today</button>
+   <button class="ghost" id="calendarMode" aria-controls="dates"></button>
+ </div>
  <div class="dates" id="dates"></div>
  <div class="legend row">${['Study','Revision','Test'].map(t=>'<span class="row"><i class="'+t+'"></i>'+t+'</span>').join('')}</div>
  <div class="row jumps"><button onclick="pick(${first})">First day</button><button onclick="jumpOpen()">Next unfinished day</button><button onclick="pick(${last})">Last day</button></div>
@@ -42,10 +48,26 @@ function calendar(){
  <div class="calendarSync row" role="status">${icon('db')}<span id="calendarSync"></span></div>
  <details><summary>Study phases</summary>${phases(agenda)}</details>
  </article><article id="agenda" aria-live="polite"></article></div>`
+ const mode = $('#calendarMode')
+ function period(weekly) {
+   $('.planner').classList.toggle('weekMode',weekly)
+   mode.textContent=weekly?'Month':'Week'
+   mode.setAttribute('aria-label','Show '+(weekly?'month':'week'))
+   const unit=weekly?'week':'month'
+   $('#prevPeriod').setAttribute('aria-label','Previous '+unit)
+   $('#nextPeriod').setAttribute('aria-label','Next '+unit)
+ }
+ period(matchMedia('(max-width:850px)').matches)
+ mode.onclick=()=>{
+   period(!$('.planner').classList.contains('weekMode'))
+   pick(selected)
+   reveal($('#dates'))
+ }
  updateSync(syncState)
  pick(selected??Math.min(last,Math.max(first,todayUTC())))
 }
 function shiftMonth(by){
+ if($('.planner').classList.contains('weekMode'))return pick(selected+7*by*dayMs)
  const d=new Date(month)
  pick(Date.UTC(d.getUTCFullYear(),d.getUTCMonth()+by,1))
 }
@@ -75,6 +97,12 @@ function resources(t){
  if(t.papers||t.type==='Test')links.push('<a href="#papers">Past papers</a>')
  return links.length ? '<div class="taskLinks">'+links.join('')+'</div>' : ''
 }
+function weekLabel(from) {
+ const last=from+6*dayMs
+ const day=d=>fmt(d,{day:'numeric',month:'short'})
+ return new Date(from).getUTCMonth()===new Date(last).getUTCMonth()
+   ? new Date(from).getUTCDate()+' – '+day(last) : day(from)+' – '+day(last)
+}
 function pick(d){
  const previousMonth=month
  const keepFocus=document.activeElement?.closest('#dates')
@@ -82,14 +110,18 @@ function pick(d){
  sessionStorage.selectedPlanDay=d
  const date=new Date(d),y=date.getUTCFullYear(),m=date.getUTCMonth()
  month=Date.UTC(y,m,1)
- $('#month').textContent=fmt(month,{month:'long',year:'numeric'})
+ const weekly=$('.planner').classList.contains('weekMode')
+ const from=weekly?mondayOf(d):month
+ const to=weekly?from+7*dayMs:Date.UTC(y,m+1,1)
+ $('#month').textContent=weekly?weekLabel(from):fmt(month,{month:'long',year:'numeric'})
  let cells=[1,2,3,4,5,6,0].map(n=>'<b>'+weekdays[n]+'</b>').join('')
- cells+='<span></span>'.repeat((new Date(month).getUTCDay()+6)%7)
- for(let day=month;day<Date.UTC(y,m+1,1);day+=dayMs){
+ if(!weekly)cells+='<span></span>'.repeat((new Date(month).getUTCDay()+6)%7)
+ const today=todayUTC()
+ for(let day=from;day<to;day+=dayMs){
   const tasks=agenda.get(day)||[]
   const complete=tasks.length&&tasks.every(t=>config.checked[t.id])
   const kinds=[...new Set(tasks.map(t=>t.type))]
-  cells+=`<button class="${tasks.length?'busy':''}" aria-pressed="${d===day}" aria-label="${fmt(day)} · ${complete?'Completed':kinds.join(', ')||'Free'}" onclick="pick(${day})"><span>${new Date(day).getUTCDate()}</span><span class="dots">${complete?'✓':kinds.map(t=>'<i class="'+t+'"></i>').join('')}</span></button>`
+  cells+=`<button class="${tasks.length?'busy':''}${complete?' doneDate':''}" ${day===today?'aria-current="date"':''} aria-pressed="${d===day}" aria-label="${fmt(day)} · ${complete?'Completed':kinds.join(', ')||'Free'}" onclick="pick(${day})"><span>${new Date(day).getUTCDate()}</span><span class="dots">${complete?'✓':kinds.map(t=>'<i class="'+t+'"></i>').join('')}</span></button>`
  }
  $('#dates').innerHTML=cells
  if(keepFocus)$('#dates [aria-pressed=true]').focus({preventScroll:true})
@@ -108,7 +140,7 @@ function pick(d){
  ${tasks?.length? sessionRows(tasks).map((t,index)=>t.type==='Break'?
  `<div class="studyBreak"><div><time>${clockTime(t.startTime)} – ${clockTime(t.startTime+t.minutes)}</time>
  <strong>10-minute break</strong></div><button class="ghost row" onclick="takeStudyBreak()">${icon('timer')} Start break</button></div>`:`
- <div class="task">${t.minutes?'<button class="startSession" title="Focus on this task" aria-label="Start focus timer for task '+(index+1)+'" onclick="timeTask('+t.index+','+t.blockIndex+')">'+icon('play')+'</button>':''}
+ <div class="task" data-type="${t.type}">${t.minutes?'<button class="startSession" title="Focus on this task" aria-label="Start focus timer for task '+(index+1)+'" onclick="timeTask('+t.index+','+t.blockIndex+')">'+icon('play')+'</button>':''}
  ${t.startTime===undefined?'':'<time>'+clockTime(t.startTime)+' – '+clockTime(t.startTime+t.minutes)+'</time>'}
  ${t.more?`<div class="continues">${taskName(t)}</div>`:`<label class="row"><input type="checkbox" ${config.checked[t.id]?'checked':''} onchange="toggleTask('${t.id}',this.checked,this)"><span>${taskName(t)}</span></label>`}
  <small><i class="${t.type}"></i> ${groupName(t)} ${t.minutes?' · '+hours(t.minutes):''}${t.extension?' · GateGrid extension':''}</small>
@@ -137,6 +169,7 @@ function updateProgress(){
  $('.dayRing').classList.toggle('finished',finished)
  const current=$('#dates [aria-pressed=true]')
  const kinds=[...new Set(tasks.map(t=>t.type))]
+ current.classList.toggle('doneDate',finished)
  current.querySelector('.dots').innerHTML=finished?'✓':kinds.map(t=>'<i class="'+t+'"></i>').join('')
  current.setAttribute('aria-label',fmt(selected)+' · '+(finished?'Completed':kinds.join(', ')))
  return finished

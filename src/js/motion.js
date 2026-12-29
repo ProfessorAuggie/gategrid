@@ -49,7 +49,7 @@ function reveal(el, delay = 0) {
 }
 function enterPage() {
   if (page === 'plans') {
-    document.querySelectorAll('#welcome .wrap>:not(button)').forEach((e, i) => reveal(e, i * 50))
+    document.querySelectorAll('#welcome .welcomeCopy>:not([hidden]),#welcome .studyScene').forEach((e, i) => reveal(e, i * 50))
     document.querySelectorAll('.planCard,.specialCard').forEach((e, i) => reveal(e, 65 + i * 55))
   } else {
     reveal($('#grid').hidden ? $('#learn') : $('#grid'))

@@ -20,6 +20,10 @@ function groupMatches(i,j){
  return [note(i,j)[0],...outline[i][j]].some(matches)
 }
 function showSubjects(){
+ if(page==='syllabus'){
+   $('#hero').hidden=false
+   showStudyProgress()
+ }
  const list=preferences.gategridLayout==='list'
  $('#grid').classList.toggle('list',list&&page!=='papers')
  $('#views').innerHTML=['Grid','List'].map((view,i)=>`<button title="${view} view" aria-label="${view} view" aria-pressed="${list===Boolean(i)}" onclick="layout('${view.toLowerCase()}')">${icon(i?'list':'Subjects')}</button>`).join('')
@@ -39,7 +43,7 @@ function showSubjects(){
  if(page==='syllabus'&&syllabusSource)heading.insertAdjacentHTML('beforeend',`<button class="edition" onclick="sources()">GATE ${syllabusYear} syllabus ${icon('external')}</button>`)
  $('#grid').innerHTML=ids.map(i=>{
  const [name,symbol]=subjects[i],saved=!!state['b'+i]
- return `<article class="subject">
+ return `<article class="subject" data-subject="${i}">
  <div class="tile">${icon(symbol)}</div>
 
  <button class="save ${saved?'saved':''}" aria-pressed="${saved}" aria-label="Save ${name}" onclick="bookmark(${i})">${icon('Bookmarks')}</button>

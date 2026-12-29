@@ -2,6 +2,8 @@
 
 [Open GateGrid](https://gategrid.vercel.app/) to build a personal GATE CSE timetable, work through guided lessons and track daily progress.
 
+Guests can choose **Preview a day** on the homepage and compare the first week of the four free plans. The preview uses the standard study hours and never changes saved work. Signed-in students can use **Continue studying** to open their next unfinished day. On small screens the timetable opens one week at a time. Choose **Month** for the full calendar and study phases.
+
 **Find my plan** recommends a schedule based on the student's target date, preparation stage and available hours. Students can preview individual study days, start a focus timer, check off tasks and export their timetable as an ICS calendar.
 
 Signed-in students can set up their profile in five steps or return later through **Account → Edit profile**. The planner can skip weekly days off and a date range for exams or work. It gives weak subjects a larger share of flexible study time without extending the day. When only a future target year is available, 1 February is a planning estimate. Review the date before saving. Changes to a profile leave existing timetables intact.
