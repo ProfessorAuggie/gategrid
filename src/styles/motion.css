@@ -12,7 +12,9 @@ dialog .confetti{position:absolute}
  [data-motion=on] .primary svg{transition:transform .18s ease}
  [data-motion=on] .primary:hover svg:last-child{transform:translateX(3px)}
  [data-motion=on] .comparison a:hover .illustration,[data-motion=on] .specialCard:hover .illustration{transform:rotate(-5deg)}
- [data-motion=on] button:active{scale:.985}
+ /* Scaling the subject title would shrink its full-card ::after hit area during a tap. */
+ [data-motion=on] button:not(.title):active{scale:.985}
+ [data-motion=on] .subject .title:active::after{border-radius:12px;box-shadow:inset 0 0 0 2px var(--brand)}
  [data-motion=on] .previewTask[open] .blockInfo{animation:dropIn .18s}
  [data-motion=on] #resourceLinks:not([hidden]),[data-motion=on] #primaryNav.open{animation:dropIn .22s ease-out}
  [data-motion=on] dialog[open]{animation:floatIn .26s cubic-bezier(.18,.72,.26,1)}

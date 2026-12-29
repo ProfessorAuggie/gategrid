@@ -252,7 +252,7 @@ function releaseChecks() {
     'Run Find my plan. Check break times in the daily schedule and export.',
     'Create a timetable and check the dates and daily hours.',
     'Tick a task, reload the student tab and confirm it stays checked.',
-    'Complete a topic and take a quiz. Check My progress.',
+    'With animations on, tap a subject description in Syllabus and a quiz arrow in Practice. Complete a topic and a quiz, then check My progress.',
     'Download the test calendar and check the study sessions.',
     'Refresh Users and confirm the test left live progress unchanged.'
   ]
