@@ -76,7 +76,7 @@ function save(){
 function route() {
   const [name, plan] = location.hash.slice(1).split('/')
   if (name === 'setup' && Object.hasOwn(plans, plan)) page = 'setup'
-  else if (Object.hasOwn(libraryTitles, name) || name === 'calendar' || name === 'admin') page = name
+  else if (Object.hasOwn(libraryTitles, name) || name === 'calendar' || name === 'admin' || name === 'plan-request') page = name
   else if (name === 'path' || /^(lesson|flow)-/.test(name)) page = 'path'
   else page = 'plans'
   search.value = filter.value = ''
@@ -106,6 +106,7 @@ function render() {
   if (page === 'setup') return setup(location.hash.split('/')[1])
   if (page === 'calendar') return calendar()
   if (page === 'admin') return adminPortal()
+  if (page === 'plan-request') return curatedGate()
 
   const flow = location.hash.match(/^#flow-(\d+)$/)
   if (flow && flowRows[+flow[1]]) return flowPage(+flow[1])

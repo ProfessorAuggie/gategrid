@@ -46,7 +46,7 @@ function recommendProfile(details, today, guided = false) {
       stage === 'beginner' || pace < 4 ? 'annual' : pace >= 7 ? 'intensive' : 'structured'
     match = { plan, settings: { mode:'start', start:iso(today) } }
   }
-  const settings = { ...match.settings, ...choices, hours,
+  const settings = { ...match.settings, ...choices, slots:choices.slots, hours,
     week: choices.week || studyWeek, time: choices.time || '08:00' }
   const days = personalizedPlan({ plan:match.plan, ...settings })
   if (!days.size) return null

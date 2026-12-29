@@ -39,6 +39,7 @@ function adminPortal() {
       ${icon('play')} Test as student ${icon('external')}</a></div>
     <div class="adminTabs row">
       <button aria-pressed="true" aria-controls="directory">${icon('person')} Users</button>
+      <button aria-pressed="false" aria-controls="requests">${icon('crown')} Plan requests <span id="orderCount" hidden></span></button>
       <button aria-pressed="false" aria-controls="insights">${icon('chart')} Insights</button>
       <button aria-pressed="false" aria-controls="deleted">${icon('trash')} Deleted accounts</button>
       <button aria-pressed="false" aria-controls="release">${icon('code')} Release checks</button>
@@ -54,6 +55,7 @@ function adminPortal() {
         <div id="userResults" aria-live="polite"></div>
       </article>
     </section>
+    <section id="requests" hidden></section>
     <section id="insights" hidden></section>
     <section id="deleted" hidden></section>
     <section id="release" hidden></section>
@@ -61,14 +63,17 @@ function adminPortal() {
   const tabs = $('.adminTabs').querySelectorAll('button')
   for (const button of tabs) {
     button.onclick = () => {
-      const deleted = button.getAttribute('aria-controls') === 'deleted'
-      if (deleted || location.hash === '#admin/deleted')
-        history.replaceState(null,'',deleted ? '#admin/deleted' : '#admin')
+      const id = button.getAttribute('aria-controls')
+      history.replaceState(null,'',id === 'deleted' || id === 'requests' ? '#admin/'+id : '#admin')
       for (const tab of tabs) {
         const active = tab === button
         tab.setAttribute('aria-pressed', String(active))
         const panel = document.getElementById(tab.getAttribute('aria-controls'))
         panel.hidden = !active
+        if (panel.id === 'requests') {
+          if (active) requestPanel(panel)
+          else panel.replaceChildren()
+        }
         if (panel.id === 'deleted') {
           if (active) deletionPanel(panel)
           else panel.replaceChildren()
@@ -81,6 +86,8 @@ function adminPortal() {
   }
   releaseChecks()
   adminDirectory()
+  if (location.hash === '#admin/requests') $('.adminTabs [aria-controls=requests]').click()
+  refreshOrderNotice()
   if (location.hash === '#admin/deleted') $('.adminTabs [aria-controls=deleted]').click()
 }
 

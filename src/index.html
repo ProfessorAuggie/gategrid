@@ -44,6 +44,7 @@ document.documentElement.dataset.theme=preferences.gategridTheme||(matchMedia('(
 <link rel="stylesheet" href="styles/insights.css">
 <link rel="stylesheet" href="styles/deletions.css">
 <link rel="stylesheet" href="styles/sessions.css">
+<link rel="stylesheet" href="styles/requests.css">
 <link rel="stylesheet" href="styles/availability.css">
 <link rel="stylesheet" href="styles/motion.css">
 </head>
@@ -77,6 +78,7 @@ document.documentElement.dataset.theme=preferences.gategridTheme||(matchMedia('(
     </div>
   </div>
 </header>
+<div id="planNotice" role="status" hidden><a class="wrap row" href="#plan-request"></a></div>
 <div id="syncNotice" role="status" hidden><span></span><button>Review</button></div>
 <div id="testBanner" hidden></div>
 <section id="welcome" hidden>
@@ -122,6 +124,8 @@ document.documentElement.dataset.theme=preferences.gategridTheme||(matchMedia('(
 <script src="js/content/graphs.js"></script>
 <script src="js/content/schedules.js"></script>
 <script src="js/content/curated.js"></script>
+<script src="js/requests.js"></script>
+<script src="js/admin-requests.js"></script>
 
 <script src="js/icons.js"></script>
 <script src="js/motion.js"></script>

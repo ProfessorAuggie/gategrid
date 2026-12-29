@@ -2,7 +2,6 @@
 // signed-in student's live Supabase session, never by browser storage.
 let courses = []
 let template = []
-let curatedError = false
 let curatedRequest
 
 function hasCurated() {
@@ -27,10 +26,8 @@ async function loadCurated() {
   try {
     const {data,error} = await accountClient.rpc('gategrid_curated_plan')
     if (error) throw error
-    curatedError = false
     return installCurated(!switchingStudent && accountUser?.id === student ? data : null)
   } catch {
-    curatedError = true
     return installCurated(null)
   }
 }
@@ -61,39 +58,6 @@ function watchCurated() {
   setInterval(check,60000)
 }
 
-function curatedGate() {
-  const preview = profile?.preview
-  $('#learn').innerHTML = `<article class="paidGate">
-    <a class="backLink row" href="#plans">${icon('back')} Study plans</a>
-    <div class="row paidTitle">${planArt('original')}<div>
-      <div class="stage">${icon('crown')} Paid plan</div>
-      <h1>1 Year · Curated Plan</h1></div></div>
-    <p>${plans.original.about}</p>
-    <p>${preview ? 'Student test mode shows the locked experience. Your admin account includes access outside this test.'
-      : curatedError ? 'We couldn’t verify access. Check your connection and try again.'
-      : 'Access is approved individually after payment. Email Vaibhav from your GateGrid account address for pricing and payment details.'}</p>
-    <div class="paidActions">${preview ? '<button class="primary" id="returnAdmin">Exit to admin</button>' :
-      '<a class="primary row" href="mailto:devbyauggie@gmail.com?subject=GateGrid%20curated%20plan%20access">Request access '+icon('external')+'</a>'+
-      '<button class="ghost" id="checkPaid">Check access</button>'}</div>
-    <p role="status" id="paidStatus"></p>
-    <a href="#setup/annual">Use the free one-year plan ${icon('arrow')}</a>
-  </article>`
-  if (preview) {
-    $('#returnAdmin').onclick = exitPreview
-    return
-  }
-  const check = $('#checkPaid')
-  check.onclick = async () => {
-    check.disabled = true
-    $('#paidStatus').textContent = 'Checking access…'
-    const approved = await refreshCurated()
-    if (!check.isConnected || switchingStudent) return
-    check.disabled = false
-    if (approved) return route()
-    $('#paidStatus').textContent = curatedError ? 'Unable to check access. Please retry.' : 'This account hasn’t been approved yet.'
-  }
-}
-
 // Only the authenticated admin can inspect or change a student's approval.
 async function curatedControls(panel,id,email) {
   if (!panel || !adminAccess || switchingStudent || profile?.preview) return
@@ -111,16 +75,21 @@ async function curatedControls(panel,id,email) {
       insightText(panel,'b','Paid curated plan')
       insightText(panel,'span',status)
       if (data.admin || !data.eligible && !granted) return
-      const control = insightText(panel,'button',granted ? 'Revoke access' : 'Grant access','ghost')
+      if (!granted) {
+        const link = insightText(panel,'a','Review plan requests →','packageLink')
+        link.href = '#admin/requests'
+        link.onclick = () => modal.close()
+        return
+      }
+      const control = insightText(panel,'button','Revoke access','ghost')
       control.onclick = () => {
         control.remove()
-        insightText(panel,'p',granted ? 'Revoke access for '+email+'? Downloaded copies will remain.' :
-          'Confirm you received payment for '+email+'. This does not charge the student.')
+        insightText(panel,'p','Revoke access for '+email+'? Downloaded copies will remain.')
         const actions = insightText(panel,'div','','row')
-        const accept = insightText(actions,'button',granted?'Confirm revocation':'Confirm payment & grant','primary')
+        const accept = insightText(actions,'button','Confirm revocation','primary')
         const cancel = insightText(actions,'button','Cancel','ghost')
         cancel.onclick = () => refresh()
-        accept.onclick = () => refresh(!granted)
+        accept.onclick = () => refresh(false)
       }
     } catch {
       panel.textContent = 'Couldn’t confirm plan access. Reopen the account to check.'

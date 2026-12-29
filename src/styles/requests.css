@@ -1,0 +1,78 @@
+#planNotice{background:var(--accent);color:var(--brand);font-size:14px;font-weight:650}
+#planNotice a{min-height:44px;justify-content:center;text-align:center;padding:8px 0}
+#planNotice a:hover,.packageLink:hover,.orderFoot a:hover{text-decoration:underline}
+#orderCount{background:var(--brand);color:var(--action);min-width:21px;line-height:21px;border-radius:16px;font-size:12px}
+.orderGate{max-width:650px;margin:clamp(20px,4vw,46px) auto;overflow-wrap:anywhere}
+.orderGate .paidTitle{margin-bottom:8px}
+.orderGate .paidTitle + p{margin:6px 0 22px}
+.orderGate .orderFoot{border-top:1px solid var(--rule);padding:16px 0 0;margin-top:20px;flex-wrap:wrap;gap:12px}
+.orderFoot a,.packageLink{display:inline-flex;align-items:center;gap:5px;font-weight:650;color:var(--brand)}
+.orderFoot .urgentHelp{font-weight:550;color:var(--body)}
+.packageLink{display:flex;margin-top:8px}
+.packageForm fieldset{padding:0;border:0;margin:0;min-width:0}
+.packageForm legend{padding:0 0 9px;font-weight:680;font-size:15px}
+.packageOption{display:grid;grid-template-columns:18px 38px minmax(0,1fr) auto;align-items:center;
+  padding:14px;gap:12px;border:1px solid var(--border);border-radius:14px;transition:background .18s,border-color .18s}
+.packageOption + .packageOption{margin-top:9px}
+.packageOption:hover,.packageOption:focus-within{border-color:var(--brand)}
+.packageOption:has(:checked){background:var(--accent);border-color:var(--brand);box-shadow:inset 0 0 0 1px var(--brand)}
+.packageOption input{width:17px;height:17px;margin:0;accent-color:var(--brand)}
+.packageOption i{display:grid;place-items:center;border-radius:10px;background:var(--pale);color:var(--brand);height:38px}
+.packageOption:has(:checked) i{background:var(--surface)}
+.packageOption i svg{width:20px;height:20px}
+.packageOption span{display:grid;gap:2px}
+.packageOption b{font-size:15px}
+.packageOption small,.paymentForm small{color:var(--body);font-size:13px;line-height:1.45}
+.packageOption strong{font-size:21px;letter-spacing:-.04em}
+#orderBody .primary{width:100%;min-height:46px;margin:12px 0;justify-content:center;font-weight:660}
+#orderBody .ghost{margin-top:12px}
+#orderBody .testOrder,.testOrder{padding:12px;background:var(--pale);border-radius:10px}
+.requestState,.privateMessage{display:grid;gap:5px;background:var(--accent);padding:15px 17px;border-radius:13px}
+.requestState strong{color:var(--brand);font-size:17px}
+.requestState span{font-size:14px}
+.privateMessage{background:var(--pale);border:1px solid var(--rule);font-size:15px;margin:14px 0}
+.privateMessage h3{font-size:16px;margin:0 0 4px}
+.privateMessage div{white-space:pre-wrap}
+.privateMessage a{color:var(--brand);text-decoration:underline}
+.paymentForm{display:grid;gap:13px;overflow-wrap:anywhere;min-width:0;grid-template-columns:minmax(0,1fr);margin-top:16px}
+.paymentForm label{display:grid;gap:7px;font-size:14px;font-weight:650}
+.paymentForm label.verifyReceipt{display:flex;align-items:center}
+.paymentForm input:not([type=checkbox]),.paymentForm textarea,.orderTools select{
+  border-radius:10px;border:1px solid var(--border);background:var(--surface);color:var(--ink);
+  min-width:0;width:100%;padding:10px 12px;font:inherit;font-weight:450;font-size:16px;resize:vertical}
+.paymentForm .orderActions .primary,.paymentForm p{margin:0}
+.requestError:empty,#orderError:empty{display:none}
+.requestError,#orderError{font-weight:650;color:var(--ink)}
+.admin .orderInbox{padding:0}
+.orderTools,.orderRow{padding:18px 22px}
+.orderTools{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.orderTools select{width:auto;font-size:14px}
+.orderTools p,.orderRow span{font-size:13px;color:var(--body);margin-top:4px}
+.orderRow{border-top:1px solid var(--rule);display:grid;align-items:center;gap:15px;
+  grid-template-columns:minmax(0,1.05fr) minmax(0,1.1fr) 146px 235px}
+.orderRow>div:not(.orderActions){display:grid;overflow-wrap:anywhere}
+.statusChip{background:var(--pale);border-radius:12px;padding:6px 10px;font-size:12px;width:fit-content}
+.statusChip[data-state=pending],.statusChip[data-state=reported]{background:var(--accent);color:var(--brand)}
+.orderActions{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:flex-end}
+.orderActions button,.orderInbox .adminPages button{padding:0 12px;height:auto;width:auto}
+@media(max-width:980px){
+ .orderRow{grid-template-columns:1fr 1fr;gap:12px}
+ .orderRow .orderActions{justify-content:start}
+}
+@media(max-width:650px){
+ .orderRow{grid-template-columns:minmax(0,1fr);gap:10px;padding:20px}
+ .orderRow .orderActions:empty{display:none}
+ .orderInbox .adminPages{flex-wrap:wrap;padding:12px}
+ .orderTools{padding:18px}
+ .orderGate{padding:18px}
+ .orderGate .paidTitle{gap:10px}
+ .orderGate .paidTitle .illustration{width:54px}
+ .packageOption{grid-template-columns:17px minmax(0,1fr) auto;gap:9px;padding:13px 10px}
+ .packageOption i{display:none}
+ .packageOption b{font-size:14px}
+ .packageOption strong{font-size:18px}
+ .packageOption small{font-size:12px}
+ .orderGate .primary,.paymentForm .primary{font-size:14px}
+ .orderGate p{font-size:14px}
+ .adminTabs button[aria-controls=requests]{grid-column:1/-1;grid-row:1}
+}

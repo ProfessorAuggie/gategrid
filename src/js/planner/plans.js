@@ -7,7 +7,7 @@ function choosePlan() {
     : `<button class="primary findButton" onclick="findPlan()">${icon('sparkle')} Find my plan</button>`
 
   const action = (id) =>
-    id === 'original' && !hasCurated() ? (canPlan() ? 'Request access' : 'Sign in to check access') :
+    id === 'original' && !hasCurated() ? 'View packages' :
     !canPlan() ? 'Sign in to plan' : config?.plan === id ? 'Open timetable' : savedPlan(id) ? 'Resume plan' : 'Customize plan'
   const destination = (id) => (config?.plan === id ? '#calendar' : '#setup/' + id)
   $('#learn').innerHTML = `
@@ -37,7 +37,7 @@ function choosePlan() {
    <a class="specialCard" href="${destination('original')}">
     ${planArt('original')}
     <div class="specialText">
-      <div class="specialLabel">${icon('crown')} ${hasCurated() ? 'Paid plan · Unlocked' : 'Paid plan'}</div>
+      <div class="specialLabel">${icon('crown')} ${hasCurated() ? 'Paid plan · Unlocked' : 'From ₹599'}</div>
       <h3>1 Year <span>·</span> Curated Plan</h3>
       <p>${plans.original.about}</p>
     </div>
@@ -98,6 +98,7 @@ function setup(plan) {
     plan === 'original'
       ? `<div class="curation">
     <strong>Curated by Vaibhav Kushwaha</strong>
+    ${adminAccess?'':'<a href="#plan-request" class="packageLink">My package &amp; resources →</a>'}
     <p>Follow the original 328-day topic sequence and nine revision and test rounds. GateGrid adds 37 days of final practice from the standard annual plan. Your dates and hours set the pace.</p>
    </div>`
       : ''

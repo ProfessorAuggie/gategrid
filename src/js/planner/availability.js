@@ -86,11 +86,13 @@ function availabilityEditor(form, options) {
   const list = find('.slotsList')
   const picker = find('.whichWeek')
   const date = find('.weekDate')
+  /** @returns {{error?:string,week?:number[]|string,slots?:number[][][],specialWeeks?:Record<string,number[][][]>,hours?:number,time?:string}} */
   function read() {
     if (!enabled) return {}
     const base = checkedWeek(normal,optional)
     if (base.error) return {error:base.error,week:''}
     if (!base.slots.some(day=>day.length)) return {}
+    /** @type {Record<string,number[][][]>} */
     const specialWeeks = {}
     for (const [monday,raw] of Object.entries(overrides)) {
       const result = checkedWeek(raw,true)

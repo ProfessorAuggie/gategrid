@@ -51,6 +51,7 @@ function accountPage() {
     '<p id="accountStatus" role="status"></p>' +
     (studentDetails?.onboarded && canPlan()
       ? '<button class="profileSuggestion" id="viewRecommendation">View my recommended plan</button>' : '') +
+    (accountUser && !adminAccess ? '<a class="ghost row" href="#plan-request">'+icon('crown')+'Curated plan · My request</a>' : '') +
     (adminAccess ? '<a class="primary row" href="#admin">' + icon('screen') + 'Admin portal</a>' : '') +
     '<button id="retrySync" class="primary" hidden>Retry save</button>' +
     '<button id="reloadAccount" class="primary" hidden>Reload from account</button>' +
@@ -119,6 +120,7 @@ async function submitAccount(mode, email, password, fullName = '') {
 }
 
 function plannerLogin(plan = null) {
+  if (plan === 'original' && !accountUser) return curatedGate()
   const info = plan && plans[plan]
   const art = plan || 'original'
   $('#learn').innerHTML = `
@@ -237,6 +239,7 @@ function switchStudent() {
   profile?.sync.stop()
   profile = config = agenda = null
   installCurated(null)
+  $('#planNotice').hidden = true
   $('main').hidden = true
   location.reload()
 }
@@ -295,6 +298,7 @@ function openPlanner() {
   $('header').inert = false
   initFocus()
   watchCurated()
+  watchOrderNotices()
   window.onhashchange = () => { modal.close(); route() }
   route()
 }
