@@ -2,7 +2,7 @@
 
 [Open GateGrid](https://gategrid.vercel.app/) to build a personal GATE CSE timetable, work through guided lessons and track daily progress.
 
-Guests can switch between the four free plans on the homepage. Tap a day, adjust the start time and hours, expand a task to see its sessions, or tap the break total to see the ten-minute breaks. Choose **Download week** to save the free sample as an ICS calendar without signing in. The sample week leaves saved work untouched. Signed-in students can use **Continue studying** to open their next unfinished day. On small screens the timetable opens one week at a time. Choose **Month** for the full calendar and study phases.
+Guests can switch between the three free plans on the homepage. Tap a day, adjust the start time and hours, expand a task to see its sessions, or tap the break total to see the ten-minute breaks. Choose **Download week** to save the free sample as an ICS calendar without signing in. The sample week leaves saved work untouched. Signed-in students can use **Continue studying** to open their next unfinished day. On small screens the timetable opens one week at a time. Choose **Month** for the full calendar and study phases.
 
 **Find my plan** recommends a schedule based on the student's target date, preparation stage and available hours. Students can preview individual study days, start a focus timer, check off tasks and export their timetable as an ICS calendar.
 
@@ -10,13 +10,13 @@ Signed-in students can set up their profile in five steps or return later throug
 
 | Plan | Suggested daily time | Focus |
 | --- | --- | --- |
-| 1 month | 8–9 hours | Revision, timed papers and error analysis |
+| 1 month, revision (paid) | 8–9 hours | Revision, timed papers and error analysis |
 | 3 months | 7 hours | Core concepts, past papers and weekly tests |
 | 6 months | 5 hours | Fundamentals, practice and two revision rounds |
 | 1 year | 3–4 hours | Full syllabus and three revision rounds |
 | 1 year, curated (paid) | 4 hours | Vaibhav Kushwaha’s topic order and nine revision and test rounds, followed by final practice |
 
-The four standard plans are free. [Request a curated plan](https://gategrid.vercel.app/#setup/original) for ₹599 (timetable), ₹999 (timetable and book recommendations) or ₹1,599 (timetable, book recommendations and notes). Students can track requests and view their materials in **Account → Curated plan · My request**. GateGrid shows notifications in the portal. Email is optional for urgent support.
+The three-month, six-month and standard one-year plans are free. [Request the one-month revision timetable](https://gategrid.vercel.app/#setup/revision) for a one-time ₹299 payment. Each paid plan has a separate request and approval. [Request a curated plan](https://gategrid.vercel.app/#setup/original) for ₹599 (timetable), ₹999 (timetable and book recommendations) or ₹1,599 (timetable, book recommendations and notes). Students can track each request under **Account**. GateGrid shows notifications in the portal. Email is optional for urgent support.
 
 In [Admin → Plan requests](https://gategrid.vercel.app/#admin/requests), filter by **To approve** or **To verify**. Choose **Approve**, then select **UPI**, **Payment link** or **Custom**. The UPI option generates a QR code locally with the package price. Check the recipient and amount in the student preview before sending. On a phone, choose **Preview as student** to see the message. The optional payee shortcut lasts until the page reloads.
 
@@ -73,8 +73,8 @@ Visit [localhost:3000](http://localhost:3000). The development server reads dire
 
 ### Update a plan
 
-- The curated sequence is stored in a [private Supabase table](supabase/README.md#paid-curated-plan). The client loads the schedule into memory for an approved session. Tests use a fictional course. Keep the paid content out of the public repository, build inputs and test data.
-- Edit [schedules.js](src/js/content/schedules.js) for plan names, recommended hours and the four standard schedules. Each row contains a day count, focus, assessment and subject/lesson references.
+- Revision and curated schedules live in [private Supabase tables](supabase/README.md#paid-plans). The client loads the schedule into memory for an approved session. Tests use a fictional course. Keep the paid content out of the public repository, build inputs and test data.
+- Edit [schedules.js](src/js/content/schedules.js) for plan names, recommended hours and the three free schedules. Each row contains a day count, focus, assessment and subject/lesson references.
 - [templates.js](src/js/planner/templates.js) turns the source rows into tasks. [schedule.js](src/js/planner/schedule.js) adds 37 days of final practice to the curated plan and fits the timetable to the selected dates, weekdays and hours. It keeps the final checklist separate. Shorter timed papers replace full mocks when daily time is under four hours.
 
 ### Update study content

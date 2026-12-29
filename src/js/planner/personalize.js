@@ -48,6 +48,7 @@ function recommendProfile(details, today, guided = false) {
   }
   const settings = { ...match.settings, ...choices, slots:choices.slots, hours,
     week: choices.week || studyWeek, time: choices.time || '08:00' }
+  if (!hasPlanAccess(match.plan)) return {plan:match.plan,settings,locked:true}
   const days = personalizedPlan({ plan:match.plan, ...settings })
   if (!days.size) return null
   return { plan:match.plan, settings, start:days.keys().next().value,

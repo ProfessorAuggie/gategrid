@@ -299,6 +299,20 @@ function profileRecommendation(guided = false) {
   const today = todayUTC()
   const match = recommendProfile(details, today, guided)
   const info = match && plans[match.plan]
+  if (match?.locked) {
+    show('Recommended plan',info.name,`<div id="profileMatch">
+      <div class="matchHero row">${planArt(match.plan)}
+        <div><h3>${planPrice(revisionPackage.price)} one-time</h3><p>Revision timetable only</p></div>
+      </div>
+      <p>${info.about} Request access now and pay after approval. The timetable unlocks after the admin verifies payment.</p>
+      <button class="primary row" id="generatePlan">View paid plan ${icon('arrow')}</button>
+      <div class="row matchFooter"><button type="button" id="adjustProfile">Edit answers</button>
+        <a href="#plans">See free plans</a></div>
+    </div>`)
+    $('#generatePlan').onclick = () => openRecommendation(match)
+    $('#adjustProfile').onclick = () => editProfile()
+    return
+  }
   const scheduleStats = !match ? [] : match.settings.slots
     ? [[match.days,'Study days'],[weekTotal(match.settings.slots),'Per week'],[match.settings.week.length,'Days a week']]
     : [[match.days,'Study days'],[match.settings.hours+' h','Per day'],[clockTime(timeInMinutes(match.settings.time)),'Start time']]

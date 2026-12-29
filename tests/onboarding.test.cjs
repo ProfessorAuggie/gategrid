@@ -1,13 +1,13 @@
 const test = require('node:test')
 const assert = require('node:assert/strict')
-const { loadScripts, sampleCourse } = require('./helpers.cjs')
+const { loadScripts, sampleCourse, sampleRevision } = require('./helpers.cjs')
 
 const modules = [
   'content/subjects','content/schedules','content/curated','planner/templates',
   'planner/schedule','planner/calendar','planner/personalize','profile','progress','onboarding','insights'
 ]
 const api = loadScripts(modules,
-  'installCurated,studentQuestions,profileDraft,stageFor,planningDeadline,recommendProfile,allocateTime,makePlan,readTimetable,profileDisplay,iso',
+  'installRevision,installCurated,studentQuestions,profileDraft,stageFor,planningDeadline,recommendProfile,allocateTime,makePlan,readTimetable,profileDisplay,iso',
   {sessionStorage:{}})
 const today = Date.parse('2027-01-01')
 
@@ -56,6 +56,7 @@ test('a planning estimate is distinguished from the confirmed date and respects 
 })
 
 test('rest days and the entire break survive reload and keep the exam free', () => {
+  api.installRevision(sampleRevision())
   const options = {stage:'Revision',study_hours:5,start_time:'16:30',exam_date:'2027-02-01',
     study_days:[1,2,3,4,5,6],pause_from:'2027-01-11',pause_to:'2027-01-13',weak_subjects:[4]}
   const result = api.recommendProfile(options,today)

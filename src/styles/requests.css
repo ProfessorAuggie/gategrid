@@ -24,6 +24,9 @@
 .packageOption b{font-size:15px}
 .packageOption small,.paymentForm small{color:var(--body);font-size:13px;line-height:1.45}
 .packageOption strong{font-size:21px;letter-spacing:-.04em}
+.packageOption.revisionOffer{grid-template-columns:38px minmax(0,1fr) auto;background:var(--accent);border-color:transparent}
+.revisionOffer i{background:var(--surface)}
+.revisionOffer strong{color:var(--brand)}
 #orderBody .primary{width:100%;min-height:46px;margin:12px 0;justify-content:center;font-weight:660}
 #orderBody .ghost{margin-top:12px}
 #orderBody .testOrder,.testOrder{padding:12px;background:var(--pale);border-radius:10px}
@@ -69,6 +72,7 @@
  .orderGate .paidTitle .illustration{width:54px}
  .packageOption{grid-template-columns:17px minmax(0,1fr) auto;gap:9px;padding:13px 10px}
  .packageOption i{display:none}
+ .packageOption.revisionOffer{grid-template-columns:minmax(0,1fr) auto;padding:14px}
  .packageOption b{font-size:14px}
  .packageOption strong{font-size:18px}
  .packageOption small{font-size:12px}

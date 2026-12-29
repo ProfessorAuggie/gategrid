@@ -26,7 +26,7 @@ function calendar(){
    </section>`
    return
  }
- if(config.plan==='original'&&!hasCurated())return curatedGate()
+ if(!hasPlanAccess(config.plan))return paidGate(config.plan)
  agenda=makePlan(config)
  if(!agenda.size)return setup(config.plan)
  const dates=[...agenda.keys()]
@@ -188,7 +188,7 @@ function toggleTask(id,value,box){
 // Calendar dates and times float with the student, like the on-screen timetable.
 // Keep a single event per study day, with the individual sessions in its notes.
 function calendarFile(days, plan) {
- if(plan==='original'&&!hasCurated())throw Error('Paid plan access required')
+ if(!hasPlanAccess(plan))throw Error('Paid plan access required')
  const compact=d=>iso(d).replaceAll('-','')
  const dateTime=(d,mins)=>new Date(d+mins*60000).toISOString().slice(0,19).replace(/[-:]/g,'')
  const stamp=new Date().toISOString().replace(/[-:]/g,'').slice(0,15)+'Z'
@@ -258,10 +258,10 @@ async function exportPlan(button) {
       if (!student.sync.dirty()) updateSync('conflict')
       return accountPage()
     }
-    if (plan === 'original') {
-      const approved = await refreshCurated()
+    if (isPaidPlan(plan)) {
+      const approved = await refreshPaidPlan(plan)
       if (!canPlan() || student !== profile || !button.isConnected || config?.plan !== plan) return
-      if (!approved) return curatedGate()
+      if (!approved) return paidGate(plan)
     }
     const saved = readTimetable(plan, row.progress.saved[plan])
     downloadCalendar(makePlan(saved), plan, student.preview ? 'gategrid-test-' : 'gategrid-')

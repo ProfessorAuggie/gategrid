@@ -1,7 +1,7 @@
 const test = require('node:test')
 const assert = require('node:assert/strict')
 const { randomUUID } = require('node:crypto')
-const { loadScripts } = require('./helpers.cjs')
+const { loadScripts, sampleRevision } = require('./helpers.cjs')
 
 test('admin navigation fails closed unless the verified server result is true', async () => {
   const { checkAdmin } = loadScripts(['admin'], 'checkAdmin')
@@ -34,13 +34,14 @@ test('directory and detail requests use the guarded report, and stop when switch
 })
 
 test('student summaries validate progress, count only scheduled tasks and omit free text', () => {
-  const {studentSummary, studentProgress} = loadScripts(
+  const {studentSummary, studentProgress, installRevision} = loadScripts(
     ['content/syllabus','content/subjects','content/curated','content/schedules','planner/templates',
       'planner/schedule','planner/calendar','progress','admin'],
-    'studentSummary, studentProgress', {
+    'studentSummary, studentProgress, installRevision', {
       key: (i,j,k) => 'item-' + i + '-' + j + '-' + k,
       sessionStorage:{}, bar:()=>'', total:156
     })
+  installRevision(sampleRevision())
   const record = {
     schema:1,active:'revision',study:{'item-0-0-0':true,score0:'2 / 3',score1:'<img>',b1:true},
     saved:{revision:{plan:'revision',version:2,start:'2027-01-02',hours:8,time:'08:00',

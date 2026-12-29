@@ -80,6 +80,7 @@
 .planCard[aria-pressed=true] .selectedMark svg{opacity:1}
 .planCard[aria-pressed=true] .planLoad{color:var(--body)}
 .specialCard{margin-top:16px;background:#fff8e9;border-color:#e6cf9f;color:#352917}
+.specialCard+.specialCard{margin-top:10px}
 .specialCard .planLoad{color:#715729}
 .specialCard>svg{margin-left:auto;color:#856324}
 .specialCard:hover{border-color:#997425;color:#674509}
@@ -213,7 +214,7 @@ dialog:has(#finder){width:min(94%,530px)}
  .welcomeActions .primary{font-size:14px;padding-inline:13px}
  .chooser{grid-template-columns:minmax(0,1fr);padding-block:17px 24px;gap:18px}
  .chooseHeading{margin-bottom:9px}
- .planCards{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+ .planCards{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
  .planCard{position:relative;flex-direction:column;min-height:0;text-align:center;gap:7px;padding:12px 2px 9px}
  .planCard .planName{font-size:12px}
  .planCard .planLoad{display:none}

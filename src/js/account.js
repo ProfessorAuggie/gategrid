@@ -51,7 +51,8 @@ function accountPage() {
     '<p id="accountStatus" role="status"></p>' +
     (studentDetails?.onboarded && canPlan()
       ? '<button class="profileSuggestion" id="viewRecommendation">View my recommended plan</button>' : '') +
-    (accountUser && !adminAccess ? '<a class="ghost row" href="#plan-request">'+icon('crown')+'Curated plan · My request</a>' : '') +
+    (accountUser && !adminAccess ? '<a class="ghost row" href="#plan-request/revision">'+icon('calendar')+'1 Month Revision · My request</a>' +
+      '<a class="ghost row" href="#plan-request">'+icon('crown')+'Curated plan · My request</a>' : '') +
     (adminAccess ? '<a class="primary row" href="#admin">' + icon('screen') + 'Admin portal</a>' : '') +
     '<button id="retrySync" class="primary" hidden>Retry save</button>' +
     '<button id="reloadAccount" class="primary" hidden>Reload from account</button>' +
@@ -120,7 +121,7 @@ async function submitAccount(mode, email, password, fullName = '') {
 }
 
 function plannerLogin(plan = null) {
-  if (plan === 'original' && !accountUser) return curatedGate()
+  if (isPaidPlan(plan) && !accountUser) return paidGate(plan)
   const info = plan && plans[plan]
   const art = plan || 'original'
   $('#learn').innerHTML = `
@@ -133,7 +134,7 @@ function plannerLogin(plan = null) {
             ${planArt(art)}
           </div>
           <div>
-            <div class="stage">${plan === 'original' ? 'Paid plan · Sign in to check access' : info ? 'Selected plan' : 'GATE CSE'}</div>
+            <div class="stage">${isPaidPlan(plan) ? 'Paid plan · Sign in to check access' : info ? 'Selected plan' : 'GATE CSE'}</div>
             <h1>${info ? info.name : 'My timetable'}</h1>
             <p>${info ? info.about : 'Keep your daily tasks, revision schedule and mock tests in one place.'}</p>
             ${info ? '<div class="row">' + icon('clock') + info.load + '</div>' : ''}
@@ -239,6 +240,7 @@ function switchStudent() {
   profile?.sync.stop()
   profile = config = agenda = null
   installCurated(null)
+  installRevision(null)
   $('#planNotice').hidden = true
   $('main').hidden = true
   location.reload()
@@ -297,7 +299,7 @@ function openPlanner() {
   $('main').hidden = false
   $('header').inert = false
   initFocus()
-  watchCurated()
+  watchPaidPlans()
   watchOrderNotices()
   window.onhashchange = () => { modal.close(); route() }
   route()
@@ -335,7 +337,7 @@ async function startAccounts() {
     if (testRequested && adminAccess) startPreview()
     else {
       if (testRequested) return location.replace('./#admin')
-      if (accountUser) await Promise.all([loadStudent(), loadProfile(), refreshCurated()])
+      if (accountUser) await Promise.all([loadStudent(), loadProfile(), refreshPaidPlan('original'), refreshPaidPlan('revision')])
       else updateSync('guest')
     }
   } catch {

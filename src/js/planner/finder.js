@@ -86,8 +86,12 @@ function findPlan() {
       canGuide && guided.checked ? 'guided' : stage.value,
       hours,timing.slots
     )
+    const locked = match && !hasPlanAccess(match.plan)
+    submit.innerHTML = (locked?'View paid plan · '+planPrice(revisionPackage.price):'Customize this plan')+' '+icon('arrow')
     if (match && timing.slots) {
       Object.assign(match.settings,preset,timing)
+    }
+    if (match && timing.slots && !locked) {
       const dates = personalizedPlan({plan:match.plan,...match.settings})
       if (!dates.size) {
         submit.disabled = true
@@ -118,8 +122,8 @@ function findPlan() {
       hours < info.hours ? ' This is a lighter daily pace than the suggested ' + info.load + '.' : ''
     const old = output.dataset.plan
     output.dataset.plan = plan
-    output.innerHTML = `<div class="row">${planArt(plan)}<div><b>${info.name}</b><small>Starts ${fmt(start)}</small></div></div>
-    <p>${reason}${detail}</p>`
+    output.innerHTML = `<div class="row">${planArt(plan)}<div><b>${info.name}</b><small>${locked?'Paid · One-time purchase':'Starts '+fmt(start)}</small></div></div>
+    <p>${reason}${locked?' Request access in GateGrid. Your timetable unlocks after payment verification.':detail}</p>`
     if (old !== plan) reveal(output)
     return match
   }

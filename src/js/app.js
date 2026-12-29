@@ -109,7 +109,7 @@ function render() {
   if (page === 'setup') return setup(location.hash.split('/')[1])
   if (page === 'calendar') return calendar()
   if (page === 'admin') return adminPortal()
-  if (page === 'plan-request') return curatedGate()
+  if (page === 'plan-request') return paidGate(location.hash==='#plan-request/revision' ? 'revision' : 'original')
 
   const flow = location.hash.match(/^#flow-(\d+)$/)
   if (flow && flowRows[+flow[1]]) return flowPage(+flow[1])

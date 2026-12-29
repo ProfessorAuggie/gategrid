@@ -1,8 +1,26 @@
-// The public build has no curated schedule data. Access is decided by the
+// The public build has no paid schedule data. Access is decided by the
 // signed-in student's live Supabase session, never by browser storage.
 let courses = []
 let template = []
-let curatedRequest
+let revisionRows = []
+const pendingPlans = new Map()
+const isPaidPlan = plan => plan==='original' || plan==='revision'
+
+function hasPlanAccess(plan) {
+  if (plan==='original') return hasCurated()
+  if (plan==='revision') return revisionRows.length===31
+  return true
+}
+
+function installRevision(data) {
+  revisionRows = []
+  if (!Array.isArray(data) || data.length!==31 || !data.every(row=>
+    Array.isArray(row) && row.length===4 && row[0]===1 &&
+    row.slice(1).every(value=>typeof value==='string' && !/[<>]/.test(value))
+  )) return false
+  revisionRows = data
+  return true
+}
 
 function hasCurated() {
   return template.length === 328 && courses.length > 0
@@ -20,38 +38,46 @@ function installCurated(data) {
   return true
 }
 
-async function loadCurated() {
-  if (!accountUser || switchingStudent || profile?.preview || testRequested) return installCurated(null)
+async function loadPaidPlan(plan) {
+  const install = plan==='revision' ? installRevision : installCurated
+  if (!accountUser || switchingStudent || profile?.preview || testRequested) return install(null)
   const student = accountUser.id
   try {
-    const {data,error} = await accountClient.rpc('gategrid_curated_plan')
+    const method = plan==='revision' ? 'gategrid_revision_plan' : 'gategrid_curated_plan'
+    const {data,error} = await accountClient.rpc(method)
     if (error) throw error
-    return installCurated(!switchingStudent && accountUser?.id === student ? data : null)
+    return install(!switchingStudent && accountUser?.id===student ? data : null)
   } catch {
-    return installCurated(null)
+    return install(null)
   }
 }
 
-function refreshCurated() {
-  if (!curatedRequest) curatedRequest = loadCurated().finally(() => { curatedRequest = undefined })
-  return curatedRequest
+function refreshPaidPlan(plan) {
+  if (!isPaidPlan(plan)) return Promise.resolve(false)
+  if (!pendingPlans.has(plan)) {
+    pendingPlans.set(plan,loadPaidPlan(plan).finally(()=>pendingPlans.delete(plan)))
+  }
+  return pendingPlans.get(plan)
 }
 
-function watchCurated() {
+function watchPaidPlans() {
   if (!accountUser || profile?.preview) return
   const check = async () => {
-    if (document.hidden || !hasCurated() || switchingStudent) return
-    if (await refreshCurated() || switchingStudent) return
-    if (focusSession?.task?.plan === 'original' || focusSession?.resume?.task?.plan === 'original') {
+    if (document.hidden || switchingStudent) return
+    const active = ['original','revision'].filter(hasPlanAccess)
+    const results = await Promise.all(active.map(refreshPaidPlan))
+    const lost = active.filter((_,index)=>!results[index])
+    if (!lost.length || switchingStudent) return
+    if (lost.includes(focusSession?.task?.plan) || lost.includes(focusSession?.resume?.task?.plan)) {
       focusSession = newFocus()
       storeFocus()
       if ($('#focusPanel')) modal.close()
     }
-    if (config?.plan === 'original') agenda = undefined
+    if (lost.includes(config?.plan)) agenda = undefined
     if ($('#profileMatch') || $('#finder')) modal.close()
-    if (recommendedSettings?.plan === 'original') recommendedSettings = undefined
-    if (page === 'plans' || page === 'calendar' && config?.plan === 'original' ||
-        location.hash === '#setup/original') render()
+    if (lost.includes(recommendedSettings?.plan)) recommendedSettings = undefined
+    if (page==='plans' || page==='calendar' && lost.includes(config?.plan) ||
+        lost.some(id=>location.hash==='#setup/'+id)) render()
   }
   document.addEventListener('visibilitychange',check)
   window.addEventListener('pageshow',check)

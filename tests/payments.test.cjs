@@ -7,7 +7,7 @@ const {paymentDraft, readPayment, validPaymentLink, studentInitials, legacyCopyV
 )
 
 const fields = {upi:'  example@bank ',payee:'  A & B Academy ',note:'Use the reference number.'}
-for (const price of [599,999,1599]) {
+for (const price of [299,599,999,1599]) {
   test('UPI payment uses the '+price+' INR order price and encodes payee text',()=>{
     const draft = paymentDraft('upi',fields,price)
     const details = readPayment(draft.text,price)

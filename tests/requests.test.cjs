@@ -76,3 +76,17 @@ test('only standalone HTTPS links are clickable in private messages',()=>{
   assert.equal(links[0].rel,'noopener noreferrer')
   assert.ok(output.some(node=>node.tag==='div' && node.text==='<img src=x>'))
 })
+
+test('revision is a separate ₹299 request with its own student status',async()=>{
+  const api=loadScripts(modules,'orderOperation,packageFor,orderNoticeText',{
+    accountUser:{id:'student'},profile:{},testRequested:false,adminAccess:false,switchingStudent:false,
+    accountClient:{rpc:async (name,args)=>{
+      assert.equal(name,'gategrid_revision_request')
+      assert.equal(args.p_price,299)
+      return {data:{status:'pending'}}
+    }}
+  })
+  assert.equal(api.packageFor(299).title,'1 Month · Revision')
+  assert.equal((await api.orderOperation({p_action:'apply',p_price:299},'revision')).status,'pending')
+  assert.match(api.orderNoticeText({status:'approved'},false,'revision'),/1 Month Revision/)
+})

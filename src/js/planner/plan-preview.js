@@ -1,5 +1,5 @@
-// Samples never open an account or reuse saved tasks. The paid sequence isn't a sample.
-const freePlanIds = ['revision','intensive','structured','annual']
+// Samples never open an account or reuse saved tasks. Paid schedules never appear in a sample.
+const freePlanIds = ['intensive','structured','annual']
 
 function sampleWeek(plan, start, daily=plans[plan]?.hours, time='08:00') {
   if (!freePlanIds.includes(plan)) return []

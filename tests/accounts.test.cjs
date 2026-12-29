@@ -249,11 +249,15 @@ test('export requires a fresh read of the same private revision before making an
       accountPage = () => {}
       updateSync = status => alerts.push(status)
     }`,
-    { localStorage:{}, sessionStorage:{}, TextEncoder, Blob, alerts,
+    { localStorage:{}, sessionStorage:{}, TextEncoder, Blob, alerts, testRequested:false,
       show: () => alerts.push('unavailable'),
       URL: {createObjectURL: file => { files.push(file); return 'blob:test' }},
       document: {createElement: () => ({click(){}})}, setTimeout: () => {} }
   )
+  client.rpc = async name=>{
+    assert.equal(name,'gategrid_revision_plan')
+    return {data:require('./helpers.cjs').sampleRevision()}
+  }
   api.init(client)
   const button = {isConnected:true}
   await api.exportPlan(button)

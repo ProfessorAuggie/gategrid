@@ -21,17 +21,28 @@ function sampleCourse() {
   }
 }
 
+// A synthetic month with equivalent row shapes for mock, topic and final days.
+function sampleRevision() {
+  return Array.from({length:31},(_,index)=>{
+    const mock = index<25 || index===25 || index===27
+    const topic = index<25 ? 'Example '+index+(mock?' + full mock':'') :
+      mock ? 'Full mock' : 'Review'
+    return [1,topic,'',index<24?'01':'']
+  })
+}
+
 function loadPlanner() {
   const api = loadScripts(
     [
       'content/subjects', 'content/schedules', 'content/curated', 'planner/templates',
       'planner/schedule', 'planner/calendar', 'planner/focus'
     ],
-    'makePlan, plans, calendarFile, iso, studySequence, timeOf, get template(){return template}, installCurated, sessionRows, pauseMinutes, legacyPlan, matchSchedule, timerText, focusRemaining, newFocus',
+    'makePlan, plans, calendarFile, iso, studySequence, timeOf, get template(){return template}, installRevision, installCurated, sessionRows, pauseMinutes, legacyPlan, matchSchedule, timerText, focusRemaining, newFocus',
     { localStorage: { getItem: () => null }, sessionStorage: {}, TextEncoder }
   )
   api.installCurated(sampleCourse())
+  api.installRevision(sampleRevision())
   return api
 }
 
-module.exports = { source, read, loadScripts, loadPlanner, sampleCourse }
+module.exports = { source, read, loadScripts, loadPlanner, sampleCourse, sampleRevision }

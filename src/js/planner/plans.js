@@ -1,7 +1,7 @@
 const planArt = (id) => `<span aria-hidden="true" class="illustration ${id}"></span>`
 
 function choosePlan() {
-  const resume = config && (config.plan!=='original'||hasCurated()) ? nextStudy(config,todayUTC()) : null
+  const resume = config && hasPlanAccess(config.plan) ? nextStudy(config,todayUTC()) : null
   const find = `<button class="findButton row ${resume?'':'primary'}" onclick="findPlan()">${icon('compass')}Find my plan</button>`
   $('.welcomeActions').innerHTML = resume
     ? `<a class="primary row" href="#calendar">${resume.next?'Continue studying':'My timetable'} ${icon('arrow')}</a>${find}`
@@ -23,8 +23,18 @@ function choosePlan() {
       sessionStorage.selectedPlanDay = selected
     }
   }
-  const unlocked = hasCurated()
-  const paidUrl = config?.plan==='original' && unlocked ? '#calendar' : '#setup/original'
+  function paidCard(plan,title,offer) {
+    const unlocked = hasPlanAccess(plan)
+    const href = config?.plan===plan && unlocked ? '#calendar' : '#setup/'+plan
+    return `<a class="specialCard ${plan}" href="${href}">
+      ${planArt(plan)}
+      <span class="planInfo">
+        <strong>${title}</strong>
+        <span class="planLoad">${unlocked?'Unlocked · Open timetable':offer}</span>
+      </span>
+      ${icon(unlocked?'arrow':'lock')}
+    </a>`
+  }
   $('#learn').innerHTML = `
   <div class="chooser">
     <section class="planShelf" aria-labelledby="chooseTitle">
@@ -46,14 +56,8 @@ function choosePlan() {
           </button>`
         }).join('')}
       </div>
-      <a class="specialCard" href="${paidUrl}">
-        ${planArt('original')}
-        <span class="planInfo">
-          <strong>1 Year · Curated</strong>
-          <span class="planLoad">${unlocked?'Unlocked':'From ₹599'} · By Vaibhav Kushwaha</span>
-        </span>
-        ${icon(unlocked?'arrow':'lock')}
-      </a>
+      ${paidCard('revision','1 Month · Revision',planPrice(revisionPackage.price)+' one-time · Timetable only')}
+      ${paidCard('original','1 Year · Curated','From ₹599 · By Vaibhav Kushwaha')}
     </section>
     <section id="previewWeek" aria-labelledby="weekTitle"></section>
   </div>
@@ -80,7 +84,7 @@ function comparePlans() {
        ([id, info]) => `
     <a href="#setup/${id}">
      ${planArt(id)}
-     <div><strong>${info.name}${id==='original' ? (hasCurated()?' · Unlocked':' · Paid') : ''}</strong>
+     <div><strong>${info.name}${isPaidPlan(id) ? (hasPlanAccess(id)?' · Unlocked':id==='revision'?' · ₹299':' · From ₹599') : ''}</strong>
      <div>${info.audience}</div>
      <b>${info.load} suggested</b></div>
      ${icon('arrow')}
@@ -94,7 +98,7 @@ function comparePlans() {
 
 function setup(plan) {
   if (!canPlan()) return plannerLogin(plan)
-  if (plan === 'original' && !hasCurated()) return curatedGate()
+  if (!hasPlanAccess(plan)) return paidGate(plan)
   const saved = savedPlan(plan)
   const info = plans[plan]
   // A student signing in from a guest preview may already have a custom week.
@@ -366,10 +370,10 @@ function setup(plan) {
   form.onsubmit = async (e) => {
     e.preventDefault()
     if (!canPlan()) return plannerLogin(plan)
-    if (plan === 'original') {
-      const approved = await refreshCurated()
+    if (isPaidPlan(plan)) {
+      const approved = await refreshPaidPlan(plan)
       if (!form.isConnected || !canPlan()) return
-      if (!approved) return curatedGate()
+      if (!approved) return paidGate(plan)
     }
     const preview = estimate()
     if (!preview) return

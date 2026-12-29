@@ -1,6 +1,6 @@
 const test = require('node:test')
 const assert = require('node:assert/strict')
-const {loadScripts,sampleCourse} = require('./helpers.cjs')
+const {loadScripts,sampleCourse,sampleRevision} = require('./helpers.cjs')
 
 const scripts = ['content/subjects','content/schedules','content/curated','planner/templates',
   'planner/schedule','planner/plans','planner/calendar','planner/personalize','progress']
@@ -28,19 +28,19 @@ test('the public planner starts locked and an imported timetable cannot grant pa
 
 test('only a successful private response unlocks the plan and errors clear prior access', async () => {
   let reply={data:null}
-  const api=loadScripts(scripts,'hasCurated,refreshCurated,makePlan',{
+  const api=loadScripts(scripts,'hasCurated,refreshPaidPlan,makePlan',{
     sessionStorage:{},accountUser:user,testRequested:false,switchingStudent:false,
     accountClient:{rpc: async method=>{
       assert.equal(method,'gategrid_curated_plan')
       return reply
     }}
   })
-  assert.equal(await api.refreshCurated(),false)
+  assert.equal(await api.refreshPaidPlan('original'),false)
   reply={data:sampleCourse()}
-  assert.equal(await api.refreshCurated(),true)
+  assert.equal(await api.refreshPaidPlan('original'),true)
   assert(api.makePlan(draft).size>0)
   reply={error:{code:'42501'}}
-  assert.equal(await api.refreshCurated(),false)
+  assert.equal(await api.refreshPaidPlan('original'),false)
   assert.equal(api.makePlan(draft).size,0)
   assert.equal(api.hasCurated(),false)
 })
@@ -48,7 +48,7 @@ test('only a successful private response unlocks the plan and errors clear prior
 test('direct setup and saved calendar URLs lead to the paid gate for a free student', () => {
   const hits=[]
   const api=loadScripts(scripts,
-    'setup,calendar,init:()=>{profile={user:accountUser,saved:{}};config=draft;curatedGate=()=>hits.push(true)}',
+    'setup,calendar,init:()=>{profile={user:accountUser,saved:{}};config=draft;paidGate=()=>hits.push(true)}',
     {sessionStorage:{},accountUser:user,switchingStudent:false,hits,draft})
   api.init()
   api.setup('original')
@@ -81,4 +81,44 @@ test('a ten-minute break pauses the previous timer without losing its remaining 
   assert.equal(rest.rest,true)
   assert.equal(rest.resume.remaining,90000)
   assert.equal(rest.resume.deadline,0)
+})
+
+test('revision stays locked for saved, imported, suggested and legacy calendars without its own purchase', async()=>{
+  let data=null
+  const api=loadScripts(scripts,
+    'hasPlanAccess,refreshPaidPlan,installCurated,studySequence,readTimetable,makePlan,calendarFile,recommendProfile',{
+      sessionStorage:{},accountUser:user,testRequested:false,switchingStudent:false,
+      accountClient:{rpc:async method=>{
+        assert.equal(method,'gategrid_revision_plan')
+        return {data}
+      }}
+    })
+  const saved=api.readTimetable('revision',{...draft,plan:'revision',paid:true,template:sampleRevision()})
+  assert.equal(saved.paid,undefined)
+  assert.equal(saved.template,undefined)
+  api.installCurated(sampleCourse())
+  assert.equal(api.hasPlanAccess('revision'),false)
+  assert.equal(api.makePlan(saved).size,0)
+  assert.equal(api.studySequence('revision').length,0)
+  assert.equal(api.makePlan({...saved,version:1}).size,0)
+  assert.throws(()=>api.calendarFile(new Map(),'revision'),/access required/)
+  assert.equal(api.recommendProfile({stage:'Revision'},Date.parse(draft.start)).locked,true)
+  data=sampleRevision()
+  assert.equal(await api.refreshPaidPlan('revision'),true)
+  assert.equal(api.makePlan(saved).size,31)
+  data=null
+  assert.equal(await api.refreshPaidPlan('revision'),false)
+  assert.equal(api.makePlan(saved).size,0)
+  assert.equal(api.hasPlanAccess('original'),true)
+})
+
+test('direct revision setup and saved calendar both show the revision payment gate',()=>{
+  const hits=[]
+  const api=loadScripts(scripts,
+    'setup,calendar,init:()=>{profile={user:accountUser,saved:{}};config={plan:"revision"};paidGate=plan=>hits.push(plan)}',
+    {sessionStorage:{},accountUser:user,switchingStudent:false,hits})
+  api.init()
+  api.setup('revision')
+  api.calendar()
+  assert.deepEqual(hits,['revision','revision'])
 })

@@ -14,7 +14,7 @@ function timerText(milliseconds) {
 let focusSession, focusInterval
 function initFocus() {
   focusSession = JSON.parse(sessionStorage.getItem(timerStorage) || 'null') || newFocus()
-  if (!hasCurated() && (focusSession.task?.plan === 'original' || focusSession.resume?.task?.plan === 'original')) {
+  if (!hasPlanAccess(focusSession.task?.plan) || !hasPlanAccess(focusSession.resume?.task?.plan)) {
     focusSession = newFocus()
     sessionStorage.removeItem(timerStorage)
   }
@@ -202,7 +202,7 @@ function takeStudyBreak() {
 }
 
 function timeTask(index,part=0) {
-  if (config.plan === 'original' && !hasCurated()) return curatedGate()
+  if (!hasPlanAccess(config.plan)) return paidGate(config.plan)
   const task = agenda.get(selected)[index]
   const span = task.spans?.[part] || task
   openFocus({

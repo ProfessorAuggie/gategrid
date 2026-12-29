@@ -7,7 +7,7 @@ The production build for `gategrid.vercel.app` uses the Supabase URL and browser
 ## Set up another project
 
 1. Open the [Supabase dashboard](https://supabase.com/dashboard/projects). Choose an existing GateGrid project or create one in a Free organization. Store its database password in a password manager.
-2. In **SQL Editor**, apply the migrations once in order — [progress](migrations/202612280001_gategrid_progress.sql), [admin portal](migrations/20261228150333_gategrid_admin_portal.sql), [student profiles](migrations/20261228193849_gategrid_profiles.sql), [onboarding and insights](migrations/20261228195011_gategrid_onboarding.sql), [account deletion requests](migrations/20261229064854_gategrid_deletion_requests.sql), [paid plan access](migrations/20261229072144_gategrid_paid_curated_access.sql), [weekly availability](migrations/20261229075250_gategrid_weekly_availability.sql), then [plan requests](migrations/20261229104914_gategrid_plan_requests.sql). On an existing project, check migration history first.
+2. In **SQL Editor**, apply the migrations once in order — [progress](migrations/202612280001_gategrid_progress.sql), [admin portal](migrations/20261228150333_gategrid_admin_portal.sql), [student profiles](migrations/20261228193849_gategrid_profiles.sql), [onboarding and insights](migrations/20261228195011_gategrid_onboarding.sql), [account deletion requests](migrations/20261229064854_gategrid_deletion_requests.sql), [paid plan access](migrations/20261229072144_gategrid_paid_curated_access.sql), [weekly availability](migrations/20261229075250_gategrid_weekly_availability.sql), [plan requests](migrations/20261229104914_gategrid_plan_requests.sql), then [paid revision](migrations/20261229165337_gategrid_paid_revision.sql). On an existing project, check migration history first.
 3. Under **Authentication → Providers**, enable email and password sign-up. Keep email confirmation enabled. Under **URL Configuration**, set the site URL to `https://gategrid.vercel.app` and allow `https://gategrid.vercel.app/` as a redirect. For local development also allow `http://localhost:3000/`. Only add exact origins you control.
 4. In the project’s **Connect** dialog, find the project URL and the publishable key. In the GateGrid [Vercel project](https://vercel.com/dashboard) open **Settings → Environment Variables**. Set these two variables in Production.
 
@@ -54,18 +54,18 @@ The directory includes up to 15 accounts per page, including accounts without pr
 
 Run [the database access tests](tests/admin.sql), [onboarding tests](tests/onboarding.sql) and [availability tests](tests/weekly.sql) as the database owner on a test project after applying the migrations. Each transaction uses temporary accounts and rolls back. Test mode on the website uses a separate tab and never impersonates a student.
 
-## Paid curated plan
+## Paid plans
 
-The four standard schedules ship with the site. The paid schedule lives in `gategrid_private.curated_plan`. A new project starts with this table empty. As database owner, load one private `schedule` JSON object with the `courses`, `blocks` and `rounds` arrays used by `buildCuratedTemplate`. Keep the real data outside Git and public assets. The migration contains schema and permissions only.
+Only the three free schedules ship with the site. Both private tables start empty. As database owner, seed `gategrid_private.revision_plan.schedule` with a JSON array of 31 rows, each in the format `[1, "Topic", "Assessment", "Lesson codes"]`. The ₹299 one-time payment covers the revision timetable only. Load `gategrid_private.curated_plan.schedule` as a JSON object with the `courses`, `blocks` and `rounds` arrays used by `buildCuratedTemplate`. Keep the real data outside Git and public assets. The migration contains schema and permissions only.
 
-**Admin portal → Plan requests** shows new requests and payment reports. Signed-in users see in-app updates while the site is visible, checked every 30 seconds and on return. No email service is required. Each verified student has one current request. Submitting again after a decline or revocation replaces that request with a new ID.
+**Admin portal → Plan requests** shows new requests and payment reports. Signed-in users see in-app updates while the site is visible, checked every 30 seconds and on return. No email service is required. Each verified student can have one current request per paid plan. Access to either plan is independent of the other. Submitting again after a decline or revocation replaces that request with a new ID.
 
 1. Choose **Approve** to send private instructions to the student. The timetable remains locked.
 2. Check your own payment record before confirming. The student can report a transaction reference. GateGrid never processes the payment.
 3. Choose **Verify payment**. For ₹999 or ₹1,599 add your book recommendations. For ₹1,599 also supply your notes. Enter text or a restricted HTTPS link on a separate line. Set access permissions at the document host and remove that access separately on revocation.
 4. Confirm receipt to grant the package. Use **Revoke** to end access or **Decline** to close an unpaid request.
 
-The [request tests](tests/plan_requests.sql) cover permission checks and all three package levels with temporary accounts. **Test as student** simulates a request without sending it.
+The [annual request tests](tests/plan_requests.sql) and [revision tests](tests/paid_revision.sql) verify package pricing, payment checks, independent purchases and revocation with temporary accounts. **Test as student** simulates a request without sending it.
 
 The server checks live session ownership and the private approval list before returning the schedule. The app rechecks an open paid session when it becomes visible, once per minute while visible, and before saving or exporting the paid plan. Revocation cannot recall copies already received. Deletion requests immediately block access and permanent deletion removes the grant. [Access tests](tests/curated.sql) roll back their temporary accounts.
 

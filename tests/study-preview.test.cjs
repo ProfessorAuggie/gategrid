@@ -1,15 +1,15 @@
 const test = require('node:test')
 const assert = require('node:assert/strict')
-const {loadScripts,sampleCourse} = require('./helpers.cjs')
+const {loadScripts,sampleCourse,sampleRevision} = require('./helpers.cjs')
 
 const api = loadScripts([
   'content/subjects','content/schedules','content/curated','planner/templates','planner/weekly',
   'planner/schedule','planner/plan-preview','planner/calendar','planner/personalize'
-], 'sampleWeek,sessionRows,installCurated,nextStudy,makePlan,mondayOf,weekLabel,calendarFile', {sessionStorage:{},TextEncoder})
+], 'sampleWeek,sessionRows,installRevision,installCurated,nextStudy,makePlan,mondayOf,weekLabel,calendarFile', {sessionStorage:{},TextEncoder})
 const start='2028-02-27'
 
-test('all four free previews follow the planner across the leap day and include real breaks',()=>{
-  for(const plan of ['revision','intensive','structured','annual']){
+test('all three free previews follow the planner across the leap day and include real breaks',()=>{
+  for(const plan of ['intensive','structured','annual']){
     const week=api.sampleWeek(plan,start)
     assert.equal(week.length,7)
     assert.equal(week[2][0],Date.parse('2028-02-29'))
@@ -37,7 +37,8 @@ test('a custom sample exports one week with the selected hours and ten-minute br
 
 test('a plan preview never includes private study sessions even on an unlocked account',()=>{
   api.installCurated(sampleCourse())
-  for(const id of ['original','missing','__proto__','constructor'])
+  api.installRevision(sampleRevision())
+  for(const id of ['original','revision','missing','__proto__','constructor'])
     assert.equal(api.sampleWeek(id,start).length,0)
 })
 

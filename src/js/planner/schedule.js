@@ -179,7 +179,7 @@ function pauseMinutes(tasks) {
 }
 
 function personalizedPlan(draft) {
-  if (draft.plan === 'original' && !hasCurated()) return new Map()
+  if (!hasPlanAccess(draft.plan)) return new Map()
   if (draft.slots && (!validSlots(draft.slots) || !validSpecialWeeks(draft.specialWeeks))) return new Map()
   const dates = studyDates(draft)
   const start = draft.slots ? 0 : timeInMinutes(draft.time)
@@ -254,7 +254,7 @@ function matchSchedule(today, exam, stage, hours, slots = null) {
     : { mode: 'exam', exam, hours }
   // Even studying every day may not accommodate the minimum task lengths.
   if (
-    compressed && !slots &&
+    compressed && !slots && hasPlanAccess(plan) &&
     !personalizedPlan({ plan, ...settings, time: '08:00', week: [0, 1, 2, 3, 4, 5, 6] }).size
   )
     return null
@@ -267,7 +267,7 @@ function makePlan(draft) {
 // Existing browser saves keep their original dates and task IDs until edited.
 function legacyPlan({plan='original',start,week,finish,exam,mode='start'}){
  const dates=[],length=plans[plan].days,original=plan==='original'
- if(original&&!hasCurated())return new Map()
+ if(!hasPlanAccess(plan))return new Map()
  const back=mode==='exam'
  const anchor=back?Date.parse(exam)-(original?38:1)*dayMs:Date.parse(start)
  const limit=!back&&finish?Date.parse(finish):Infinity

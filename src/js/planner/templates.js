@@ -36,7 +36,8 @@ function lessonSlice(codes,index,size){
 }
 function buildDays(plan){
  const result=[]
- for(const [size,focus,assessment,codes] of schedules[plan]){
+ const rows=plan==='revision'?revisionRows:schedules[plan]
+ for(const [size,focus,assessment,codes] of rows){
   for(let k=0;k<size;k++){
    const n=result.length, tasks=[]
    result.push(tasks)

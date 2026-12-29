@@ -124,7 +124,7 @@ function reviewPlanRequest(order,action,reload) {
     revoke:['Revoke access','Revoke access','This removes the student’s access to the package. They can keep any copies already downloaded.']
   }
   const [heading,buttonLabel,note] = options[action]
-  show('Admin · Curated plan',heading,'<form id="orderReview" class="paymentForm"></form>')
+  show(order.price===revisionPackage.price?'Admin · 1 Month Revision':'Admin · 1 Year Curated',heading,'<form id="orderReview" class="paymentForm"></form>')
   const form = $('#orderReview')
   const person = insightText(form,'section','','reviewPerson')
   insightText(person,'i',studentInitials(order))

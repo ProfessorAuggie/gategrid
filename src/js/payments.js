@@ -40,7 +40,7 @@ function readPayment(text, price) {
     const fields = {upi:upi[1],payee:upi[2],note:upi[3] || ''}
     if (paymentDraft('upi',fields,price).text!==text) return null
     const uri = 'upi://pay?pa='+encodeURIComponent(fields.upi)+'&pn='+encodeURIComponent(fields.payee)+
-      '&am='+price.toFixed(2)+'&cu=INR&tn=GateGrid%20curated%20plan'
+      '&am='+price.toFixed(2)+'&cu=INR&tn=GateGrid%20'+(price===revisionPackage.price?'revision':'curated')+'%20plan'
     return {...fields,uri}
   }
   if (link) {

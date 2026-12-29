@@ -1,6 +1,6 @@
 const test = require('node:test')
 const assert = require('node:assert/strict')
-const { loadScripts, sampleCourse } = require('./helpers.cjs')
+const { loadScripts, sampleCourse, sampleRevision } = require('./helpers.cjs')
 
 const modules = [
   'content/subjects','content/schedules','content/curated','planner/templates',
@@ -9,8 +9,9 @@ const modules = [
 ]
 const api = loadScripts(modules,
   'makePlan, readTimetable, sessionRows, slotsOn, slotSettings, checkedWeek, weekTotal, iso, ' +
-  'calendarFile, fitStudyWindows, recommendProfile, profileDisplay, installCurated, studyDates',
+  'calendarFile, fitStudyWindows, recommendProfile, profileDisplay, installCurated, installRevision, studyDates',
   {sessionStorage:{},TextEncoder})
+api.installRevision(sampleRevision())
 const usual = [[],[[370,445],[1115,1206]],[[1159,1260]],[],[[540,615]],[],[[990,1200]]]
 const off = () => Array.from({length:7},()=>[])
 const draft = {version:2,plan:'revision',start:'2027-01-04',...api.slotSettings(usual)}

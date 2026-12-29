@@ -88,7 +88,7 @@ function readTimetable(id, value) {
   } else if (version != null && version !== 1) throw Error('Unknown timetable version')
   // Preserve private plan settings and checks even while the course is locked.
   // No task content comes from progress, and an archived plan never grants access.
-  if (id !== 'original' && !makePlan(clean).size) throw Error('Empty timetable')
+  if (!isPaidPlan(id) && !makePlan(clean).size) throw Error('Empty timetable')
   return clean
 }
 
