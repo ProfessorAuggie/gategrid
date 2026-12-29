@@ -73,7 +73,11 @@ function setup(plan) {
   if (!canPlan()) return plannerLogin(plan)
   const saved = savedPlan(plan)
   const info = plans[plan]
-  const preference = recommendedSettings?.plan === plan ? recommendedSettings.settings : saved
+  const preference = recommendedSettings?.plan === plan ? recommendedSettings.settings : saved || studyChoices(studentDetails)
+  const week = preference?.week || saved?.week || studyWeek
+  const focus = preference?.focus || saved?.focus || []
+  const stage = recommendedSettings?.plan === plan ? recommendedSettings.stage : ''
+  const tentative = recommendedSettings?.plan === plan && recommendedSettings.tentative
   recommendedSettings = undefined
   const back = preference?.mode === 'exam'
   const weekdaysInOrder = [1, 2, 3, 4, 5, 6, 0]
@@ -119,7 +123,7 @@ function setup(plan) {
      <div class="week">${weekdaysInOrder
        .map(
          (d) => `
-       <label><input type="checkbox" name="week" value="${d}" ${!saved || saved.week.includes(d) ? 'checked' : ''}><span>${weekdays[d]}</span></label>`
+       <label><input type="checkbox" name="week" value="${d}" ${week.includes(d) ? 'checked' : ''}><span>${weekdays[d]}</span></label>`
        )
        .join('')}
      </div>
@@ -134,6 +138,15 @@ function setup(plan) {
      <label>Start studying at<input name="time" type="time" required></label>
     </div>
     <p class="fine">We suggest ${info.load} for this plan. Choose your available study time, excluding breaks.</p>
+    <details class="planBreak" ${preference?.pauseFrom ? 'open' : ''}>
+      <summary>Study break (optional)</summary>
+      <div class="dateFields">
+        <label>First day off<input type="date" name="pauseFrom" min="2000-01-01" max="9999-12-31"></label>
+        <label>Last day off<input type="date" name="pauseTo" min="2000-01-01" max="9999-12-31"></label>
+      </div>
+    </details>
+    ${focus.length ? '<label class="focusChoice"><input type="checkbox" name="focus" checked> Give extra time to ' +
+      subjects.filter((_, i) => focus.includes(i)).map(row => row[0]).join(', ') + '</label>' : ''}
    </article>
    <article class="previewPanel">
     <div class="row previewTitle">${icon('calendar')}<h2>Timetable preview</h2></div>
@@ -144,12 +157,15 @@ function setup(plan) {
   </form>
  </div>`
   const form = $('#setup')
+  form.dataset.stage = stage || ''
   const fields = form.elements
   fields.start.value = preference?.start || iso(todayUTC())
   fields.exam.value = preference?.exam || ''
   fields.finish.value = preference?.finish || ''
   fields.hours.value = preference?.hours || info.hours
-  fields.time.value = saved?.time || '08:00'
+  fields.time.value = preference?.time || saved?.time || '08:00'
+  fields.pauseFrom.value = preference?.pauseFrom || ''
+  fields.pauseTo.value = preference?.pauseTo || ''
 
   let sampleIndex = 0
   form.querySelectorAll('[data-days]').forEach(
@@ -186,8 +202,12 @@ function setup(plan) {
       exam: data.get('exam'),
       hours: Number(data.get('hours')),
       time: data.get('time'),
-      week: data.getAll('week').map(Number)
+      week: data.getAll('week').map(Number),
+      pauseFrom: fields.pauseFrom.value, pauseTo: fields.pauseTo.value,
+      focus: fields.focus?.checked ? focus : []
     }
+    if ((draft.pauseFrom || draft.pauseTo) && (!draft.pauseFrom || !draft.pauseTo || draft.pauseTo < draft.pauseFrom))
+      return invalid('Choose both break dates in order. For one day off, use the same date twice.')
     if (!draft.week.length) return invalid('Select at least one study day.')
     if (draft.finish && draft.finish <= draft.start)
       return invalid('Choose a finish date after your start date.')
@@ -205,6 +225,8 @@ function setup(plan) {
     const busy = dates.filter((d) => days.get(d).length).length
     const short = busy * draft.hours < info.hours * (plan === 'original' ? 365 : info.days) * 0.65
     const warnings = []
+    if (tentative && (draft.exam === preference.exam || draft.finish === preference.finish && draft.finish))
+      warnings.push('1 February is an estimate. Check the official exam date before saving.')
     if (first < todayUTC())
       warnings.push(
         'This plan starts in the past. Adjust your dates or choose a shorter plan to start later.'

@@ -1,0 +1,68 @@
+/* Shared first sign-in and profile editor. */
+dialog:has(#profileForm),dialog:has(#profileMatch){width:min(560px,94%);border-radius:22px}
+dialog:has(#profileForm) .top{padding-bottom:0}
+dialog:has(#profileForm) #dialogTitle{display:flex;align-items:center;justify-content:space-between;font-size:clamp(24px,4vw,30px);letter-spacing:-.04em;line-height:1.15;margin:4px 0 0;outline:none}
+#dialogTitle .illustration{width:62px}
+#dialogTitle small{font-size:13px;color:var(--quiet);font-weight:600;margin:0 0 6px}
+.introRail{display:flex;gap:7px;margin:4px 0 9px}
+.introRail button{flex:1;min-height:30px}
+.introRail span{display:block;height:5px;border-radius:5px;background:var(--rule)}
+.introRail .filled span,.introRail button:hover span{background:var(--brand)}
+.introPage,.introPair{display:grid;gap:16px;min-width:0;grid-template-columns:minmax(0,1fr)}
+.introPair{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.introPage p{margin:0}
+.introPage a{text-decoration:underline}
+.introPage label,.introPage legend{display:block;font-size:13px;font-weight:650;min-width:0;color:var(--ink)}
+.introPage fieldset{min-width:0;border:0;margin:0;padding:0}
+.introPage legend{padding:0;margin:0 0 7px}
+.introPage input:not([type=checkbox]),.introPage select{display:block;width:100%;max-width:100%;min-width:0;height:46px;box-sizing:border-box;margin-top:6px;border:1px solid var(--border);background:var(--page);color:var(--ink);border-radius:11px;padding:9px 11px;font-size:16px;font-weight:500}
+.answerChips,.timeShortcuts{display:flex;flex-wrap:wrap;gap:8px}
+.answerChips label{position:relative}
+.answerChips input[type=checkbox]{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%;margin:0}
+.answerChips span,.timeShortcuts button{display:flex;align-items:center;justify-content:center;min-height:39px;padding:6px 10px;font-size:13px;font-weight:630;color:var(--body);border:1px solid var(--border);border-radius:11px}
+.answerChips input:focus-visible+span{outline:3px solid var(--brand);outline-offset:2px}
+.answerChips label:hover span,.timeShortcuts button:hover{border-color:var(--brand)}
+.answerChips input:checked+span,.timeShortcuts button[aria-pressed=true]{color:var(--brand);background:var(--accent);border-color:var(--brand);text-decoration:none}
+.timeShortcuts{margin-top:-6px}
+.timeShortcuts button,.offDays label{flex:1}
+.offDays span{padding-inline:8px}
+.introPage details,.planBreak{border:1px solid var(--border);border-radius:12px;padding:14px;font-size:14px}
+.introPage summary,.planBreak summary{display:flow-root list-item}
+.introPage details[open] summary,.planBreak[open] summary{margin-bottom:13px}
+.introNote{font-size:13px;color:var(--quiet)}
+.subjectChoice{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 0;border-bottom:1px solid var(--rule);font-weight:560}
+.subjectChoice:last-child{border:0;padding-bottom:0}
+.subjectChoice .answerChips{flex-wrap:nowrap}
+.subjectChoice .answerChips span{min-height:36px;padding:6px 8px}
+#introError{color:var(--ink);background:var(--pale);padding:10px 14px;border-left:3px solid #db6a52}
+.introActions,.matchFooter{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:22px;padding-top:18px;border-top:1px solid var(--rule)}
+.introActions .primary,#profileMatch .primary{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;margin:0}
+.introBack,.matchFooter button,.quickSave,.swapCourse{font-size:14px;font-weight:650;min-height:38px}
+.quickSave,.swapCourse,.matchFooter button{color:var(--brand)}
+.quickSave{display:block;margin:8px auto 0}
+.matchHero{background:var(--accent);border-radius:14px;padding:16px;gap:14px}
+.matchHero .illustration{width:76px}
+.matchHero p,.matchHero h3{margin:0}
+.matchStats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));text-align:center;margin:15px 0;gap:8px;font-size:13px;color:var(--quiet)}
+.matchStats strong{display:block;color:var(--ink);font-size:18px}
+#focusNote:empty{display:none}
+.swapCourse{margin-top:10px}
+#profileMatch .primary{width:100%;margin-top:15px}
+.matchFooter{border:none;padding:0;margin-top:10px}
+.preferences .planBreak{margin-top:16px}
+#setup .preferences .focusChoice{display:flex;gap:9px;align-items:center;font-weight:550;margin-top:16px;font-size:14px}
+@media(max-width:480px){
+ #dialogTitle .illustration{width:54px}
+ .introActions .primary{padding-inline:10px}
+ .introPage{gap:14px}
+ .subjectChoice{flex-wrap:wrap}
+ .matchHero{padding:12px;gap:10px}
+ .matchHero .illustration{width:52px}
+ .matchStats strong{font-size:16px}
+}
+@media(max-width:400px){
+ .introPair{grid-template-columns:minmax(0,1fr)}
+ .timeShortcuts{display:grid;grid-template-columns:1fr 1fr}
+ .introActions{flex-wrap:wrap}
+ .introActions .primary{min-width:0}
+}

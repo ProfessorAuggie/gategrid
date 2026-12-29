@@ -39,6 +39,7 @@ function adminPortal() {
       ${icon('play')} Test as student ${icon('external')}</a></div>
     <div class="adminTabs row">
       <button aria-pressed="true" aria-controls="directory">${icon('person')} Users</button>
+      <button aria-pressed="false" aria-controls="insights">${icon('chart')} Insights</button>
       <button aria-pressed="false" aria-controls="release">${icon('code')} Release checks</button>
     </div>
     <section id="directory">
@@ -52,6 +53,7 @@ function adminPortal() {
         <div id="userResults" aria-live="polite"></div>
       </article>
     </section>
+    <section id="insights" hidden></section>
     <section id="release" hidden></section>
   </section>`
   const tabs = $('.adminTabs').querySelectorAll('button')
@@ -62,6 +64,7 @@ function adminPortal() {
         tab.setAttribute('aria-pressed', String(active))
         const panel = document.getElementById(tab.getAttribute('aria-controls'))
         panel.hidden = !active
+        if (active && panel.id === 'insights') showInsights(panel)
         if (active) reveal(panel)
       }
     }
@@ -70,9 +73,9 @@ function adminPortal() {
   adminDirectory()
 }
 
-async function adminReport(params) {
+async function adminReport(params, insights = false) {
   if (!adminAccess || switchingStudent) throw Error('No access')
-  const { data, error } = await accountClient.rpc('gategrid_admin_report', params)
+  const { data, error } = await accountClient.rpc(insights ? 'gategrid_admin_insights' : 'gategrid_admin_report', params)
   if (error) {
     if (error.code === '42501' && page === 'admin') {
       adminAccess = false
@@ -203,10 +206,11 @@ async function userDetail(id) {
     }
     panel.innerHTML = `<strong></strong><p class="detailEmail"></p><p class="detailStudy"></p>
       <p>${user.verified ? 'Verified' : 'Unverified'} · Joined ${adminDate(user.joined)}</p>
-      <p>Last sign-in ${adminDate(user.lastLogin)} · Last save ${adminDate(user.updated)}</p>${studentProgress(user.progress)}`
+      <p>Last sign-in ${adminDate(user.lastLogin)} · Last save ${adminDate(user.updated)}</p><div class="studentAnswers"></div>${studentProgress(user.progress)}`
     panel.querySelector('strong').textContent = user.name || user.email || 'No email'
     panel.querySelector('.detailEmail').textContent = user.name ? user.email : ''
     panel.querySelector('.detailStudy').textContent = profileSummary(user.college, user.year)
+    studentAnswers(panel.querySelector('.studentAnswers'),id)
   } catch {
     panel.textContent = 'Couldn’t open this account. Close and retry.'
   }
@@ -219,6 +223,7 @@ function releaseChecks() {
   const repo = 'https://github.com/ProfessorAuggie/gategrid'
   const key = 'gategridChecks-' + accountUser.id + '-' + (build || 'local')
   const tests = [
+    'Open Account and try student onboarding. Check your recommendation.',
     'Compare all five plans and run Find my plan.',
     'Create a timetable and check the dates and daily hours.',
     'Tick a task, reload the student tab and confirm it stays checked.',

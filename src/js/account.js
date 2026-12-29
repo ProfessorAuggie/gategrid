@@ -49,6 +49,8 @@ function accountPage() {
       '<div><strong id="profileName"></strong><span id="studentEmail"></span><p id="profileSummary"></p></div>' +
       '<button class="ghost" id="editProfile"></button></div>' : '') +
     '<p id="accountStatus" role="status"></p>' +
+    (studentDetails?.onboarded && canPlan()
+      ? '<button class="profileSuggestion" id="viewRecommendation">View my recommended plan</button>' : '') +
     (adminAccess ? '<a class="primary row" href="#admin">' + icon('screen') + 'Admin portal</a>' : '') +
     '<button id="retrySync" class="primary" hidden>Retry save</button>' +
     '<button id="reloadAccount" class="primary" hidden>Reload from account</button>' +
@@ -62,6 +64,7 @@ function accountPage() {
   $('#reloadAccount').onclick = () => location.reload()
   if (accountUser) {
     showIdentity()
+    if ($('#viewRecommendation')) $('#viewRecommendation').onclick = () => profileRecommendation()
     $('#changePassword').onclick = () => authForm('change')
     $('#signOut').onclick = async event => {
       if (profile?.sync.dirty() && !confirm('Some edits are unsaved. Sign out and discard these edits?')) return

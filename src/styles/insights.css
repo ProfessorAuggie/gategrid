@@ -1,0 +1,50 @@
+.adminTabs{flex-wrap:wrap;row-gap:0}
+.insightTop{justify-content:space-between;gap:16px;flex-wrap:wrap}
+.insightTop button{gap:8px}
+.insightStats,.insightGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin:16px 0 30px}
+.insightStats{grid-template-columns:repeat(4,minmax(0,1fr))}
+.insightStats article{display:grid;gap:6px;font-weight:600;color:var(--body);font-size:14px}
+.insightStats small,.trendHeadline span{font-weight:500;color:var(--quiet);font-size:13px}
+.insightStats strong,.trendHeadline strong{font-size:clamp(22px,2.3vw,30px);letter-spacing:-.04em;color:var(--ink)}
+.insightStats article:first-child{background:var(--accent)}
+.insightStats article:first-child strong{color:var(--brand)}
+.insightCard h3{font-size:17px;margin-bottom:16px}
+.insightContent>h2,.insightTop h2{margin-bottom:5px}
+.insightBars{display:grid;gap:13px}
+.insightBars:not(.allRows) .insightBar:nth-child(n+6){display:none}
+.insightBar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px 12px;font-size:14px;overflow-wrap:anywhere}
+.insightBar>div{grid-column:1/-1;border-radius:6px;background:var(--pale);height:7px}
+.insightBar i{display:block;height:100%;background:var(--brand);border-radius:6px;transform-origin:left}
+.insightCard:nth-child(2n) .insightBar i{background:#5685c8}
+.insightCard:nth-child(3n) .insightBar i{background:#ca8638}
+.insightCard button,.insightCard summary,.answerReport summary{margin-top:14px;font-size:14px;cursor:pointer;color:var(--brand);font-weight:650}
+.trendHeadline,.dailyValue{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}
+.dailyValue{font-size:13px;border-top:1px solid var(--rule);padding:9px 0;margin-top:6px}
+.trendCard>svg{display:block;color:var(--brand);width:100%;height:auto;margin:16px 0 6px;background:repeating-linear-gradient(0deg,var(--rule) 0 1px,transparent 1px 25%)}
+.trendRange{display:flex;justify-content:space-between;gap:10px;color:var(--quiet);font-size:12px}
+.trendRange span:last-child{text-align:right}
+.trendCard:nth-child(even)>svg{color:#5785c6}
+.trendCard polyline{fill:none;stroke:currentColor;stroke-width:2.5;stroke-linejoin:round}
+.trendCard circle{fill:currentColor;stroke:var(--surface);stroke-width:1}
+.trendCard p{margin-top:10px}
+.answerReport dl{display:grid;grid-template-columns:1fr 1.3fr;font-size:14px;gap:10px 14px;overflow-wrap:anywhere}
+.answerReport dt{color:var(--body)}
+.answerReport dd{margin:0;font-weight:600}
+.answerReport .trendCard{background:var(--pale);padding:12px;border-radius:12px;margin-top:10px}
+#userDetail .answerReport h3{font-size:15px;margin-top:0}
+.accountPanel .profileSuggestion{color:var(--brand);background:var(--accent);border-radius:10px;font-size:14px;padding:12px}
+@media(max-width:850px){
+ .insightStats{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .insightStats,.insightGrid{gap:12px}
+}
+@media(max-width:660px){
+ .insightGrid{grid-template-columns:minmax(0,1fr)}
+ .insightCard,.insightStats article{padding:15px}
+ .adminTabs{gap:14px}
+ .adminTabs button{gap:5px;font-size:14px}
+ .insightStats small,.insightStats article{font-size:13px}
+}
+@media(max-width:410px){
+ .adminTabs button svg{display:none}
+ .insightStats strong{font-size:20px}
+}

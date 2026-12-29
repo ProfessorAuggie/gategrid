@@ -27,6 +27,7 @@ function previewSync(userId, storage, notify) {
 function clearPreview() {
   if (!profile?.preview) return
   sessionStorage.removeItem('gategridPreview-' + profile.user.id)
+  sessionStorage.removeItem('gategridTestDetails-' + profile.user.id)
   for (const field of ['Theme','Motion','Layout']) sessionStorage.removeItem('gategrid' + field)
   sessionStorage.removeItem(timerStorage)
   sessionStorage.removeItem('selectedPlanDay')
@@ -50,8 +51,10 @@ function exitPreview() {
 function previewControls() {
   show('Student test', 'Test account',
     '<div class="accountPanel"><p>This tab uses a separate timetable and study progress. Reset or exit to discard test data.</p>' +
+    '<button id="testProfile" class="primary">Try student onboarding</button>' +
     '<button id="retryTest" class="ghost">Retry save</button>' +
     '<button id="clearTest" class="ghost">Reset test</button><button id="endTest" class="primary">Return to admin</button></div>')
+  $('#testProfile').onclick = () => editProfile(true)
   $('#retryTest').hidden = !profile.sync.dirty()
   $('#retryTest').onclick = () => { profile.sync.retry(); modal.close() }
   $('#clearTest').onclick = resetPreview
@@ -69,6 +72,8 @@ function startPreview() {
     restored = readProgress(empty)
   }
   profile = { user: accountUser, preview: true, saved: restored.saved, sync }
+  try { studentDetails = JSON.parse(sessionStorage.getItem('gategridTestDetails-' + accountUser.id) || 'null') }
+  catch { studentDetails = null }
   state = restored.study
   config = restored.config
   sync.save(progressSnapshot())

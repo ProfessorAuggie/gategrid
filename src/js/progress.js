@@ -77,6 +77,10 @@ function readTimetable(id, value) {
     if (!Number.isFinite(hours) || typeof time !== 'string' || !/^([01]\d|2[0-3]):[0-5]\d$/.test(time))
       throw Error('Invalid study hours')
     Object.assign(clean, { version, hours, time })
+    if (value.pauseFrom && isDate(value.pauseFrom) && isDate(value.pauseTo) && value.pauseTo >= value.pauseFrom)
+      Object.assign(clean, { pauseFrom: value.pauseFrom, pauseTo: value.pauseTo })
+    if (Array.isArray(value.focus))
+      clean.focus = value.focus.filter(i => Number.isInteger(i) && i >= 0 && i < subjects.length).slice(0, subjects.length)
   } else if (version != null && version !== 1) throw Error('Unknown timetable version')
   if (!makePlan(clean).size) throw Error('Empty timetable')
   return clean

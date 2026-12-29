@@ -44,8 +44,17 @@ function findPlan() {
     while (shiftMonths(end, -n) < current) end += dayMs
     return iso(end)
   }
-  deadline.value = afterMonths(6)
+  const details = studentDetails
+  const known = planningDeadline(details, current) || (config?.mode === 'exam' ? config.exam : '')
+  deadline.value = known >= iso(current + 3 * dayMs) ? known : afterMonths(6)
+  if (details) stage.value = stageFor(details)
+  daily.value = details?.study_hours || config?.hours || 5
+  const hint = document.createElement('p')
+  hint.className = 'fine'
+  deadline.after(hint)
   function update() {
+    hint.textContent = known && !details?.exam_date && details?.target_year && deadline.value === known
+      ? 'Planning estimate only. Enter your confirmed exam date when available.' : ''
     const hours = Number(daily.value)
     form.querySelector('output').textContent = hours + ' ' + (hours === 1 ? 'hour' : 'hours')
     fillRange(daily)
@@ -101,9 +110,9 @@ function findPlan() {
     e.preventDefault()
     const choice = update()
     if (!choice) return
-    recommendedSettings = choice
-    modal.close()
-    location.hash = 'setup/' + choice.plan
+    choice.settings = { ...studyChoices(details), ...choice.settings }
+    choice.stage = stage.value
+    openRecommendation(choice)
   }
   update()
 }

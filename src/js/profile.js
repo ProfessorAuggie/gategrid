@@ -1,6 +1,8 @@
-// undefined means a read failed. Only a successful empty read triggers onboarding.
+// Skip onboarding when a profile read fails. Never overwrite an unread profile.
 let studentDetails
-const profileColumns = 'full_name,college,target_year'
+const profileColumns = 'full_name,college,target_year,onboarded,region,student_status,degree,academic_year,branch,' +
+  'attempt,rank_goal,goal,exam_date,gate_marks,stage,coverage,mock_marks,strong_subjects,weak_subjects,' +
+  'study_hours,start_time,study_days,study_language,learning_style,pause_from,pause_to'
 
 function cleanField(value) {
   return typeof value === 'string' ? value.trim().replace(/\s+/gu, ' ') : ''
@@ -29,8 +31,8 @@ async function loadProfile() {
 }
 
 function promptForProfile() {
-  if (!accountUser || !profile || profile.preview || studentDetails !== null || modal.open) return
-  const key = 'gategridProfilePrompt-' + accountUser.id
+  if (!accountUser || !profile || profile.preview || studentDetails === undefined || studentDetails?.onboarded || modal.open) return
+  const key = 'gategridIntro-' + accountUser.id
   if (sessionStorage.getItem(key)) return
   sessionStorage.setItem(key, 'shown')
   editProfile(true)
@@ -44,7 +46,7 @@ function showIdentity() {
   $('#profileName').textContent = details.full_name || 'Student'
   $('#studentEmail').textContent = accountUser.email
   $('#profileSummary').textContent = profileSummary(details.college, details.target_year)
-  $('#editProfile').textContent = studentDetails ? 'Edit profile' : 'Complete profile'
+  $('#editProfile').textContent = studentDetails?.onboarded ? 'Edit profile' : 'Complete profile'
   $('#editProfile').onclick = async event => {
     const button = event.currentTarget
     if (studentDetails === undefined) {
@@ -60,66 +62,6 @@ function showIdentity() {
     editProfile()
   }
   $('#deleteAccount').onclick = confirmAccountDeletion
-}
-
-function editProfile(welcome = false) {
-  if (!accountUser || profile?.preview || switchingStudent || studentDetails === undefined) return
-  const details = profileValues(accountUser, studentDetails)
-  show('Student profile', welcome ? 'Tell us about yourself' : 'Edit profile',
-    `<form id="profileForm" class="accountPanel">
-      <p>These details appear in your account and the read-only admin directory. Other students can’t see them.</p>
-      <label>Full name<input name="fullName" required maxlength="80" autocomplete="name" placeholder="Your name"></label>
-      <label>College or university (optional)<input name="college" maxlength="120" autocomplete="organization" placeholder="Your institution"></label>
-      <label>Target GATE year (optional)<select name="year"><option value="">Undecided</option></select></label>
-      <p role="alert" class="authFeedback"></p>
-      <button type="submit" class="primary">Save profile ${icon('check')}</button>
-      <button type="button" class="ghost">${welcome ? 'Maybe later' : 'Cancel'}</button>
-    </form>`)
-  const form = $('#profileForm')
-  const nameField = form.elements.fullName
-  const yearField = form.elements.year
-  nameField.value = details.full_name
-  form.elements.college.value = details.college
-  const now = new Date().getFullYear()
-  const years = Array.from({ length: 7 }, (_, i) => now + i)
-  if (details.target_year && !years.includes(details.target_year)) years.push(details.target_year)
-  for (const year of years.sort()) yearField.add(new Option('GATE ' + year, String(year)))
-  yearField.value = details.target_year || ''
-  form.querySelector('.ghost').onclick = () => welcome ? modal.close() : accountPage()
-  form.onsubmit = async event => {
-    event.preventDefault()
-    const name = cleanField(nameField.value)
-    const feedback = form.querySelector('.authFeedback')
-    if (!name) {
-      feedback.textContent = 'Enter your name.'
-      return nameField.focus()
-    }
-    if (switchingStudent || form.inert) return
-    const row = {
-      user_id: accountUser.id, full_name: name, college: cleanField(form.elements.college.value) || null,
-      target_year: Number(yearField.value) || null
-    }
-    form.inert = true
-    feedback.textContent = 'Saving profile…'
-    try {
-      const { data, error } = await accountClient.from('gategrid_profiles')
-        .upsert(row, { onConflict: 'user_id' }).select(profileColumns).single()
-      if (error || !data) throw Error('Profile save failed')
-      if (switchingStudent) return
-      studentDetails = data
-      if (page === 'admin') $('#adminRefresh')?.click()
-      if (!form.isConnected || !modal.open) return
-      if (welcome) modal.close()
-      else {
-        accountPage()
-        $('#accountStatus').textContent = 'Profile saved'
-      }
-    } catch {
-      feedback.textContent = 'Your profile couldn’t be saved. Check your connection and try again.'
-    } finally {
-      form.inert = false
-    }
-  }
 }
 
 function matchesAccount(input, email) {
@@ -148,7 +90,7 @@ async function finishDeletion() {
   $('main').hidden = true
   try {
     clearMyDrafts(localStorage, accountUser.id)
-    sessionStorage.removeItem('gategridProfilePrompt-' + accountUser.id)
+    sessionStorage.removeItem('gategridIntro-' + accountUser.id)
     sessionStorage.setItem('gategridAccountDeleted', 'yes')
   } catch { /* Local preferences must never prevent sign-out. */ }
   try {
@@ -163,7 +105,7 @@ function confirmAccountDeletion() {
   if (!accountUser || profile?.preview || switchingStudent) return
   show('My account', 'Delete account?',
     `<form class="accountPanel" id="deleteForm">
-      <p class="deleteWarning">This permanently deletes your GateGrid account, profile, timetables, bookmarks, quiz scores and saved progress. You can’t undo this.</p>
+      <p class="deleteWarning">This permanently deletes your GateGrid account, profile, marks and coverage history, timetables, bookmarks, quiz scores and saved progress. You can’t undo this.</p>
       ${adminAccess ? '<p><strong>You’ll also lose admin access.</strong> Signing up again won’t restore it.</p>' : ''}
       <p>Your Google account, guest data and exported calendars will stay intact.</p>
       <label>Type your email to confirm<strong id="confirmEmail"></strong>

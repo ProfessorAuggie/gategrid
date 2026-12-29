@@ -4,6 +4,8 @@
 
 **Find my plan** recommends a schedule based on the student's target date, preparation stage and available hours. Students can preview individual study days, start a focus timer, check off tasks and export their timetable as an ICS calendar.
 
+Signed-in students can set up their profile in five steps or return later through **Account → Edit profile**. The planner can skip weekly days off and a date range for exams or work. It gives weak subjects a larger share of flexible study time without extending the day. When only a future target year is available, 1 February is a planning estimate. Review the date before saving. Changes to a profile leave existing timetables intact.
+
 | Plan | Suggested daily time | Focus |
 | --- | --- | --- |
 | 1 month | 8–9 hours | Revision, timed papers and error analysis |
@@ -27,7 +29,9 @@ Visit [localhost:3000](http://localhost:3000). The development server reads dire
 
 [Admin portal](https://gategrid.vercel.app/#admin) is available under **Account → Admin portal** for [authorized accounts](supabase/README.md#admin-access). **Users** shows accounts, sign-in activity and saved study data. Search by name or email and select an account to see its profile, timetable and subject progress. All reports are read-only.
 
-**Release checks** links to the deployed commit and has a checklist for this build. Choose **Test as student** to open the same site with a fresh, separate student profile in another tab. The test uses tab storage for study work, calendar exports and settings. Reload to check persistence. Reset or exit to clear the test. Use the normal site with your own account to check database sync.
+**Insights** shows sign-in and progress activity, active plans, common weak subjects, preparation levels, target years, colleges and states. Coverage and mock trends use self-reported updates. Open an account under **Users** to review its profile answers and progress history.
+
+**Release checks** links to the deployed commit and has a checklist for this build. Choose **Test as student** to open the same site with a fresh, separate student profile in another tab. Select **Account → Try student onboarding** to test the profile and recommendations. The test uses tab storage for study work, profile answers and settings. Reload to check persistence. Reset or exit to clear the test. Use the normal site with your own account to check database sync.
 
 ## Where to edit
 
@@ -37,8 +41,11 @@ Visit [localhost:3000](http://localhost:3000). The development server reads dire
 | [src/js/app.js](src/js/app.js) | Navigation, shared progress and dialogs |
 | [src/js/account.js](src/js/account.js) | Sign-in, email confirmation, recovery and account controls |
 | [src/js/profile.js](src/js/profile.js) | Profile setup, editing and confirmed account deletion |
+| [src/js/onboarding.js](src/js/onboarding.js) | Student questions, validation and suggested plan dialog |
+| [src/js/planner/personalize.js](src/js/planner/personalize.js) | Timetable defaults and recommendations from student answers |
 | [src/js/google.js](src/js/google.js) | Google availability, Supabase OAuth and return to the selected study plan |
 | [src/js/admin.js](src/js/admin.js) | Admin access check, directory, progress reports and release checks |
+| [src/js/insights.js](src/js/insights.js) | Admin charts, progress history and profile answers |
 | [src/js/preview.js](src/js/preview.js) | Isolated student test profile and reset controls |
 | [src/js/progress.js](src/js/progress.js) | Guest storage, account snapshots, validation and save retries |
 | [supabase/](supabase/) | Setup and database migration with row-level security |

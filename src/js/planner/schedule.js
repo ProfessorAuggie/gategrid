@@ -10,14 +10,16 @@ function shiftMonths(timestamp, months) {
   return Date.UTC(y, m, Math.min(last, date.getUTCDate()))
 }
 
-function studyDates({ plan, start, finish, exam, week, mode }) {
+function studyDates({ plan, start, finish, exam, week, mode, pauseFrom = '', pauseTo = '' }) {
   const months = plans[plan].months
   const backwards = mode === 'exam'
   const startDay = backwards ? shiftMonths(Date.parse(exam), -months) : Date.parse(start)
   let until = backwards ? Date.parse(exam) : shiftMonths(startDay, months)
   if (!backwards && finish) until = Math.min(until, Date.parse(finish) + dayMs)
   const dates = []
+  const from = Date.parse(pauseFrom), to = Date.parse(pauseTo)
   for (let d = startDay; d < until; d += dayMs) {
+    if (d >= from && d <= to) continue
     if (week.includes(new Date(d).getUTCDay())) dates.push(d)
   }
   return dates
@@ -66,15 +68,18 @@ function clockTime(minutes) {
 
 // Give every activity at least five minutes, then use the template's
 // proportions to divide the remaining time. Reserve three hours for full mocks.
-function allocateTime(tasks, minutes, start) {
+function allocateTime(tasks, minutes, start, focus = []) {
   if (!tasks.length) return
   const mock = tasks.find((t) => t.id.endsWith('-mock'))
   const full = mock && minutes >= 240 && minutes >= 180 + (tasks.length - 1) * 5
   if (mock && !full) mock.title = 'Timed practice from a past paper'
   const flexible = tasks.filter((t) => !full || t !== mock)
   const budget = (minutes - (full ? 180 : 0)) / 5
-  const weight = (task) =>
-    task.minutes || (task.type === 'Test' ? 60 : task.type === 'Revision' ? 20 : 45)
+  const weight = task => {
+    const base = task.minutes || (task.type === 'Test' ? 60 : task.type === 'Revision' ? 20 : 45)
+    const priority = focus.includes(task.subject) || task.refs?.some(([i]) => focus.includes(i))
+    return priority && task.type !== 'Test' ? base * 1.5 : base
+  }
   const sum = flexible.reduce((total, t) => total + weight(t), 0)
   let assigned = 0,
     cumulative = 0,
@@ -131,7 +136,7 @@ function personalizedPlan(draft) {
       tasks[0].startTime = start
       tasks[0].minutes = 30
     } else {
-      allocateTime(tasks, minutes, start)
+      allocateTime(tasks, minutes, start, draft.focus)
     }
     days.set(date, tasks)
   }

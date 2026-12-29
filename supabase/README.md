@@ -7,7 +7,7 @@ The production build for `gategrid.vercel.app` uses the Supabase URL and browser
 ## Set up another project
 
 1. Open the [Supabase dashboard](https://supabase.com/dashboard/projects). Choose an existing GateGrid project or create one in a Free organization. Store its database password in a password manager.
-2. In **SQL Editor**, apply the migrations once in order — [progress](migrations/202612280001_gategrid_progress.sql), [admin portal](migrations/20261228150333_gategrid_admin_portal.sql), then [student profiles](migrations/20261228193849_gategrid_profiles.sql). On an existing project, check migration history first.
+2. In **SQL Editor**, apply the migrations once in order — [progress](migrations/202612280001_gategrid_progress.sql), [admin portal](migrations/20261228150333_gategrid_admin_portal.sql), [student profiles](migrations/20261228193849_gategrid_profiles.sql), then [onboarding and insights](migrations/20261228195011_gategrid_onboarding.sql). On an existing project, check migration history first.
 3. Under **Authentication → Providers**, enable email and password sign-up. Keep email confirmation enabled. Under **URL Configuration**, set the site URL to `https://gategrid.vercel.app` and allow `https://gategrid.vercel.app/` as a redirect. For local development also allow `http://localhost:3000/`. Only add exact origins you control.
 4. In the project’s **Connect** dialog, find the project URL and the publishable key. In the GateGrid [Vercel project](https://vercel.com/dashboard) open **Settings → Environment Variables**. Set these two variables in Production.
 
@@ -24,7 +24,9 @@ Never put a database password, secret key, service-role key or access token in a
 
 ## Student profiles and deletion
 
-Email signup asks for a name. On first sign-in the profile form suggests the name from Supabase Auth. Students can edit it, add an optional college and GATE year or choose **Maybe later**. The profile is a separate row in `gategrid_profiles`. Row-level security limits access to its owner. The admin report exposes the saved name in search and the other fields only in the selected account.
+On first sign-in the profile form suggests the name from Supabase Auth. Students can choose **Maybe later**, save only their name or add academic details, GATE goals, current preparation and scheduling preferences. Row-level security limits direct access to each student's own `gategrid_profiles` row.
+
+Changes to mock marks and coverage update `gategrid_private.study_history` once per measure per Indian calendar day. Clearing a measure removes its history. The read-only `gategrid_admin_insights` function checks admin membership before returning aggregate reports or a selected student's answers and history. Trend charts show the most recent 30 reporting days per measure. Active accounts have a sign-in or saved progress update in the past seven days.
 
 **Account → Delete account** requires a matching email and a first-party session created in the last 15 minutes. Sign out and back in if necessary. The database derives the account ID from the authenticated caller. Deleting it also removes the profile, timetables, progress, sessions and any admin membership. Signing up again does not restore admin access. Use [the transaction tests](tests/profiles.sql) to check profile isolation, stale sessions and deletion with temporary accounts.
 
@@ -44,7 +46,7 @@ Refresh GateGrid and choose **Account → Admin portal**. To revoke access, run 
 
 The directory includes up to 15 accounts per page, including accounts without progress. Sign-in and verification counts refer to all registered accounts. Selecting a user requests only that user's study snapshot and account fields. Admins cannot edit other students' rows. Never include passwords, session tokens, or auth metadata in a report. Guest work and local scratch notes are outside the database.
 
-Run [the database access tests](tests/admin.sql) as the database owner on a test project after applying both migrations. The transaction creates temporary account fixtures, checks anonymous, student, admin and revoked access, then rolls back. Test mode on the website uses a separate tab and never impersonates a student.
+Run [the database access tests](tests/admin.sql) and [onboarding tests](tests/onboarding.sql) as the database owner on a test project after applying the migrations. Each transaction uses temporary accounts and rolls back. Test mode on the website uses a separate tab and never impersonates a student.
 
 ## Enable Google sign-in
 
