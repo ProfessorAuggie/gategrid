@@ -1,9 +1,11 @@
 import { createServer } from 'node:http'
 import { readFile } from 'node:fs/promises'
 import { extname } from 'node:path'
+import { createRequire } from 'node:module'
 
 import accounts from './accounts.cjs'
 const assets = accounts.accountAssets(process.env)
+const qrScript = createRequire(import.meta.url).resolve('qrcode-generator')
 
 const types = {
   '.html': 'text/html; charset=utf-8',
@@ -24,7 +26,9 @@ createServer(async (req, res) => {
   if (type && /^(?:[\w-]+\/)*[\w-]+\.\w+$/.test(name)) {
     try {
       const sdk = name === 'js/supabase.js' && assets
-      const file = await readFile(sdk ? assets.sdk : new URL('../src/' + name, import.meta.url))
+      const resource = name === 'js/qrcode.js' ? qrScript
+        : new URL('../src/' + name, import.meta.url)
+      const file = await readFile(sdk ? assets.sdk : resource)
       res.writeHead(200, { 'Content-Type': type })
       return res.end(name === 'index.html' ? accounts.withAccounts(file.toString(), assets) : file)
     } catch (err) {

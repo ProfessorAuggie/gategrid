@@ -173,6 +173,7 @@ async function curatedGate() {
     const card = insightText(body,'div','','requestState')
     insightText(card,'strong',requestStatus[order.status])
     insightText(card,'span',pack.detail+' · '+planPrice(pack.price))
+    requestSteps(body,order.status)
     if (preview) {
       insightText(body,'button','Try another package','ghost').onclick = curatedGate
       return
@@ -184,7 +185,7 @@ async function curatedGate() {
     if (order.status==='pending')
       insightText(body,'p','Your request is in the admin portal. Check back here for approval and payment instructions.')
     if (order.status==='approved') {
-      privateMessage(body,'Payment details from the admin',order.instructions)
+      paymentCard(body,order)
       const form = insightText(body,'form','','paymentForm')
       form.innerHTML = `<label>Transaction reference (optional)<input name="reference" autocomplete="off" maxlength="80"></label>
        <small>Pay only once. Never share a PIN, OTP, password or card number.</small>
