@@ -83,7 +83,7 @@ async function drawPaymentCode(box, uri) {
         if (code.isDark(row,col)) ctx.fillRect((col+4)*6,(row+4)*6,6,6)
     box.replaceChildren(canvas)
   } catch {
-    box.textContent = 'QR unavailable. Use the UPI ID below.'
+    box.textContent = 'QR unavailable. You can still use the UPI ID.'
   }
 }
 
@@ -92,7 +92,11 @@ function copyDetail(parent, label, value) {
   button.type = 'button'
   button.innerHTML = icon('copy')
   insightText(button,'span',label)
+  button.setAttribute('aria-live','polite')
+  const original = button.innerHTML
+  let timer
   button.onclick = async () => {
+    clearTimeout(timer)
     try {
       await navigator.clipboard.writeText(value)
       button.textContent = 'Copied ✓'
@@ -100,43 +104,98 @@ function copyDetail(parent, label, value) {
     } catch {
       button.textContent = 'Select the text to copy'
     }
-    setTimeout(()=>{button.textContent=label},2000)
+    timer = setTimeout(()=>{button.innerHTML=original},2200)
   }
+}
+
+// Old approvals can contain a single payment instruction typed by the admin.
+// Only extract an unambiguous ID for copying. Never synthesize a payment
+// destination, payee name or QR code from an unstructured message.
+function legacyCopyValue(text,price) {
+  if (!packageFor(price)) return null
+  const line = text.trim()
+  if (/[\r\n]/.test(line)) return null
+  const match = line.match(/^(?:pay\s+(?:(?:₹|INR|Rs\.?)\s*)?((?:\d+|\d,\d{3})(?:\.00)?)\s+(?:to\s+)?|UPI\s+ID\s*[:·-]\s*)(\S+)$/i)
+  if (!match || (match[1] && Number(match[1].replace(',',''))!==price)) return null
+  return /^[a-z0-9][a-z0-9._-]{1,127}@[a-z0-9]{2,63}$/i.test(match[2]) ? match[2] : null
+}
+
+function studentQr(box,uri) {
+  const toggle = insightText(box,'button','','showQr')
+  toggle.type = 'button'
+  const area = insightText(box,'div','','scanArea')
+  area.id = 'scanPayment'
+  toggle.setAttribute('aria-controls',area.id)
+  const qr = insightText(area,'div','','qrBox')
+  insightText(area,'small','Scan with your UPI app. Check the recipient and amount before paying.')
+  let generated = false
+  function showCode(show) {
+    area.hidden = !show
+    toggle.setAttribute('aria-expanded',String(show))
+    toggle.innerHTML = icon('scan')+(show?'Hide QR code':'Show QR code')+icon('chevron')
+    if (!show || generated) return
+    generated = true
+    drawPaymentCode(qr,uri).then(()=>{
+      const canvas = qr.querySelector('canvas')
+      if (!canvas) {
+        generated = false
+        return
+      }
+      if (!area.isConnected) return
+      const download = insightText(area,'a','','saveQr')
+      download.innerHTML = icon('download')+'Save QR image'
+      download.download = 'GateGrid-UPI.png'
+      download.href = canvas.toDataURL('image/png')
+    })
+  }
+  toggle.onclick = () => {
+    showCode(area.hidden)
+    if (!area.hidden) reveal(area)
+  }
+  showCode(matchMedia('(min-width: 780px)').matches)
 }
 
 function paymentCard(parent, order, preview=false) {
   const details = readPayment(order.instructions,order.price)
   const box = insightText(parent,'section','','paymentCard')
-  insightText(box,'small','Amount due')
-  insightText(box,'b',planPrice(order.price),'paymentAmount')
-  insightText(box,'span',packageFor(order.price).title)
+  const total = preview ? box : insightText(box,'div','','checkoutTotal')
+  insightText(total,'small','Amount due')
+  insightText(total,'b',planPrice(order.price),'paymentAmount')
+  insightText(total,'span',packageFor(order.price).title)
   if (!details) {
-    privateMessage(box,'Payment instructions',order.instructions)
-    if (preview) for (const link of box.querySelectorAll('a')) link.removeAttribute('href')
+    privateMessage(box,preview?'Payment instructions':'Instructions from the admin',order.instructions)
+    if (preview) {
+      for (const link of box.querySelectorAll('a')) link.removeAttribute('href')
+    } else {
+      const id = legacyCopyValue(order.instructions,order.price)
+      copyDetail(box,id?'Copy UPI ID':'Copy instructions',id || order.instructions)
+    }
     return
   }
   if ('uri' in details) {
-    const qr = insightText(box,'div','','qrBox')
-    drawPaymentCode(qr,details.uri)
+    if (preview) drawPaymentCode(insightText(box,'div','','qrBox'),details.uri)
     insightText(box,'strong',details.payee)
     insightText(box,'div',details.upi,'payAddress')
     if (!preview) {
-      copyDetail(box,'Copy UPI ID',details.upi)
-      const pay = insightText(box,'a','Open UPI app','row primary')
+      const actions = insightText(box,'div','','payActions')
+      copyDetail(actions,'Copy UPI ID',details.upi)
+      const pay = insightText(actions,'a','Open UPI app','row paymentLink')
+      pay.insertAdjacentHTML('beforeend',icon('external'))
       pay.href = details.uri
+      studentQr(box,details.uri)
     }
   } else {
     insightText(box,'strong',new URL(details.link).hostname)
     if (preview) insightText(box,'div',details.link,'payAddress')
     else {
-      const a = insightText(box,'a','Open payment link ↗','row primary')
-      a.href = details.link
-      a.target='_blank'
-      a.rel='noopener noreferrer'
+      const link = insightText(box,'a','Open payment link','row paymentLink')
+      link.insertAdjacentHTML('beforeend',icon('external'))
+      link.href = details.link
+      link.target='_blank'
+      link.rel='noopener noreferrer'
     }
   }
   if (details.note) insightText(box,'div',details.note,'payNote')
-  if (!preview) insightText(box,'small','Check the recipient and amount in your payment app before paying.')
 }
 
 function requestSteps(parent,status) {
@@ -144,13 +203,14 @@ function requestSteps(parent,status) {
   if (position<0) return
   const steps = insightText(parent,'ol','','requestSteps')
   steps.setAttribute('aria-label','Request progress')
-  for (const [index,label] of ['Requested','Approved','Payment sent','Unlocked'].entries()) {
+  for (const [index,label] of ['Requested','Approved','Verification','Unlocked'].entries()) {
     const item = insightText(steps,'li','')
     const done = index<=position
     item.classList.toggle('reached',done)
     if (index===position) item.setAttribute('aria-current','step')
     const dot = insightText(item,'i','')
-    dot.innerHTML = done ? icon('check') : String(index+1)
+    const verifying = index===position && status==='reported'
+    dot.innerHTML = done ? icon(verifying?'clock':'check') : String(index+1)
     insightText(item,'span',label)
     if (done) moveElement(dot,[{scale:0.7},{scale:1}],250,index*60)
   }

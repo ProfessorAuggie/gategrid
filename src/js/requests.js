@@ -101,7 +101,8 @@ async function curatedGate() {
   const preview = profile?.preview
   $('#planNotice').hidden = true
   $('#learn').innerHTML = `<article class="paidGate orderGate">
-    <a class="backLink row" href="#plans">${icon('back')} Study plans</a>
+    <div class="orderNav"><a class="backLink row" href="#plans">${icon('back')} Study plans</a>
+      <button class="statusRefresh" type="button" hidden>${icon('reset')}<span>Refresh status</span></button></div>
     <div class="row paidTitle">${planArt('original')}<div>
       <div class="stage">${icon('crown')} Paid plan</div>
       <h1>1 Year · Curated Plan</h1></div></div>
@@ -112,22 +113,58 @@ async function curatedGate() {
   </article>`
   const body = $('#orderBody')
   const error = $('#orderError')
-  function fail() {
+  const refresh = $('.statusRefresh')
+  // Keep the student's draft intact when checking an unchanged request.
+  refresh.onclick = async () => {
+    if (body.inert || refresh.disabled) return
+    refresh.disabled = true
+    const label = refresh.querySelector('span')
+    label.textContent = 'Checking…'
+    try {
+      const latest = await orderOperation({p_action:'read'})
+      if (!body.isConnected || switchingStudent || body.inert) return
+      if ((latest?.updatedAt || '')!==body.dataset.stamp) return curatedGate()
+      error.textContent = ''
+      label.textContent = 'Up to date'
+      feedback(refresh,true)
+    } catch {
+      label.textContent = 'Retry refresh'
+    } finally {
+      refresh.disabled = false
+      setTimeout(()=>{
+        if (!refresh.disabled && label.textContent==='Up to date') label.textContent = 'Refresh status'
+      },2400)
+    }
+  }
+  function fail(reporting=false) {
     if (!body.isConnected || switchingStudent) return
     body.inert = false
-    error.textContent = 'Couldn’t verify your request. Refresh before trying again.'
-    insightText(error,'button','Refresh','ghost').onclick = curatedGate
+    error.textContent = reporting ? 'We couldn’t confirm your report. Check the status before resending. Don’t pay again.' :
+      'Couldn’t verify your request. Refresh before trying again.'
+    insightText(error,'button','Refresh','ghost').onclick = reporting ? () => refresh.click() : () => curatedGate()
   }
   async function send(params) {
     if (body.inert) return
     body.inert = true
+    refresh.disabled = true
     error.textContent = ''
     try {
       const data = await orderOperation(params)
       if (!data) throw Error('Missing request')
-      if (body.isConnected) await display(data)
+      if (body.isConnected) {
+        await display(data)
+        if (params.p_action==='report') {
+          const result = body.querySelector('.orderResult h2')
+          if (result) {
+            result.tabIndex = -1
+            result.focus({preventScroll:true})
+            result.scrollIntoView({block:'nearest',behavior:motionEnabled()?'smooth':'instant'})
+          }
+        }
+      }
       refreshOrderNotice()
-    } catch { fail() }
+    } catch { fail(params.p_action==='report') }
+    finally { if (body.isConnected) refresh.disabled = false }
   }
   function choose() {
     const form = insightText(body,'form','','packageForm')
@@ -170,11 +207,10 @@ async function curatedGate() {
     const pack = packageFor(order.price)
     if (!pack || !Object.hasOwn(requestStatus,order.status)) throw Error('Unknown request')
     if (!preview) sessionStorage.setItem('gategridOrderSeen-'+accountUser.id,order.updatedAt)
-    const card = insightText(body,'div','','requestState')
-    insightText(card,'strong',requestStatus[order.status])
-    insightText(card,'span',pack.detail+' · '+planPrice(pack.price))
-    requestSteps(body,order.status)
+    requestSummary(body,order,pack)
+    refresh.hidden = preview || !['pending','approved','reported'].includes(order.status)
     if (preview) {
+      orderResult(body,order)
       insightText(body,'button','Try another package','ghost').onclick = curatedGate
       return
     }
@@ -182,32 +218,18 @@ async function curatedGate() {
       insightText(body,'p','Contact the administrator if you have already paid. You can also submit a new request.')
       return choose()
     }
-    if (order.status==='pending')
-      insightText(body,'p','Your request is in the admin portal. Check back here for approval and payment instructions.')
-    if (order.status==='approved') {
-      paymentCard(body,order)
-      const form = insightText(body,'form','','paymentForm')
-      form.innerHTML = `<label>Transaction reference (optional)<input name="reference" autocomplete="off" maxlength="80"></label>
-       <small>Pay only once. Never share a PIN, OTP, password or card number.</small>
-       <button class="primary" type="submit">I’ve paid · Request verification</button>`
-      form.onsubmit = event => {
-        event.preventDefault()
-        send({p_action:'report',p_id:order.id,p_reference:form.elements.reference.value.trim() || null})
-      }
-    }
-    if (order.status==='reported')
-      insightText(body,'p','The admin will check your payment and unlock your package here. Please don’t pay again.')
+    if (order.status==='approved') return checkout(body,order,send)
+    if (order.status==='pending' || order.status==='reported') return orderResult(body,order)
     if (order.status==='paid') {
       const ok = await refreshCurated()
       if (!body.isConnected || switchingStudent) return
       if (!ok) return fail()
-      const open = insightText(body,'a','Open curated timetable →','primary row')
+      const panel = orderResult(body,order)
+      const open = insightText(panel,'a','Open curated timetable →','primary row')
       open.href = config?.plan==='original' ? '#calendar' : '#setup/original'
       open.onclick = () => { if (location.hash===open.hash) route() }
       if (order.books && pack.price>=999) privateMessage(body,'Book recommendations',order.books)
       if (order.notes && pack.price===1599) privateMessage(body,'Study notes',order.notes)
-    } else {
-      insightText(body,'button','Refresh status','ghost').onclick = curatedGate
     }
   }
   try {

@@ -1,9 +1,9 @@
 const test = require('node:test')
 const assert = require('node:assert/strict')
 const {loadScripts} = require('./helpers.cjs')
-const {paymentDraft, readPayment, validPaymentLink, studentInitials} = loadScripts(
+const {paymentDraft, readPayment, validPaymentLink, studentInitials, legacyCopyValue} = loadScripts(
   ['requests','payments','admin-requests'],
-  'paymentDraft,readPayment,validPaymentLink,studentInitials',{URL}
+  'paymentDraft,readPayment,validPaymentLink,studentInitials,legacyCopyValue',{URL}
 )
 
 const fields = {upi:'  example@bank ',payee:'  A & B Academy ',note:'Use the reference number.'}
@@ -50,6 +50,27 @@ test('custom instructions and existing requests stay readable without automatic 
   assert.ok(paymentDraft('custom',{note:'  '},599).error)
   assert.ok(paymentDraft('custom',{note:'x'.repeat(1501)},599).error)
   assert.equal(readPayment('UPI ID · fake@bank&am=0\nPayee · Test\nAmount · ₹599',599),null)
+})
+
+test('a single legacy UPI instruction offers the address for copying only',()=>{
+  for (const [text,price] of [
+    ['Pay 599 example@bank',599],
+    ['Pay Rs. 999.00 to example@bank',999],
+    ['Pay ₹1,599 example@bank',1599],
+    ['UPI ID: example@bank',599]
+  ]) {
+    assert.equal(legacyCopyValue(text,price),'example@bank')
+    assert.equal(readPayment(text,price),null)
+  }
+})
+
+test('ambiguous or mismatched messages keep the entire instruction intact',()=>{
+  for (const text of [
+    'Pay 999 example@bank','Pay 599.10 example@bank','Pay 599 example@bank&am=1',
+    'Pay 599 example@bank or other@bank','Pay 599\nexample@bank','Pay 599 user@example.test',
+    'UPI ID: example@bank\nWait for approval','Email example@bank','example@bank'
+  ]) assert.equal(legacyCopyValue(text,599),null)
+  assert.equal(legacyCopyValue('UPI ID: example@bank',1),null)
 })
 
 test('request initials handle missing names',()=>{

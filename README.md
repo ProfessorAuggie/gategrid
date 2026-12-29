@@ -18,7 +18,9 @@ The four standard plans are free. [Request a curated plan](https://gategrid.verc
 
 In [Admin → Plan requests](https://gategrid.vercel.app/#admin/requests), filter by **To approve** or **To verify**. Choose **Approve**, then select **UPI**, **Payment link** or **Custom**. The UPI option generates a QR code locally with the package price. Check the recipient and amount in the student preview before sending. On a phone, choose **Preview as student** to see the message. The optional payee shortcut lasts until the page reloads.
 
-Students can scan the QR, copy the UPI ID or open a payment app. The portal tracks requests and payment reports. Verify the payment independently, then choose **Verify payment**, add the included materials and confirm receipt to unlock the package. Existing calendar exports cannot be recalled.
+Students can scan or save the UPI QR code, copy the UPI ID or open a payment app. Older messages remain visible and can be copied. After paying, choose **I’ve paid**, review the optional reference and choose **Send for verification**. The [request page](https://gategrid.vercel.app/#plan-request) shows the current status.
+
+The admin checks each report. Verify the payment independently, then choose **Verify payment**, add the included materials and confirm receipt to unlock the package. Existing calendar exports cannot be recalled.
 
 Choose **By weekday** in the plan finder, profile or timetable editor to set exact local start and end times. Use **+** for a second session and turn a day off by selecting its name. Timings repeat Monday to Sunday. In the timetable editor, choose **Change one week** and pick a date to change that week only. Turn off every day in a custom week for a week off. **Reset week** restores the usual schedule. Date-range breaks take priority. For overnight study, end at midnight and add a second session the next day.
 

@@ -94,13 +94,13 @@ dialog:has(.approvalEditor) #dialogTitle{font-size:clamp(23px,3vw,29px);line-hei
 .receiptInfo{grid-template-columns:1fr auto;gap:3px 10px;padding:14px;background:var(--pale);border-radius:12px}
 .receiptInfo .copyDetail{grid-column:2;grid-row:1/3;align-self:center;margin:0;background:var(--surface)}
 .sentDetails{padding:0;font-size:14px;border:0}
-.requestSteps{grid-template-columns:repeat(4,1fr);list-style:none;padding:0;margin:20px 0;gap:0}
+.requestSteps{isolation:isolate;grid-template-columns:repeat(4,1fr);list-style:none;padding:0;margin:20px 0;gap:0}
 .requestSteps li{position:relative;display:grid;justify-items:center;text-align:center;align-content:start;gap:6px;font-size:12px;color:var(--quiet)}
 .requestSteps li:not(:first-child):before{content:'';position:absolute;width:100%;right:50%;height:2px;top:13px;background:var(--rule)}
 .requestSteps li.reached:before{background:var(--brand)}
 .requestSteps li.reached{color:var(--brand);font-weight:650}
 .requestSteps i{
-  font-style:normal;border-radius:50%;width:28px;height:28px;z-index:0;
+  font-style:normal;border-radius:50%;width:28px;height:28px;z-index:1;
   display:grid;place-items:center;background:var(--pale);box-shadow:0 0 0 4px var(--surface);
 }
 .requestSteps .reached i{background:var(--brand);color:var(--action)}
