@@ -110,6 +110,7 @@
 .paceLine select{appearance:none;padding:6px 18px 6px 0;font-size:14px;color:var(--brand);font-weight:650;border-radius:3px}
 .paceLine option{background:var(--surface);color:var(--ink)}
 .paceLine label svg{position:absolute;right:0;width:14px;color:var(--brand);pointer-events:none}
+.dayRows,.dayRows summary,.dayRows a{touch-action:pan-y pinch-zoom}
 .previewTask{padding:0;border-bottom:1px solid var(--rule)}
 .previewTask summary::-webkit-details-marker{display:none}
 .scheduleRow{display:grid;grid-template-columns:75px 10px 1fr auto 16px;gap:15px;align-items:center;list-style:none;padding:12px 3px;line-height:1.4;min-height:48px;font-size:15px}

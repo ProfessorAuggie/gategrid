@@ -22,6 +22,30 @@ function nextStudy(schedule, today) {
   return total ? {total,complete,next:next || overdue} : null
 }
 
+// Both lists have a single tab stop. Arrow keys move the selection with focus.
+function previewNavigation(items) {
+  items.forEach((button,index)=>{
+    button.addEventListener('keydown',event=>{
+      if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return
+      const last = items.length-1
+      const next = {
+        ArrowLeft:index-1, ArrowUp:index-1, ArrowRight:index+1, ArrowDown:index+1,
+        Home:0, End:last
+      }[event.key]
+      if (typeof next!=='number') return
+      event.preventDefault()
+      const target = items[(next+items.length)%items.length]
+      target.focus()
+      target.click()
+    })
+  })
+}
+
+function selectPreview(button,selected) {
+  button.setAttribute('aria-pressed',String(selected))
+  button.tabIndex = selected ? 0 : -1
+}
+
 // A preview is a scratchpad. Only the customization form can save a change.
 function initWeekPreview(initial) {
   let plan = freePlanIds.includes(initial) ? initial : 'structured'
@@ -75,7 +99,7 @@ function initWeekPreview(initial) {
     day = index
     const [,tasks] = week[index]
     const rest = pauseMinutes(tasks)
-    strip.querySelectorAll('button').forEach((button,i)=>button.setAttribute('aria-pressed',String(i===index)))
+    strip.querySelectorAll('button').forEach((button,i)=>selectPreview(button,i===index))
     $('.workload span').textContent = tasks.length ? hours(timeOf(tasks))+' study' : 'Rest day'
     const expanded = rest>0 && toggle.getAttribute('aria-expanded')==='true'
     toggle.hidden = !rest
@@ -101,9 +125,11 @@ function initWeekPreview(initial) {
     if (!strip.childElementCount) {
       strip.innerHTML = week.map(([date])=>`<button aria-label="${fmt(date,{weekday:'long',day:'numeric',month:'long'})}">
         <span>${fmt(date,{weekday:'short'})}</span>${new Date(date).getUTCDate()}</button>`).join('')
-      strip.querySelectorAll('button').forEach((button,i)=>button.onclick=()=>showDay(i))
+      const dates = strip.querySelectorAll('button')
+      dates.forEach((button,i)=>button.onclick=()=>showDay(i))
+      previewNavigation(dates)
     }
-    for(const button of buttons) button.setAttribute('aria-pressed',String(button.getAttribute('data-plan')===plan))
+    for(const button of buttons) selectPreview(button,button.getAttribute('data-plan')===plan)
     $('#weekTitle span').textContent = plans[plan].duration.toLowerCase()+' · '+weekLabel(week[0][0])
     const active = config?.plan===plan && !settings().edited
     const saved = savedPlan(plan)
@@ -117,6 +143,23 @@ function initWeekPreview(initial) {
     choices.set(plan,{daily:duration,at,edited:true})
     refresh()
   }
+  // Keep vertical scrolling and pinch zoom native. A horizontal swipe moves one day.
+  let touch
+  dayRows.addEventListener('touchstart',event=>{
+    touch = event.touches.length===1 ? event.touches[0] : null
+  },{passive:true})
+  dayRows.addEventListener('touchcancel',()=>{touch=null})
+  dayRows.addEventListener('touchend',event=>{
+    if (!touch) return
+    const end = event.changedTouches[0]
+    const dx = end.clientX-touch.clientX
+    const dy = end.clientY-touch.clientY
+    touch = null
+    if (Math.abs(dx)<55 || Math.abs(dx)<Math.abs(dy)*2) return
+    const next = day-Math.sign(dx)
+    if (week[next]) showDay(next)
+  },{passive:true})
+  previewNavigation(buttons)
   buttons.forEach(button=>button.addEventListener('click',()=>{
     plan = button.getAttribute('data-plan')
     refresh()
