@@ -12,7 +12,11 @@ Signed-in students can set up their profile in five steps or return later throug
 | 3 months | 7 hours | Core concepts, past papers and weekly tests |
 | 6 months | 5 hours | Fundamentals, practice and two revision rounds |
 | 1 year | 3–4 hours | Full syllabus and three revision rounds |
-| 1 year, curated | 4 hours | Vaibhav Kushwaha’s topic order and nine revision and test rounds, followed by final practice |
+| 1 year, curated (paid) | 4 hours | Vaibhav Kushwaha’s topic order and nine revision and test rounds, followed by final practice |
+
+The four standard plans are free. For the paid curated plan, students sign in and select **Request access** to contact the owner by email. After confirming payment separately, use **Admin portal → Users → select student → Grant access**. Revoking access stops future downloads. Existing calendar exports cannot be recalled.
+
+Daily hours include ten-minute breaks between focus blocks. The planner keeps full mocks uninterrupted, leaves the final checklist light and counts each task once even across several blocks. The calendar export includes break times in the daily event notes.
 
 ## Run locally
 
@@ -59,7 +63,7 @@ Visit [localhost:3000](http://localhost:3000). The development server reads dire
 
 ### Update a plan
 
-- Edit [curated.js](src/js/content/curated.js) for the special one-year plan. Its `courses`, `blocks` and `rounds` describe 328 days. Study rows use MMDD start and end dates on a non-leap reference calendar, a topic, total minutes and a lesson index. A single date indicates a review.
+- The curated sequence is stored in a [private Supabase table](supabase/README.md#paid-curated-plan). The client loads the schedule into memory for an approved session. Tests use a fictional course. Keep the paid content out of the public repository, build inputs and test data.
 - Edit [schedules.js](src/js/content/schedules.js) for plan names, recommended hours and the four standard schedules. Each row contains a day count, focus, assessment and subject/lesson references.
 - [templates.js](src/js/planner/templates.js) turns the source rows into tasks. [schedule.js](src/js/planner/schedule.js) adds 37 days of final practice to the curated plan and fits the timetable to the selected dates, weekdays and hours. It keeps the final checklist separate. Shorter timed papers replace full mocks when daily time is under four hours.
 
@@ -67,7 +71,7 @@ Visit [localhost:3000](http://localhost:3000). The development server reads dire
 
 [Subjects](src/js/content/subjects.js), [syllabus items](src/js/content/syllabus.js), [worked examples](src/js/content/lessons.js), [self-checks](src/js/content/recall.js) and [flowcharts](src/js/content/graphs.js) share subject and lesson indices. Keep these indices and task IDs stable or migrate existing progress. Update [exam.js](src/js/content/exam.js) when the official syllabus changes.
 
-Guests can compare all five plans and use the plan finder. Guest study progress stays in the browser. Old browser timetables are available for optional import when first opening an account. Calendar downloads use the latest saved revision from the signed-in student’s private database row. Signed-in students sync timetables, task completion, lesson position, topic checklists, bookmarks and quiz scores. Scratch work, display settings and the focus timer stay on the device. [storage.js](src/js/storage.js) migrates earlier guest profiles.
+Guests can compare all five plan descriptions and use the plan finder. Guest study progress stays in the browser. Old browser timetables are available for optional import when first opening an account. Calendar downloads use the latest saved revision from the signed-in student’s private database row. Signed-in students sync timetables, task completion, lesson position, topic checklists, bookmarks and quiz scores. Scratch work, display settings and the focus timer stay on the device. [storage.js](src/js/storage.js) migrates earlier guest profiles.
 
 ## Check and deploy
 

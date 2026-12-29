@@ -14,6 +14,10 @@ function timerText(milliseconds) {
 let focusSession, focusInterval
 function initFocus() {
   focusSession = JSON.parse(sessionStorage.getItem(timerStorage) || 'null') || newFocus()
+  if (!hasCurated() && (focusSession.task?.plan === 'original' || focusSession.resume?.task?.plan === 'original')) {
+    focusSession = newFocus()
+    sessionStorage.removeItem(timerStorage)
+  }
   $('#timerButton').onclick = () => openFocus()
   document.addEventListener('visibilitychange', () => updateTimer())
   updateTimer()
@@ -30,7 +34,7 @@ function updateTimer() {
     focusSession.remaining = 0
     sessionStorage.setItem(timerStorage, JSON.stringify(focusSession))
   }
-  const { minutes, deadline } = focusSession
+  const { minutes, deadline, rest } = focusSession
   if (deadline && !focusInterval) focusInterval = setInterval(updateTimer, 500)
   if (!deadline) {
     clearInterval(focusInterval)
@@ -48,8 +52,9 @@ function updateTimer() {
         : active
           ? 'Focus timer paused'
           : 'Focus timer'
-  button.setAttribute('aria-label', title)
-  button.title = title
+  const labelText = rest ? (remaining ? 'Break timer' : 'Break complete') : title
+  button.setAttribute('aria-label', labelText)
+  button.title = labelText
   const label =
     icon(remaining === 0 ? 'check' : 'timer') +
     (active ? `<span>${remaining === 0 ? 'Done' : text}</span>` : '')
@@ -61,10 +66,10 @@ function updateTimer() {
   const display = $('#timeLeft')
   if (display.textContent !== text) display.textContent = text
   $('#clockArc').style.strokeDashoffset = String(100 - (remaining * 100) / (minutes * 60000))
-  const status = remaining === 0 ? 'Complete' : deadline ? 'Focusing' : active ? 'Paused' : 'Ready'
+  const status = remaining === 0 ? 'Complete' : deadline ? (rest ? 'On break' : 'Focusing') : active ? 'Paused' : 'Ready'
   if ($('#timerStatus').textContent !== status) $('#timerStatus').textContent = status
   const control = $('#runFocus')
-  const action = deadline ? 'Pause' : !remaining ? 'Start again' : active ? 'Resume' : 'Start focus'
+  const action = deadline ? 'Pause' : !remaining ? 'Start again' : active ? 'Resume' : rest ? 'Start break' : 'Start focus'
   if (control.dataset.action !== action) {
     control.innerHTML = icon(deadline ? 'pause' : 'play') + action
     control.dataset.action = action
@@ -77,6 +82,7 @@ function updateTimer() {
       b.disabled = active && remaining > 0
       b.setAttribute('aria-pressed', String(Number(b.dataset.minutes) === minutes))
     })
+  $('#breakAction').textContent = rest ? 'Back to study' : 'Take a 10-minute break'
   if (ended) celebrate(display)
 }
 function openFocus(requested = null) {
@@ -86,6 +92,7 @@ function openFocus(requested = null) {
     (!current ||
       current.plan !== requested.plan ||
       current.id !== requested.id ||
+      current.part !== requested.part ||
       current.date !== requested.date)
   if (changed) {
     const remaining = focusRemaining(focusSession)
@@ -109,10 +116,11 @@ function openFocus(requested = null) {
     storeFocus()
   }
   const task = focusSession.task
+  const rest = focusSession.rest
   const options = [...new Set([15, 25, 50, task?.minutes].filter(Boolean))].sort((a, b) => a - b)
   show(
-    'Study session',
-    'Focus timer',
+    rest ? '10-minute break' : 'Study session',
+    rest ? 'Break timer' : 'Focus timer',
     `
     <div id="focusPanel">
       <div id="focusTitle"></div>
@@ -124,16 +132,23 @@ function openFocus(requested = null) {
         </svg>
         <span id="timeLeft" role="timer"></span><span id="timerStatus" role="status"></span>
       </div>
-      <div class="durationOptions">${options.map((n) => `<button data-minutes="${n}">${n} min</button>`).join('')}</div>
+      <div class="durationOptions" ${rest?'hidden':''}>${options.map((n) => `<button data-minutes="${n}">${n} min</button>`).join('')}</div>
       <div class="timerActions">
         <button class="ghost" id="resetFocus" aria-label="Reset timer" title="Reset timer">${icon('reset')}</button>
         <button class="primary" id="runFocus"></button>
       </div>
-      <p class="fine">You can close this window and keep studying. The timer stays in the header.</p>
+      <button type="button" id="breakAction"></button>
+      <p class="fine">${rest ? 'Stretch, drink water and rest your eyes. Your study timer is paused.' : 'You can close this window. The timer stays in the header.'}</p>
       ${task ? '<button class="returnTask">Back to task ' + icon('arrow') + '</button>' : ''}
     </div>`
   )
-  $('#focusTitle').textContent = task?.title || 'Independent study'
+  $('#focusTitle').textContent = rest ? 'Time to recharge' : task?.title || 'Independent study'
+  $('#breakAction').onclick = () => {
+    if (!rest) return takeStudyBreak()
+    focusSession = focusSession.resume || newFocus()
+    storeFocus()
+    openFocus()
+  }
   if (task) {
     const resume = $('.returnTask')
     if (
@@ -171,18 +186,31 @@ function openFocus(requested = null) {
     storeFocus()
   }
   $('#resetFocus').onclick = () => {
-    focusSession = newFocus(focusSession.minutes, task)
+    focusSession = rest ? {...newFocus(breakMinutes),rest:true,resume:focusSession.resume} : newFocus(focusSession.minutes, task)
     storeFocus()
   }
   updateTimer()
 }
-function timeTask(index) {
+function takeStudyBreak() {
+  if (focusSession.rest && focusRemaining(focusSession)) return openFocus()
+  const now = Date.now()
+  const prior = focusSession.rest ? focusSession.resume : focusSession
+  const resume = prior ? {...prior,remaining:focusRemaining(prior,now),deadline:0} : newFocus()
+  focusSession = {...newFocus(breakMinutes),rest:true,resume,deadline:now+breakMinutes*60000}
+  storeFocus()
+  openFocus()
+}
+
+function timeTask(index,part=0) {
+  if (config.plan === 'original' && !hasCurated()) return curatedGate()
   const task = agenda.get(selected)[index]
+  const span = task.spans?.[part] || task
   openFocus({
     plan: config.plan,
     date: selected,
     id: task.id,
-    minutes: task.minutes,
-    title: taskName(task)
+    part,
+    minutes: span.minutes,
+    title: taskName(task)+(task.spans?.length>1?' · Block '+(part+1):'')
   })
 }

@@ -47,7 +47,7 @@ function adminPortal() {
       <div class="adminStats">${[['person','Accounts'],['check','Verified emails'],['calendar','With a plan'],['clock','Signed in · 7 days']]
         .map(([symbol,label]) => `<article><span class="tile">${icon(symbol)}</span><div>${label}<b>—</b></div></article>`).join('')}</div>
       <article class="roster">
-        <div class="adminTools row"><div><h2>User directory</h2><p>Read-only · Includes accounts without a timetable</p></div>
+        <div class="adminTools row"><div><h2>User directory</h2><p>Select a student to review progress or manage paid access</p></div>
           <div class="row"><label class="search">${icon('search')}<input type="search" placeholder="Name or email" maxlength="254" aria-label="Search by name or email"></label>
           <button class="tool" id="adminRefresh" title="Refresh users" aria-label="Refresh users">${icon('reset')}</button></div>
         </div>
@@ -177,7 +177,7 @@ function studentSummary(snapshot) {
     const tasks = [...days.values()].flat()
     return {
       title: plans[plan.plan].name, active: plan === config,
-      first: fmt(dates[0]), last: fmt(dates.at(-1)),
+      first: dates.length ? fmt(dates[0]) : 'Locked', last: dates.length ? fmt(dates.at(-1)) : 'Unavailable',
       hours: plan.version === 2 ? plan.hours : null,
       complete: tasks.filter(task => plan.checked[task.id]).length, total: tasks.length
     }
@@ -209,7 +209,7 @@ function studentProgress(snapshot) {
 }
 
 async function userDetail(id) {
-  show('Admin · Read only', 'Account details', '<div id="userDetail"><p>Opening account…</p></div>')
+  show('Admin · Account access', 'Account details', '<div id="userDetail"><p>Opening account…</p></div>')
   const panel = $('#userDetail')
   modal.addEventListener('close', () => { panel.remove() }, {once:true})
   try {
@@ -221,10 +221,11 @@ async function userDetail(id) {
     }
     panel.innerHTML = `<strong></strong><p class="detailEmail"></p><p class="detailStudy"></p>
       <p>${user.verified ? 'Verified' : 'Unverified'} · Joined ${adminDate(user.joined)}</p>
-      <p>Last sign-in ${adminDate(user.lastLogin)} · Last save ${adminDate(user.updated)}</p><div class="studentAnswers"></div>${studentProgress(user.progress)}`
+      <p>Last sign-in ${adminDate(user.lastLogin)} · Last save ${adminDate(user.updated)}</p><div class="curatedControls"></div><div class="studentAnswers"></div>${studentProgress(user.progress)}`
     panel.querySelector('strong').textContent = user.name || user.email || 'No email'
     panel.querySelector('.detailEmail').textContent = user.name ? user.email : ''
     panel.querySelector('.detailStudy').textContent = profileSummary(user.college, user.year)
+    curatedControls(panel.querySelector('.curatedControls'),id,user.email)
     studentAnswers(panel.querySelector('.studentAnswers'),id)
   } catch {
     panel.textContent = 'Couldn’t open this account. Close and retry.'
@@ -239,7 +240,8 @@ function releaseChecks() {
   const key = 'gategridChecks-' + accountUser.id + '-' + (build || 'local')
   const tests = [
     'Open Account and try student onboarding. Check your recommendation.',
-    'Compare all five plans and run Find my plan.',
+    'Compare all five plans. Check that the paid plan stays locked in student test mode.',
+    'Run Find my plan. Check break times in the daily schedule and export.',
     'Create a timetable and check the dates and daily hours.',
     'Tick a task, reload the student tab and confirm it stays checked.',
     'Complete a topic and take a quiz. Check My progress.',

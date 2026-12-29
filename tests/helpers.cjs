@@ -12,15 +12,26 @@ function loadScripts(files, names, context = {}) {
   return runInNewContext(code.join('\n;\n') + '\n;({' + names + '})', context)
 }
 
+// Synthetic course only. The live plan never belongs in a public test fixture.
+function sampleCourse() {
+  return {
+    courses:[['Example course',0]],
+    blocks:[[[207,1231,'Example topic',32800,0]]],
+    rounds:Array.from({length:9},(_,i)=>[[301+i,0,-1]])
+  }
+}
+
 function loadPlanner() {
-  return loadScripts(
+  const api = loadScripts(
     [
       'content/subjects', 'content/schedules', 'content/curated', 'planner/templates',
       'planner/schedule', 'planner/calendar', 'planner/focus'
     ],
-    'makePlan, plans, calendarFile, iso, studySequence, timeOf, template, legacyPlan, matchSchedule, timerText, focusRemaining, newFocus',
+    'makePlan, plans, calendarFile, iso, studySequence, timeOf, get template(){return template}, installCurated, sessionRows, pauseMinutes, legacyPlan, matchSchedule, timerText, focusRemaining, newFocus',
     { localStorage: { getItem: () => null }, sessionStorage: {}, TextEncoder }
   )
+  api.installCurated(sampleCourse())
+  return api
 }
 
-module.exports = { source, read, loadScripts, loadPlanner }
+module.exports = { source, read, loadScripts, loadPlanner, sampleCourse }

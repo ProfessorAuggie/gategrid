@@ -26,7 +26,9 @@ function calendar(){
    </section>`
    return
  }
+ if(config.plan==='original'&&!hasCurated())return curatedGate()
  agenda=makePlan(config)
+ if(!agenda.size)return setup(config.plan)
  const dates=[...agenda.keys()]
  const first=dates[0],last=dates.at(-1)
  $('#learn').innerHTML=`<div class="planTop"><div><div class="stage">Preparation calendar</div><h2>${config.plan==='original'&&config.version!==2?'Vaibhav Kushwaha’s original timetable':plans[config.plan].name}</h2><p>${fmt(first)} – ${fmt(last)} · ${dates.length} scheduled days${config.mode==='exam'?' · Exam '+fmt(Date.parse(config.exam)):''}</p></div>
@@ -52,6 +54,7 @@ function jumpOpen(){
  pick((open.find(([d])=>d>selected)||open[0])?.[0]??selected)
 }
 function groupName(t){
+ if(t.type==='Break')return 'Rest'
  if(!t.group)return courses[t.c][0]
  if(t.group==='Final day')return t.group
  if(t.id.endsWith('-apt'))return 'General Aptitude'
@@ -102,12 +105,14 @@ function pick(d){
  ${tasks?.length?'<p id="daySummary"></p>':''}</div>
  ${tasks?.length?'<div class="dayRing"><svg viewBox="0 0 56 56"><circle cx="28" cy="28" r="24"/><circle id="dayArc" pathLength="100" cx="28" cy="28" r="24" stroke-dasharray="100" transform="rotate(-90 28 28)"/></svg><b></b></div>':''}
  </div>
- ${tasks?.length? tasks.map((t,index)=>`
- <div class="task">${t.minutes?'<button class="startSession" title="Focus on this task" aria-label="Start focus timer for task '+(index+1)+'" onclick="timeTask('+index+')">'+icon('play')+'</button>':''}
+ ${tasks?.length? sessionRows(tasks).map((t,index)=>t.type==='Break'?
+ `<div class="studyBreak"><div><time>${clockTime(t.startTime)} – ${clockTime(t.startTime+t.minutes)}</time>
+ <strong>10-minute break</strong></div><button class="ghost row" onclick="takeStudyBreak()">${icon('timer')} Start break</button></div>`:`
+ <div class="task">${t.minutes?'<button class="startSession" title="Focus on this task" aria-label="Start focus timer for task '+(index+1)+'" onclick="timeTask('+t.index+','+t.blockIndex+')">'+icon('play')+'</button>':''}
  ${t.startTime===undefined?'':'<time>'+clockTime(t.startTime)+' – '+clockTime(t.startTime+t.minutes)+'</time>'}
- <label class="row"><input type="checkbox" ${config.checked[t.id]?'checked':''} onchange="toggleTask('${t.id}',this.checked,this)"><span>${taskName(t)}</span></label>
+ ${t.more?`<div class="continues">${taskName(t)}</div>`:`<label class="row"><input type="checkbox" ${config.checked[t.id]?'checked':''} onchange="toggleTask('${t.id}',this.checked,this)"><span>${taskName(t)}</span></label>`}
  <small><i class="${t.type}"></i> ${groupName(t)} ${t.minutes?' · '+hours(t.minutes):''}${t.extension?' · GateGrid extension':''}</small>
- ${resources(t)}</div>`).join(''):`<p>${tasks?'Catch-up day. Revisit a difficult topic or take a break.':d<dates[0]||d>dates.at(-1)?'Outside your preparation dates.':'Rest day. No tasks scheduled.'}</p>`}
+ ${t.blockIndex===0?resources(t):''}</div>`).join(''):`<p>${tasks?'Catch-up day. Revisit a difficult topic or take a break.':d<dates[0]||d>dates.at(-1)?'Outside your preparation dates.':'Rest day. No tasks scheduled.'}</p>`}
  <div class="row nextDate"><button onclick="pick(${d-dayMs})">‹ Previous day</button><button onclick="pick(${d+dayMs})">Next day ›</button></div>`
  updateProgress()
  document.querySelectorAll('#agenda .task').forEach((row,i)=>reveal(row,Math.min(i,5)*35))
@@ -122,7 +127,7 @@ function updateProgress(){
  const count=tasks.filter(t=>config.checked[t.id]).length
  const percent=Math.round(count*100/tasks.length)
  const finished=count===tasks.length
- $('#daySummary').textContent=(finished?'Day complete':count+' of '+tasks.length+' done')+(timeOf(tasks)?' · '+hours(timeOf(tasks))+' timed study':'')
+ $('#daySummary').textContent=(finished?'Day complete':count+' of '+tasks.length+' done')+(timeOf(tasks)?' · '+hours(timeOf(tasks))+' study':'')+(pauseMinutes(tasks)?' · '+hours(pauseMinutes(tasks))+' breaks':'')
  $('#dayArc').style.strokeDashoffset=String(100-percent)
  $('.dayRing b').textContent=percent+'%'
  $('.dayRing').classList.toggle('finished',finished)
@@ -146,6 +151,7 @@ function toggleTask(id,value,box){
 // Calendar dates and times float with the student, like the on-screen timetable.
 // Keep a single event per study day, with the individual sessions in its notes.
 function calendarFile(days, plan) {
+ if(plan==='original'&&!hasCurated())throw Error('Paid plan access required')
  const compact=d=>iso(d).replaceAll('-','')
  const dateTime=(d,mins)=>new Date(d+mins*60000).toISOString().slice(0,19).replace(/[-:]/g,'')
  const stamp=new Date().toISOString().replace(/[-:]/g,'').slice(0,15)+'Z'
@@ -154,12 +160,12 @@ function calendarFile(days, plan) {
  for(const [d,tasks] of days){
   if(!tasks.length)continue
   const first=tasks[0]
-  const detail=tasks.map(t=>(t.startTime!==undefined?clockTime(t.startTime)+' · ':'')+groupName(t)+' - '+taskName(t)+(t.minutes?' ('+hours(t.minutes)+')':'')).join('\n')
+  const detail=sessionRows(tasks).map(t=>(t.startTime!==undefined?clockTime(t.startTime)+' · ':'')+groupName(t)+' - '+taskName(t)+(t.minutes?' ('+hours(t.minutes)+')':'')).join('\n')
   lines.push('BEGIN:VEVENT','UID:'+compact(d)+'-'+plan+'-gategrid@study.local','DTSTAMP:'+stamp)
   if(first.startTime===undefined){
     lines.push('DTSTART;VALUE=DATE:'+compact(d),'DTEND;VALUE=DATE:'+compact(d+dayMs))
   }else{
-    lines.push('DTSTART:'+dateTime(d,first.startTime),'DTEND:'+dateTime(d,first.startTime+timeOf(tasks)))
+    lines.push('DTSTART:'+dateTime(d,first.startTime),'DTEND:'+dateTime(d,first.startTime+timeOf(tasks)+pauseMinutes(tasks)))
   }
   lines.push('SUMMARY:GateGrid - '+escapeText(first.title)+(tasks.length>1?' + '+(tasks.length-1):''),'DESCRIPTION:'+escapeText(detail),'END:VEVENT')
  }
@@ -192,6 +198,11 @@ async function exportPlan(button) {
     if (!row || row.progress?.active !== plan || !student.sync.current(row.revision)) {
       if (!student.sync.dirty()) updateSync('conflict')
       return accountPage()
+    }
+    if (plan === 'original') {
+      const approved = await refreshCurated()
+      if (!canPlan() || student !== profile || !button.isConnected || config?.plan !== plan) return
+      if (!approved) return curatedGate()
     }
     const saved = readTimetable(plan, row.progress.saved[plan])
     const days = makePlan(saved)

@@ -82,7 +82,9 @@ function readTimetable(id, value) {
     if (Array.isArray(value.focus))
       clean.focus = value.focus.filter(i => Number.isInteger(i) && i >= 0 && i < subjects.length).slice(0, subjects.length)
   } else if (version != null && version !== 1) throw Error('Unknown timetable version')
-  if (!makePlan(clean).size) throw Error('Empty timetable')
+  // Preserve private plan settings and checks even while the course is locked.
+  // No task content comes from progress, and an archived plan never grants access.
+  if (id !== 'original' && !makePlan(clean).size) throw Error('Empty timetable')
   return clean
 }
 

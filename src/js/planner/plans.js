@@ -7,6 +7,7 @@ function choosePlan() {
     : `<button class="primary findButton" onclick="findPlan()">${icon('sparkle')} Find my plan</button>`
 
   const action = (id) =>
+    id === 'original' && !hasCurated() ? (canPlan() ? 'Request access' : 'Sign in to check access') :
     !canPlan() ? 'Sign in to plan' : config?.plan === id ? 'Open timetable' : savedPlan(id) ? 'Resume plan' : 'Customize plan'
   const destination = (id) => (config?.plan === id ? '#calendar' : '#setup/' + id)
   $('#learn').innerHTML = `
@@ -36,7 +37,7 @@ function choosePlan() {
    <a class="specialCard" href="${destination('original')}">
     ${planArt('original')}
     <div class="specialText">
-      <div class="specialLabel">${icon('crown')} Special edition</div>
+      <div class="specialLabel">${icon('crown')} ${hasCurated() ? 'Paid plan · Unlocked' : 'Paid plan'}</div>
       <h3>1 Year <span>·</span> Curated Plan</h3>
       <p>${plans.original.about}</p>
     </div>
@@ -57,7 +58,7 @@ function comparePlans() {
        ([id, info]) => `
     <a href="#setup/${id}">
      ${planArt(id)}
-     <div><strong>${info.name}</strong>
+     <div><strong>${info.name}${id==='original' ? (hasCurated()?' · Unlocked':' · Paid') : ''}</strong>
      <div>${info.audience}</div>
      <b>${info.load} suggested</b></div>
      ${icon('arrow')}
@@ -71,6 +72,7 @@ function comparePlans() {
 
 function setup(plan) {
   if (!canPlan()) return plannerLogin(plan)
+  if (plan === 'original' && !hasCurated()) return curatedGate()
   const saved = savedPlan(plan)
   const info = plans[plan]
   const preference = recommendedSettings?.plan === plan ? recommendedSettings.settings : saved || studyChoices(studentDetails)
@@ -137,7 +139,7 @@ function setup(plan) {
      </label>
      <label>Start studying at<input name="time" type="time" required></label>
     </div>
-    <p class="fine">We suggest ${info.load} for this plan. Choose your available study time, excluding breaks.</p>
+    <p class="fine">We suggest ${info.load} for this plan. Your daily time includes 10-minute breaks between focus blocks. Full mock exams stay uninterrupted.</p>
     <details class="planBreak" ${preference?.pauseFrom ? 'open' : ''}>
       <summary>Study break (optional)</summary>
       <div class="dateFields">
@@ -238,9 +240,10 @@ function setup(plan) {
     <div class="period">${fmt(dates[0])} – ${fmt(dates.at(-1))}</div>
     <div class="planNumbers">
      <div><strong>${busy}</strong>Study days</div>
-     <div><strong>${hours(timeOf(tasks))}</strong>Total time</div>
+     <div><strong>${hours(timeOf(tasks))}</strong>Study time</div>
      <div><strong>${count}</strong>Full mocks</div>
     </div>
+    <p class="fine">${hours(pauseMinutes(tasks)) || '0m'} of breaks included · ${hours(timeOf(tasks)+pauseMinutes(tasks))} total</p>
     <div class="sampleNav">
       <div><h3 id="sampleTitle"></h3><span id="sampleDate"></span></div>
       <div class="row"><button type="button" class="tool" id="sampleBack" aria-label="Previous study day">${icon('previous')}</button>
@@ -255,7 +258,7 @@ function setup(plan) {
     sampleIndex = Math.min(sampleIndex, studyDays.length - 1)
     const renderSample = () => {
       const date = studyDays[sampleIndex]
-      const rows = days.get(date)
+      const rows = sessionRows(days.get(date))
       $('#sampleBack').disabled = sampleIndex === 0
       $('#sampleNext').disabled = sampleIndex === studyDays.length - 1
       $('#sampleTitle').textContent = 'Study day ' + (sampleIndex + 1) + ' of ' + studyDays.length
@@ -275,7 +278,7 @@ function setup(plan) {
       $('.sample').innerHTML = rows
         .map(
           (t) =>
-            `<div><i class="${t.type}"></i><time>${t.startTime === undefined ? 'Reminder' : clockTime(t.startTime)}</time><span>${taskName(t)}</span><b>${hours(t.minutes)}</b></div>`
+            `<div class="${t.type === 'Break' ? 'breakSample' : ''}"><i class="${t.type}"></i><time>${t.startTime === undefined ? 'Reminder' : clockTime(t.startTime)}</time><span>${taskName(t)}</span><b>${hours(t.minutes)}</b></div>`
         )
         .join('')
       reveal($('.sample'))
@@ -295,9 +298,14 @@ function setup(plan) {
     return { draft, dates }
   }
   form.oninput = estimate
-  form.onsubmit = (e) => {
+  form.onsubmit = async (e) => {
     e.preventDefault()
     if (!canPlan()) return plannerLogin(plan)
+    if (plan === 'original') {
+      const approved = await refreshCurated()
+      if (!form.isConnected || !canPlan()) return
+      if (!approved) return curatedGate()
+    }
     const preview = estimate()
     if (!preview) return
     const { draft, dates } = preview

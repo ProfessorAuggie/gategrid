@@ -8,6 +8,8 @@ const {
   iso,
   studySequence,
   timeOf,
+  sessionRows,
+  pauseMinutes,
   template,
   legacyPlan,
   matchSchedule,
@@ -51,8 +53,15 @@ for (const [plan, info] of Object.entries(plans)) {
         assert(week.includes(new Date(date).getUTCDay()))
         assert(date < Date.UTC(2028, 2, 1))
         assert(timeOf(tasks) <= hours * 60)
+        assert(timeOf(tasks)+pauseMinutes(tasks) <= hours*60)
         let clock = 510
-        for (const t of tasks) {
+        const rows = sessionRows(tasks)
+        for (const [index,t] of rows.entries()) {
+          if (t.type === 'Break') {
+            assert.equal(t.minutes,10)
+            assert(index > 0 && index < rows.length-1)
+            assert.notEqual(rows[index-1].type,'Break')
+          }
           if (t.startTime === undefined) {
             assert.equal(t.minutes, 0)
             continue
@@ -61,6 +70,13 @@ for (const [plan, info] of Object.entries(plans)) {
           assert(t.minutes >= 5)
           if (hours < 4) assert.notEqual(t.title, 'Full mock')
           clock += t.minutes
+        }
+        assert.equal(clock,510+timeOf(tasks)+pauseMinutes(tasks))
+        for (const task of tasks) {
+          const parts = rows.filter(r=>r.id===task.id)
+          assert.equal(timeOf(parts),task.minutes)
+          assert.equal(parts.filter(r=>!r.more).length,1)
+          if (task.title==='Full mock') assert.equal(parts.length,1)
         }
       }
     }
@@ -126,6 +142,7 @@ test('calendar exports use local times, valid line folding, and a single event p
   assert(file.endsWith('END:VCALENDAR\r\n'))
   assert.equal((file.match(/BEGIN:VEVENT/g) || []).length, days.size)
   assert(file.includes('DTSTART:20270201T193000'))
+  assert(file.replace(/\r\n /g,'').includes('10-minute break'))
   assert(file.includes('DTEND:20270202T000000'))
   assert(file.split('\r\n').every((line) => Buffer.byteLength(line) <= 75))
 })

@@ -26,7 +26,7 @@ function findPlan() {
        .join('')}</div>
     </fieldset>
     <div class="hoursField">
-     <label for="dailyRange">Daily study time</label><output for="dailyRange"></output>
+     <label for="dailyRange">Daily time including breaks</label><output for="dailyRange"></output>
      <input type="range" id="dailyRange" name="daily" min="1" max="12" step="0.5" value="5">
     </div>
     <label class="check guided" hidden><input type="checkbox" name="guided"> Follow Vaibhav’s curated sequence</label>
@@ -64,7 +64,7 @@ function findPlan() {
       .forEach((b) =>
         b.setAttribute('aria-pressed', String(target === afterMonths(Number(b.dataset.months))))
       )
-    const canGuide = stage.value !== 'revision' && target >= afterMonths(12)
+    const canGuide = hasCurated() && stage.value !== 'revision' && target >= afterMonths(12)
     guided.parentElement.hidden = !canGuide
     const match = matchSchedule(
       current,

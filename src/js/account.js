@@ -131,7 +131,7 @@ function plannerLogin(plan = null) {
             ${planArt(art)}
           </div>
           <div>
-            <div class="stage">${info ? 'Selected plan' : 'GATE CSE'}</div>
+            <div class="stage">${plan === 'original' ? 'Paid plan · Sign in to check access' : info ? 'Selected plan' : 'GATE CSE'}</div>
             <h1>${info ? info.name : 'My timetable'}</h1>
             <p>${info ? info.about : 'Keep your daily tasks, revision schedule and mock tests in one place.'}</p>
             ${info ? '<div class="row">' + icon('clock') + info.load + '</div>' : ''}
@@ -236,6 +236,7 @@ function switchStudent() {
   rememberRecommendation()
   profile?.sync.stop()
   profile = config = agenda = null
+  installCurated(null)
   $('main').hidden = true
   location.reload()
 }
@@ -293,6 +294,7 @@ function openPlanner() {
   $('main').hidden = false
   $('header').inert = false
   initFocus()
+  watchCurated()
   window.onhashchange = () => { modal.close(); route() }
   route()
 }
@@ -329,7 +331,7 @@ async function startAccounts() {
     if (testRequested && adminAccess) startPreview()
     else {
       if (testRequested) return location.replace('./#admin')
-      if (accountUser) await Promise.all([loadStudent(), loadProfile()])
+      if (accountUser) await Promise.all([loadStudent(), loadProfile(), refreshCurated()])
       else updateSync('guest')
     }
   } catch {

@@ -1,0 +1,34 @@
+.paidGate{max-width:560px;padding:clamp(20px,4vw,34px);margin:clamp(28px,8vh,80px) auto}
+.paidGate .backLink{display:inline-flex;gap:7px;margin:0 0 22px}
+.paidTitle{gap:14px;margin-bottom:16px}
+.paidTitle h1{margin-top:4px;font-size:clamp(22px,4vw,31px);line-height:1.15}
+.paidTitle .stage{display:flex;align-items:center;gap:6px}
+.paidTitle .illustration{width:clamp(60px,12vw,90px)}
+.paidGate p{font-size:15px;margin:14px 0;color:var(--body)}
+.paidGate>a:last-child{display:inline-flex;gap:5px;align-items:center;font-size:14px}
+.paidActions{display:flex;flex-wrap:wrap;gap:10px;margin:22px 0 18px}
+.paidActions .primary,.paidActions button{display:flex;justify-content:center;align-items:center;gap:8px}
+#paidStatus{font-weight:600;color:var(--brand)}
+#paidStatus:empty{display:none}
+.curatedControls{display:grid;gap:8px;padding:14px 16px;margin:18px 0;background:var(--accent);border-radius:14px;color:var(--ink);font-size:14px}
+.curatedControls>span{color:var(--body)}
+.curatedControls .row{gap:8px;flex-wrap:wrap}
+.curatedControls .primary,.curatedControls .ghost{margin:0;min-height:40px;justify-content:center}
+#userDetail .curatedControls p{margin:4px 0}
+.studyBreak{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;border-radius:12px;background:var(--accent);color:var(--brand);margin:10px 0;flex-wrap:wrap}
+.studyBreak time{font-size:13px;font-weight:560;display:block;font-variant-numeric:tabular-nums}
+.studyBreak strong{font-size:15px}
+.studyBreak button{color:var(--brand);gap:6px;padding:0 12px}
+.studyBreak button:hover{background:var(--surface);border-color:var(--brand)}
+.task .continues{padding-left:32px;font-weight:600}
+.sample .breakSample{color:var(--brand);font-weight:600}
+.sampleBar i.Break,.sample i.Break{background:#53baa0}
+#breakAction{color:var(--brand);font-weight:650;padding:10px 12px;margin-top:12px;border-radius:10px;background:var(--accent);width:100%}
+#breakAction:hover{box-shadow:inset 0 0 0 1px var(--brand)}
+@media(max-width:480px){
+ .paidActions>*{flex:1 0 100%}
+ .studyBreak{padding:10px;gap:8px}
+ .studyBreak button{font-size:13px;padding:0 8px}
+ .studyBreak time{font-size:12px}
+ .task .continues{padding-right:32px}
+}

@@ -5,11 +5,17 @@ const { loadPlanner } = require('./helpers.cjs')
 test('legacy calendars preserve tasks, study days and exact revision dates', () => {
   const { makePlan, timeOf } = loadPlanner()
   const original=makePlan({start:'2025-02-07',week:[0,1,2,3,4,5,6]})
+  const on=date=>original.get(Date.parse(date))
   assert.equal(original.size,328)
+  assert.equal(on('2025-02-07')[0].title,'Example topic')
+  assert.equal(on('2025-03-09')[1].title,'Test 1 · Round 9')
+  assert.equal(on('2025-12-31')[0].part,328)
   const compressed=makePlan({start:'2028-02-28',finish:'2028-12-30',week:[1,2,3,4,5]})
   assert(compressed.has(Date.parse('2028-02-29')))
   assert(!compressed.has(Date.parse('2028-03-04')))
   const all=plan=>[...plan.values()].flat()
+  assert.equal(all(original).length,337)
+  assert.equal(timeOf(all(original)),32800)
   assert.deepEqual(all(original),all(compressed))
   const week=[0,1,2,3,4,5,6]
   const exam='2027-02-07'

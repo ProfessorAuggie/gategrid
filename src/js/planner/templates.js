@@ -1,22 +1,27 @@
 const dayMs=86400000
-// Use a fixed non-leap reference year for month/day arithmetic only.
-const templateYear=2001
-const offset=md=>(Date.UTC(templateYear,Math.floor(md/100)-1,md%100)-Date.UTC(templateYear,1,7))/dayMs
-const duration=offset(1231)+1
-const template=Array.from({length:duration},()=>[])
-function schedule(from,to,task,minutes=0){
- const size=offset(to)-offset(from)+1
- for(let n=0;n<size;n++){
-  const portion=Math.floor(minutes/size)+Number(n<minutes%size)
-  template[offset(from)+n].push({...task,minutes:portion,part:n+1,size})
- }
+
+// Expand only the private payload returned for this student's session.
+function buildCuratedTemplate({courses,blocks,rounds}) {
+  // Use a fixed non-leap reference year for month/day arithmetic only.
+  const templateYear=2001
+  const offset=md=>(Date.UTC(templateYear,Math.floor(md/100)-1,md%100)-Date.UTC(templateYear,1,7))/dayMs
+  const duration=offset(1231)+1
+  const template=Array.from({length:duration},()=>[])
+  function schedule(from,to,task,minutes=0){
+   const size=offset(to)-offset(from)+1
+   for(let n=0;n<size;n++){
+    const portion=Math.floor(minutes/size)+Number(n<minutes%size)
+    template[offset(from)+n].push({...task,minutes:portion,part:n+1,size})
+   }
+  }
+  blocks.forEach((rows,c)=>rows.forEach(([a,b=a,title,minutes,j,subject=courses[c][1]])=>{
+   schedule(a,b,{c,title:title||'Review full notes',type:title?'Study':'Revision',subject,j},minutes)
+  }))
+  rounds.forEach((rows,r)=>rows.forEach(([date,c,n,end=date])=>{
+   schedule(date,end,{c,title:(n<0?'Test ':'Revision ')+Math.abs(n)+' · Round '+(r+1),type:n<0?'Test':'Revision',subject:courses[c][1]})
+  }))
+  return template
 }
-blocks.forEach((rows,c)=>rows.forEach(([a,b=a,title,minutes,j,subject=courses[c][1]])=>{
- schedule(a,b,{c,title:title||'Review full notes',type:title?'Study':'Revision',subject,j},minutes)
-}))
-rounds.forEach((rows,r)=>rows.forEach(([date,c,n,end=date])=>{
- schedule(date,end,{c,title:(n<0?'Test ':'Revision ')+Math.abs(n)+' · Round '+(r+1),type:n<0?'Test':'Revision',subject:courses[c][1]})
-}))
 
 const reviewSubjects={
  'Maths':[0],'Discrete maths':[0],'Data structures':[3],'Digital logic':[1],

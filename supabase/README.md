@@ -7,7 +7,7 @@ The production build for `gategrid.vercel.app` uses the Supabase URL and browser
 ## Set up another project
 
 1. Open the [Supabase dashboard](https://supabase.com/dashboard/projects). Choose an existing GateGrid project or create one in a Free organization. Store its database password in a password manager.
-2. In **SQL Editor**, apply the migrations once in order — [progress](migrations/202612280001_gategrid_progress.sql), [admin portal](migrations/20261228150333_gategrid_admin_portal.sql), [student profiles](migrations/20261228193849_gategrid_profiles.sql), [onboarding and insights](migrations/20261228195011_gategrid_onboarding.sql), then [account deletion requests](migrations/20261229064854_gategrid_deletion_requests.sql). On an existing project, check migration history first.
+2. In **SQL Editor**, apply the migrations once in order — [progress](migrations/202612280001_gategrid_progress.sql), [admin portal](migrations/20261228150333_gategrid_admin_portal.sql), [student profiles](migrations/20261228193849_gategrid_profiles.sql), [onboarding and insights](migrations/20261228195011_gategrid_onboarding.sql), [account deletion requests](migrations/20261229064854_gategrid_deletion_requests.sql), then [paid plan access](migrations/20261229072144_gategrid_paid_curated_access.sql). On an existing project, check migration history first.
 3. Under **Authentication → Providers**, enable email and password sign-up. Keep email confirmation enabled. Under **URL Configuration**, set the site URL to `https://gategrid.vercel.app` and allow `https://gategrid.vercel.app/` as a redirect. For local development also allow `http://localhost:3000/`. Only add exact origins you control.
 4. In the project’s **Connect** dialog, find the project URL and the publishable key. In the GateGrid [Vercel project](https://vercel.com/dashboard) open **Settings → Environment Variables**. Set these two variables in Production.
 
@@ -53,6 +53,16 @@ Refresh GateGrid and choose **Account → Admin portal**. To revoke access, run 
 The directory includes up to 15 accounts per page, including accounts without progress. Sign-in and verification counts refer to all registered accounts. Selecting a user requests only that user's study snapshot and account fields. Admins cannot edit other students' rows. The deletion queue is separate from the read-only directory. Never include passwords, session tokens, or auth metadata in a report. Guest work and local scratch notes are outside the database.
 
 Run [the database access tests](tests/admin.sql) and [onboarding tests](tests/onboarding.sql) as the database owner on a test project after applying the migrations. Each transaction uses temporary accounts and rolls back. Test mode on the website uses a separate tab and never impersonates a student.
+
+## Paid curated plan
+
+The four standard schedules ship with the site. The paid schedule lives in `gategrid_private.curated_plan`. A new project starts with this table empty. As database owner, load one private `schedule` JSON object with the `courses`, `blocks` and `rounds` arrays used by `buildCuratedTemplate`. Keep the real data outside Git and public assets. The migration contains schema and permissions only.
+
+**Admin portal → Users** lets an administrator grant access to a verified student after independently confirming payment, or revoke an existing approval. GateGrid does not charge a card. Students can check access from the locked plan page. Administrators can open the plan with their own accounts. **Test as student** simulates a free account.
+
+The server checks live session ownership and the private approval list before returning the schedule. The app rechecks an open paid session when it becomes visible, once per minute while visible, and before saving or exporting the paid plan. Revocation cannot recall copies already received. Deletion requests immediately block access and permanent deletion removes the grant. [Access tests](tests/curated.sql) roll back their temporary accounts.
+
+Review your hosting provider’s terms before operating a commercial service. Vercel Hobby is for personal, non-commercial use.
 
 ## Enable Google sign-in
 

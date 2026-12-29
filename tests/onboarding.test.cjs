@@ -1,13 +1,13 @@
 const test = require('node:test')
 const assert = require('node:assert/strict')
-const { loadScripts } = require('./helpers.cjs')
+const { loadScripts, sampleCourse } = require('./helpers.cjs')
 
 const modules = [
   'content/subjects','content/schedules','content/curated','planner/templates',
   'planner/schedule','planner/calendar','planner/personalize','profile','progress','onboarding','insights'
 ]
 const api = loadScripts(modules,
-  'studentQuestions,profileDraft,stageFor,planningDeadline,recommendProfile,allocateTime,makePlan,readTimetable,profileDisplay,iso',
+  'installCurated,studentQuestions,profileDraft,stageFor,planningDeadline,recommendProfile,allocateTime,makePlan,readTimetable,profileDisplay,iso',
   {sessionStorage:{}})
 const today = Date.parse('2027-01-01')
 
@@ -36,7 +36,10 @@ test('explicit preparation level wins over reported coverage and all five plans 
   assert.equal(api.recommendProfile({stage:'Intermediate',study_hours:7},today).plan,'intensive')
   assert.equal(api.recommendProfile({stage:'Intermediate',study_hours:5},today).plan,'structured')
   assert.equal(api.recommendProfile({},today).plan,'annual')
+  assert.equal(api.recommendProfile({},today,true),null)
+  api.installCurated(sampleCourse())
   assert.equal(api.recommendProfile({},today,true).plan,'original')
+  api.installCurated(null)
 })
 
 test('a planning estimate is distinguished from the confirmed date and respects the deadline', () => {

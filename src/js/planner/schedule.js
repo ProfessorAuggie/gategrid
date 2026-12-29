@@ -29,6 +29,7 @@ function studyDates({ plan, start, finish, exam, week, mode, pauseFrom = '', pau
 // the final five weeks and two days of the standard one-year timetable.
 function studySequence(plan) {
   if (plan !== 'original') return buildDays(plan)
+  if (!hasCurated()) return []
   const core = template.map((tasks, day) =>
     tasks.map((task, index) => ({ ...task, id: day + '-' + index }))
   )
@@ -68,10 +69,10 @@ function clockTime(minutes) {
 
 // Give every activity at least five minutes, then use the template's
 // proportions to divide the remaining time. Reserve three hours for full mocks.
-function allocateTime(tasks, minutes, start, focus = []) {
+function allocateTime(tasks, minutes, start, focus = [], allowFull = minutes >= 240) {
   if (!tasks.length) return
   const mock = tasks.find((t) => t.id.endsWith('-mock'))
-  const full = mock && minutes >= 240 && minutes >= 180 + (tasks.length - 1) * 5
+  const full = mock && allowFull && minutes >= 180 + (tasks.length - 1) * 5
   if (mock && !full) mock.title = 'Timed practice from a past paper'
   const flexible = tasks.filter((t) => !full || t !== mock)
   const budget = (minutes - (full ? 180 : 0)) / 5
@@ -98,7 +99,85 @@ function allocateTime(tasks, minutes, start, focus = []) {
   }
 }
 
+// Breaks belong to wall-clock time. Keep one task ID and one checkbox even
+// when a long lesson crosses several blocks. Never interrupt a full mock.
+const breakMinutes = 10
+
+function allocateSessions(tasks, minutes, start, focus) {
+  if (!tasks.length) return
+  const mock = tasks.findIndex(t => t.id.endsWith('-mock'))
+  const full = mock >= 0 && minutes >= 240 && minutes >= 180 + (tasks.length - 1) * 5
+  const flexible = minutes - (full ? 180 : 0)
+  const minimum = (tasks.length - Number(full)) * 5
+  const boundaries = full ? Number(mock > 0) + Number(mock < tasks.length-1) : 0
+  const desired = full ? Math.max(boundaries, Math.ceil(flexible / 60)) : Math.max(1, Math.ceil(minutes / 60) - 1)
+  const count = Math.min(desired, Math.floor((flexible - minimum) / breakMinutes))
+  allocateTime(tasks,minutes-count*breakMinutes,start,focus,full)
+  if (count < 1) return
+
+  // First reserve the mock boundaries. Divide the other study time into
+  // roughly equal blocks in five-minute increments.
+  const work = minutes - count * breakMinutes
+  const stops = []
+  const ranges = []
+  function range(from, to) {
+    if (to > from) ranges.push({from, length:to-from, parts:1})
+  }
+  if (full) {
+    const before = tasks[mock].startTime - start
+    if (before+180 < work) stops.push(before+180)
+    if (before && stops.length < count) stops.push(before)
+    range(0,before)
+    range(before+180,work)
+  } else range(0,work)
+  for (let i=stops.length; i<count; i++) {
+    const longest = ranges.reduce((a,b) => a.length/a.parts >= b.length/b.parts ? a : b)
+    longest.parts++
+  }
+  for (const {from,length,parts} of ranges)
+    for (let n=1;n<parts;n++) stops.push(from + Math.round(n*length/parts/5)*5)
+  stops.sort((a,b)=>a-b)
+
+  let spent = 0, clock = start
+  for (const task of tasks) {
+    task.spans = []
+    const end = spent + task.minutes
+    while (spent < end) {
+      const rest = spent === stops[0]
+      if (rest) {
+        stops.shift()
+        clock += breakMinutes
+      }
+      const length = Math.min(end,stops[0] ?? end) - spent
+      task.spans.push({ startTime:clock, minutes:length, rest })
+      spent += length
+      clock += length
+    }
+    task.startTime = task.spans[0].startTime
+  }
+}
+
+function sessionRows(tasks) {
+  const rows = []
+  tasks.forEach((task,index) => {
+    const spans = task.spans || [task]
+    spans.forEach((span,part) => {
+      if (span.rest) rows.push({type:'Break',title:'10-minute break',minutes:breakMinutes,
+        startTime:span.startTime-breakMinutes})
+      const title = spans.length > 1 ? task.title+' · Block '+(part+1)+' of '+spans.length : task.title
+      rows.push({...task, index, blockIndex:part, title, more:part<spans.length-1,
+        startTime:span.startTime, minutes:span.minutes})
+    })
+  })
+  return rows
+}
+
+function pauseMinutes(tasks) {
+  return tasks.reduce((sum,t)=>sum+(t.spans?.filter(span=>span.rest).length || 0)*breakMinutes,0)
+}
+
 function personalizedPlan(draft) {
+  if (draft.plan === 'original' && !hasCurated()) return new Map()
   const dates = studyDates(draft)
   const start = timeInMinutes(draft.time)
   const minutes = draft.hours * 60
@@ -136,7 +215,7 @@ function personalizedPlan(draft) {
       tasks[0].startTime = start
       tasks[0].minutes = 30
     } else {
-      allocateTime(tasks, minutes, start, draft.focus)
+      allocateSessions(tasks, minutes, start, draft.focus)
     }
     days.set(date, tasks)
   }
@@ -156,6 +235,7 @@ function matchSchedule(today, exam, stage, hours) {
     else if (fits(6)) plan = 'structured'
     else plan = 'intensive'
   }
+  if (plan === 'original' && !hasCurated()) return null
   const start = Math.max(today, shiftMonths(end, -plans[plan].months))
   const compressed = !fits(1)
   const settings = compressed
@@ -176,6 +256,7 @@ function makePlan(draft) {
 // Existing browser saves keep their original dates and task IDs until edited.
 function legacyPlan({plan='original',start,week,finish,exam,mode='start'}){
  const dates=[],length=plans[plan].days,original=plan==='original'
+ if(original&&!hasCurated())return new Map()
  const back=mode==='exam'
  const anchor=back?Date.parse(exam)-(original?38:1)*dayMs:Date.parse(start)
  const limit=!back&&finish?Date.parse(finish):Infinity

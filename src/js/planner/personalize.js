@@ -28,6 +28,7 @@ function studyChoices(details) {
 }
 
 function recommendProfile(details, today, guided = false) {
+  if (guided && !hasCurated()) return null
   const stage = stageFor(details)
   const deadline = planningDeadline(details, today)
   const choices = studyChoices(details)

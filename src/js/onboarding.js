@@ -75,7 +75,8 @@ function studentQuestions(values) {
         ${subjects.map(([title],i)=>`<div class="subjectChoice"><span>${title}</span>
           <div class="answerChips">${['Strong','Weak'].map(tag=>`<label><input type="checkbox" name="subject_${i}" aria-label="${title} · ${tag}" value="${tag}"><span>${tag}</span></label>`).join('')}</div></div>`).join('')}
       </details>`,
-    `<div class="introPair"><label>Daily study time<select name="study_hours"><option value="">Suggest hours</option>
+    `<p class="introNote">Your daily time includes 10-minute breaks between focus blocks.</p>
+      <div class="introPair"><label>Daily study time<select name="study_hours"><option value="">Suggest hours</option>
         ${Array.from({length:23},(_,i)=>1+i/2).map(n=>`<option value="${n}">${n} ${n===1?'hour':'hours'}</option>`).join('')}</select></label>
       ${field('start_time','time')}</div>
       <div class="timeShortcuts">${Object.keys(studyTimes).map(key=>`<button type="button" data-period="${key}">${key}</button>`).join('')}</div>
@@ -287,7 +288,7 @@ function profileRecommendation(guided = false) {
         <p id="matchReason"></p>
         <p id="focusNote"></p>
         ${match.tentative ? '<p class="introNote">We used 1 February as a planning estimate. Confirm the actual date before saving your timetable.</p>' : ''}
-        ${info.months === 12 ? `<button type="button" class="swapCourse">${guided?'Use the standard sequence':'Try Vaibhav’s curated sequence'}</button>` : ''}
+        ${info.months === 12 && hasCurated() ? `<button type="button" class="swapCourse">${guided?'Use the standard sequence':'Try Vaibhav’s curated sequence'}</button>` : ''}
         <p class="introNote">Review the dates and tasks next. Your saved timetable stays unchanged until you confirm.</p>
         <button class="primary row" id="generatePlan">Generate my study plan ${icon('arrow')}</button>`
       : '<p>There’s too little space for this schedule. Check your exam date, hours, days off and study break. You can change your answers or use the plan finder.</p><button class="primary" id="chooseAgain">Find my plan</button>'}
