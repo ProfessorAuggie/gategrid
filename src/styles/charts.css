@@ -1,0 +1,277 @@
+/* Charts use the same color scale and selected-value row in each mode. */
+.progressCharts {
+  --blue:#315bdd;
+  --teal:#16947f;
+  --ice:#c6d8fe;
+  --grid:color-mix(in srgb,var(--quiet) 22%,transparent);
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  margin-top:18px;
+  gap:18px;
+}
+[data-theme=dark] .progressCharts {
+  --blue:#82a6ff;
+  --teal:#4ad3b3;
+  --ice:#334c75;
+}
+.chartCard {
+  display:flex;
+  flex-direction:column;
+  min-width:0;
+  background:var(--surface);
+  padding:21px 23px 0;
+  border-radius:17px;
+  border:1px solid var(--rule);
+  box-shadow:var(--shadow);
+}
+.graphTitle,.chartReadout,.chartSwitch,.graphKey,.graphKey span,.statusBody,.statusLegend button {
+  display:flex;
+  align-items:center;
+}
+.graphTitle,.chartReadout { justify-content:space-between; gap:8px }
+.graphTitle { min-height:37px }
+.graphTitle h2 { font-size:20px; letter-spacing:-.04em; line-height:1.15 }
+.chartSwitch { background:var(--pale); border-radius:10px; padding:3px; flex:none }
+.chartSwitch button {
+  padding:0 10px;
+  min-height:31px;
+  color:var(--quiet);
+  font-size:13px;
+  font-weight:630;
+  border-radius:7px;
+}
+.chartSwitch button[aria-pressed=true] {
+  background:var(--surface);
+  box-shadow:0 1px 4px #13263e1f;
+  color:var(--brand);
+}
+.chartSwitch button:hover { color:var(--brand) }
+.graphKey {
+  gap:16px;
+  color:var(--body);
+  font-size:12px;
+  font-weight:560;
+  margin-top:14px;
+}
+.graphKey span { gap:6px }
+.graphKey span:before {
+  content:"";
+  width:10px;
+  height:10px;
+  background:var(--blue);
+  border-radius:3px;
+}
+.graphKey span:nth-child(2):before { background:var(--ice) }
+.graphKey small { font-size:12px; color:var(--quiet); margin:0 0 0 auto }
+#planChart .graphKey span:before {
+  width:16px;
+  height:0;
+  background:none;
+  border-top:3px solid var(--blue);
+}
+#planChart .graphKey span:nth-child(2):before { border-top:2px dashed var(--teal) }
+.graphPlot { position:relative; margin:26px 0 46px 27px; height:153px }
+.graphGrid { position:absolute; left:0; right:0; border-bottom:1px dashed var(--grid) }
+.graphGrid:first-child { border-bottom-style:solid }
+.graphGrid span,.tickDate,.columnLabel {
+  position:absolute;
+  font-size:11.5px;
+  font-weight:540;
+  color:var(--quiet);
+  white-space:nowrap;
+}
+.graphGrid span { right:calc(100% + 10px); top:0; transform:translateY(-50%) }
+.tickDate,.columnLabel { top:calc(100% + 9px) }
+.tickDate { transform:translateX(-50%) }
+.chartReadout {
+  border-top:1px solid var(--rule);
+  min-height:77px;
+  margin-top:auto;
+  padding:10px 0;
+  font-size:13px;
+  color:var(--quiet);
+  line-height:1.4;
+}
+.chartReadout b { display:block; color:var(--ink); font-size:14px; margin-bottom:2px; letter-spacing:-.018em }
+.chartReadout button,.chartReadout a {
+  font-size:13px;
+  font-weight:670;
+  color:var(--brand);
+  gap:6px;
+  flex:none;
+  min-height:42px;
+}
+.chartReadout svg { width:15px }
+.chartReadout button:hover,.chartReadout a:hover { text-decoration:underline }
+
+/* Scheduled tasks */
+#planChart .graphPlot { margin-right:20px }
+#planChart .graphPlot svg {
+  position:absolute;
+  height:100%;
+  width:100%;
+  color:var(--blue);
+  overflow:visible;
+  transform-origin:bottom;
+}
+#planChart polyline { vector-effect:non-scaling-stroke; stroke-linejoin:round; fill:none }
+.doneLine { stroke:var(--blue); stroke-width:3; stroke-linecap:round }
+.plannedLine { stroke:var(--teal); stroke-width:2; stroke-dasharray:5 4 }
+.taskCursor { position:absolute; height:100%; border-left:1px dashed var(--quiet) }
+.taskMark {
+  position:absolute;
+  width:7px;
+  height:7px;
+  transform:translate(-50%,50%);
+  background:var(--surface);
+  border:2px solid var(--teal);
+  border-radius:50%;
+}
+.doneMark { border-color:var(--blue); background:var(--blue) }
+.taskCursor .taskMark { width:11px; height:11px; left:-.5px; border-width:2.5px }
+.taskCursor .doneMark { box-shadow:0 0 0 4px color-mix(in srgb,var(--blue) 18%,transparent); background:var(--surface) }
+.taskSlider {
+  position:absolute;
+  inset:-8px -8px;
+  margin:0;
+  width:calc(100% + 16px);
+  height:calc(100% + 16px);
+  cursor:crosshair;
+  opacity:0;
+  touch-action:pan-y;
+}
+.graphPlot:has(.taskSlider:focus-visible) { outline:2px solid var(--brand); outline-offset:8px }
+.taskTip {
+  position:absolute;
+  transform:translateX(-50%);
+  color:var(--surface);
+  background:var(--ink);
+  font-size:12px;
+  text-align:center;
+  padding:6px 10px;
+  border-radius:8px;
+  pointer-events:none;
+  opacity:0;
+  white-space:nowrap;
+  box-shadow:var(--shadow);
+}
+.taskTip b { display:block }
+.graphPlot:has(.taskSlider:active,.taskSlider:focus-visible) .taskTip { opacity:1 }
+@media(hover:hover) { .graphPlot:has(.taskSlider:hover) .taskTip { opacity:1 } }
+
+/* Bars have full-height targets, including zero and unattempted results. */
+.subjectBars { display:flex; position:absolute; inset:0 0 -28px }
+.subjectBars button {
+  position:relative;
+  flex:1;
+  min-width:0;
+  justify-content:center;
+  align-items:end;
+  padding:0 0 28px;
+  border-radius:6px;
+}
+.subjectColumn {
+  position:relative;
+  display:block;
+  width:60%;
+  max-width:32px;
+  height:var(--size);
+  border-radius:5px 5px 0 0;
+  overflow:hidden;
+  background:var(--ice);
+}
+.subjectColumn span { position:absolute; inset:auto 0 0; height:var(--value); background:var(--blue) }
+.subjectBars .columnLabel { top:auto; bottom:0 }
+.subjectBars [aria-pressed=true] .columnLabel { font-weight:800; color:var(--brand) }
+.subjectBars [aria-pressed=true] .subjectColumn { outline:2px solid var(--brand); outline-offset:2px }
+.subjectBars button:hover .subjectColumn { filter:saturate(1.35) }
+.subjectBars button:focus-visible { outline-offset:0; outline-width:2px }
+.subjectBars button:focus-visible .subjectColumn { outline:none }
+.quizChart { --wrong:#ffd4ab }
+[data-theme=dark] .quizChart { --wrong:#97522a }
+.quizChart .subjectColumn,.quizChart .graphKey span:nth-child(2):before { background:var(--wrong) }
+.quizChart .subjectColumn span,.quizChart .graphKey span:first-child:before { background:var(--teal) }
+.quizChart .unattempted .subjectColumn,.quizChart .graphKey span:nth-child(3):before {
+  background:repeating-linear-gradient(-45deg,var(--rule) 0 2px,var(--pale) 2px 6px);
+}
+
+/* The status legend and ring also control the subject list filter. */
+.statusBody { flex:1; justify-content:space-evenly; gap:19px; margin:20px 0 }
+.statusPie {
+  position:relative;
+  display:grid;
+  place-content:center;
+  justify-items:center;
+  width:min(46%,188px);
+  aspect-ratio:1;
+  color:var(--quiet);
+  font-size:13px;
+  line-height:1.25;
+}
+.statusPie svg { width:100%; height:100%; position:absolute; transform:rotate(-90deg); fill:none }
+.statusPie b { font-size:34px; color:var(--ink); letter-spacing:-.05em }
+#statusChart .completed { --sector:var(--teal) }
+#statusChart .started { --sector:var(--blue) }
+#statusChart .new { --sector:var(--ice) }
+.statusPie circle { stroke:var(--sector); stroke-width:17; cursor:pointer }
+.statusPie circle:hover { stroke-width:21 }
+.statusLegend { min-width:45% }
+.statusLegend button {
+  width:100%;
+  font-weight:550;
+  gap:9px;
+  min-height:44px;
+  font-size:14px;
+  color:var(--body);
+  padding:0 7px;
+  border-radius:8px;
+}
+.statusLegend button:before { content:""; width:10px; height:10px; border-radius:50%; background:var(--sector) }
+.statusLegend b { margin-left:auto; color:var(--ink) }
+.statusLegend svg { width:14px; color:var(--quiet) }
+.statusLegend button:hover,.statusLegend [aria-pressed=true] { background:var(--accent); color:var(--brand) }
+@media(prefers-reduced-motion:no-preference) {
+  [data-motion=on] .subjectColumn,[data-motion=on] .subjectColumn span { transition:height .4s ease }
+  [data-motion=on] .taskTip { transition:opacity .13s }
+  [data-motion=on] .statusPie circle { transition:stroke-width .18s }
+}
+@media(max-width:1030px) {
+  .chartCard { padding:17px 16px 0 }
+  .graphTitle h2 { font-size:18px }
+  .graphKey { gap:12px }
+  .chartSwitch button { padding:0 8px; font-size:12px }
+  .statusLegend button { gap:6px; font-size:13px }
+}
+@media(max-width:835px) {
+  .progressCharts { grid-template-columns:minmax(0,1fr); gap:14px; margin-top:14px }
+  .chartCard { padding:18px 20px 0 }
+  .statusPie { max-width:152px }
+  .graphPlot { height:144px }
+  .chartReadout { min-height:68px }
+}
+@media(max-width:500px) {
+  .chartCard { padding:15px 14px 0; border-radius:14px }
+  .graphTitle h2 { font-size:17px }
+  .chartSwitch button { padding:0 7px; min-height:32px }
+  .graphKey,.graphKey small { font-size:11.5px }
+  .graphPlot { margin-left:22px; margin-top:22px; margin-bottom:42px; height:132px }
+  .graphGrid span,.tickDate,.columnLabel { font-size:10.5px }
+  .chartReadout b { font-size:13px }
+  .statusBody { gap:9px; justify-content:space-between }
+  .statusLegend { flex:auto }
+  .statusPie { font-size:11px; max-width:130px }
+  .statusPie b { font-size:27px }
+}
+@media(max-width:369px) {
+  .graphTitle h2 { font-size:15px }
+  .chartSwitch button { padding-inline:5px }
+  .graphKey,.graphKey small,.chartReadout { font-size:11px }
+  .graphKey { gap:8px }
+  .graphKey span { gap:4px }
+  .columnLabel { font-size:9px }
+  .subjectColumn { width:55% }
+  .statusLegend svg { display:none }
+  .graphTitle { gap:4px }
+  .statusLegend button { padding-inline:3px }
+  .statusPie { width:40%; font-size:10px }
+}

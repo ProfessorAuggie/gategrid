@@ -30,12 +30,13 @@ function dashboardTimetable(schedule) {
   const plan = schedule.plan
   if (!hasPlanAccess(plan))
     return {href:'#setup/' + plan, title:'My timetable', detail:'Check plan access'}
-  const progress = nextStudy(schedule,todayUTC())
-  if (!progress) return {href:'#setup/' + plan, title:'My timetable', detail:'Review plan dates'}
+  const days = makePlan(schedule)
+  const progress = timetableProgress(days,schedule.checked,todayUTC())
+  if (!progress.total) return {href:'#setup/' + plan, title:'My timetable', detail:'Review plan dates'}
   return {
     href:'#calendar', title:plans[plan].name,
     detail:progress.complete + ' of ' + progress.total + ' tasks done',
-    date:progress.next?.date, progress
+    date:progress.next?.date, progress, days
   }
 }
 
@@ -43,14 +44,21 @@ function refreshDashboardPlan() {
   const timetable = dashboardTimetable(config)
   const link = $('#dashboardPlan')
   link.href = timetable.href
+  const progress = timetable.progress
+  const meter = progress ? bar(100*progress.complete/progress.total) : ''
   link.innerHTML = `<span class="tile">${icon('calendar')}</span>
-    <span><b>${timetable.title}</b>${timetable.detail}</span>${icon('next')}`
+    <div class="summaryMetric"><b>${timetable.title}</b><span>${timetable.detail}</span>${meter}</div>${icon('next')}`
   link.onclick = () => {
     if (timetable.date == null) return
     selected = timetable.date
     sessionStorage.selectedPlanDay = selected
   }
-  if (timetable.progress) pendingSummary(timetable.progress)
+  $('#planChart').hidden = !timetable.progress
+  $('#statusChart').hidden = !!timetable.progress
+  if (progress) {
+    pendingSummary(progress)
+    drawTaskChart(timetable.days,config.checked,todayUTC())
+  }
 }
 
 function progressDashboard() {
@@ -79,15 +87,20 @@ function progressDashboard() {
         <div class="otherProgress">
           <a href="#practice">
             <span class="tile">${icon('Practice')}</span>
-            <span><b id="quizSummary"></b><span id="quizResult"></span></span>${icon('next')}
+            <div class="summaryMetric"><b id="quizSummary"></b><span id="quizResult"></span>${bar(0)}</div>${icon('next')}
           </a>
           <a id="dashboardPlan"></a>
         </div>
       </div>
       <div id="pendingWork" aria-live="polite" hidden></div>
+      <div class="progressCharts">
+        <section class="chartCard" id="planChart" aria-labelledby="taskChartTitle" hidden></section>
+        <section class="chartCard" id="subjectChart" aria-labelledby="subjectChartTitle"></section>
+        <section class="chartCard" id="statusChart" aria-labelledby="statusChartTitle" hidden></section>
+      </div>
       <div class="breakdownHeading">
         <div>
-          <h2>By subject <span id="matchingCount" class="count"></span></h2>
+          <h2>Subject details <span id="matchingCount" class="count"></span></h2>
           <p>Select a subject to check off topics.</p>
         </div>
         <label>${icon('filter')}<select id="progressFilter" aria-label="Filter subjects by progress">
@@ -116,6 +129,7 @@ function progressDashboard() {
       </div>
     </section>`
   $('#studySync').textContent = syncMessage(syncState)
+  initSubjectChart()
   refreshDashboardPlan()
   $('#progressFilter').onchange = updateDashboard
   $('#noSubjects button').onclick = () => {
@@ -139,6 +153,9 @@ function updateDashboard() {
   $('#nextLesson span').textContent = next.label
   $('#quizSummary').textContent = quizzes + ' of ' + rows.length + ' quizzes taken'
   $('#quizResult').textContent = quizzes ? correct + ' of ' + (quizzes * 3) + ' correct on latest attempts' : 'Try a practice quiz'
+  $('.otherProgress a:first-child .track div').style.width = 100*quizzes/rows.length+'%'
+  updateSubjectChart(rows)
+  if (!$('#statusChart').hidden) drawStatusChart(rows,filter)
   let matches = 0
   rows.forEach((row,i) => {
     const el = $('#progressRow' + i)
