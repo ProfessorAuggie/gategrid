@@ -90,13 +90,17 @@ nav>a[aria-current]:after,#resourceBtn.active:after{content:'';position:absolute
  body:has(#quickNav){padding-bottom:calc(66px + env(safe-area-inset-bottom))}
  html{scroll-padding-bottom:calc(76px + env(safe-area-inset-bottom))}
  #quickNav{
-  display:grid;grid-template-columns:repeat(4,1fr);padding:6px 8px calc(6px + env(safe-area-inset-bottom));
+  display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:6px 8px calc(6px + env(safe-area-inset-bottom));
   position:fixed;bottom:0;inset-inline:0;z-index:2;background:var(--surface);
   border-top:1px solid var(--rule);box-shadow:0 -5px 21px #2114460a
  }
  #quickNav a{color:var(--quiet);display:grid;place-items:center;align-content:center;gap:4px;font-size:11px;font-weight:620;min-height:52px;border-radius:13px}
  #quickNav a[aria-current]{background:var(--accent);color:var(--brand);font-weight:750}
  #quickNav svg{width:21px;height:21px}
+}
+@media(max-width:360px){
+ #quickNav{padding-inline:3px}
+ #quickNav a{font-size:10px}
 }
 @media(max-height:420px){
  #quickNav{display:none}

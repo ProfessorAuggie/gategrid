@@ -76,7 +76,7 @@ function watchPaidPlans() {
     if (lost.includes(config?.plan)) agenda = undefined
     if ($('#profileMatch') || $('#finder')) modal.close()
     if (lost.includes(recommendedSettings?.plan)) recommendedSettings = undefined
-    if (page==='plans' || page==='calendar' && lost.includes(config?.plan) ||
+    if (page==='plans' || ['calendar','progress'].includes(page) && lost.includes(config?.plan) ||
         lost.some(id=>location.hash==='#setup/'+id)) render()
   }
   document.addEventListener('visibilitychange',check)

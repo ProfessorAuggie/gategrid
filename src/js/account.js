@@ -12,9 +12,15 @@ const syncMessages = {
   unavailable: 'Couldn’t load your account. You’re using local guest progress.'
 }
 
+function syncMessage(status) {
+  return profile?.preview && status === 'saved' ? 'Student test saved in this tab only' : syncMessages[status]
+}
+
 function updateSync(status) {
   syncState = status
-  const message = profile?.preview && status === 'saved' ? 'Student test saved in this tab only' : syncMessages[status]
+  const message = syncMessage(status)
+  const dashboardStatus = $('#studySync')
+  if (dashboardStatus) dashboardStatus.textContent = message
   $('#saveLocation').textContent = 'GateGrid · ' + message
   const notice = $('#syncNotice')
   const warning = ['error', 'conflict', 'unavailable'].includes(status)

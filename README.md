@@ -4,6 +4,8 @@
 
 Guests can switch between the three free plans on the homepage. Tap a day, adjust the start time and hours, expand a task to see its sessions, or tap the break total to see the ten-minute breaks. Choose **Download week** to save the free sample as an ICS calendar without signing in. The sample week leaves saved work untouched. Signed-in students can use **Continue studying** to open their next unfinished day. On small screens the timetable opens one week at a time. Choose **Month** for the full calendar and study phases.
 
+[Progress](https://gategrid.vercel.app/#progress) shows checked topics, subjects completed, the latest score for each quiz, and tasks completed in the active timetable. Select a subject to update its checklist or retry a quiz. Guests keep their study progress in the current browser. Signed-in students can sync it across devices.
+
 **Find my plan** recommends a schedule based on the student's target date, preparation stage and available hours. Students can preview individual study days, start a focus timer, check off tasks and export their timetable as an ICS calendar.
 
 Signed-in students can set up their profile in five steps or return later through **Account → Edit profile**. The planner can skip weekly days off and a date range for exams or work. It gives weak subjects a larger share of flexible study time without extending the day. When only a future target year is available, 1 February is a planning estimate. Review the date before saving. Changes to a profile leave existing timetables intact.

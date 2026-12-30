@@ -1,11 +1,11 @@
 const $=s=>document.querySelector(s),modal=$('dialog'),content=$('#body'),search=$('.search input'),filter=$('.filter select')
 const root=document.documentElement
 $('#resourceBtn').insertAdjacentHTML('beforeend',icon('chevron'))
-$('#progressLink').insertAdjacentHTML('afterbegin',icon('chart'))
+$('#progressLink').insertAdjacentHTML('afterbegin',icon('checklist'))
 $('#menu').innerHTML=icon('menu')
 const quickNav = $('#quickNav')
 quickNav.innerHTML = [['plans','Subjects','Plans'],['calendar','calendar','Timetable'],
- ['syllabus','book','Syllabus'],['practice','Practice','Practice']].map(([id,symbol,label])=>
+ ['syllabus','book','Syllabus'],['practice','Practice','Practice'],['progress','chart','Progress']].map(([id,symbol,label])=>
   `<a href="#${id}">${icon(symbol)}${label}</a>`).join('')
 const resourceMenu=$('#resourceLinks'),nav=$('nav')
 resourceMenu.querySelectorAll('[data-icon]').forEach(a=>a.insertAdjacentHTML('afterbegin',icon(a.dataset.icon)))
@@ -69,7 +69,7 @@ let state = testRequested ? {} : readGuestStudy()
 function route() {
   const [name, plan] = location.hash.slice(1).split('/')
   if (name === 'setup' && Object.hasOwn(plans, plan)) page = 'setup'
-  else if (Object.hasOwn(libraryTitles, name) || name === 'calendar' || name === 'admin' || name === 'plan-request') page = name
+  else if (Object.hasOwn(libraryTitles, name) || ['calendar','progress','admin','plan-request'].includes(name)) page = name
   else if (name === 'path' || /^(lesson|flow)-/.test(name)) page = 'path'
   else page = 'plans'
   search.value = filter.value = ''
@@ -98,6 +98,7 @@ function render() {
   if (page === 'plans') return choosePlan()
   if (page === 'setup') return setup(location.hash.split('/')[1])
   if (page === 'calendar') return calendar()
+  if (page === 'progress') return progressDashboard()
   if (page === 'admin') return adminPortal()
   if (page === 'plan-request') return paidGate(location.hash==='#plan-request/revision' ? 'revision' : 'original')
 
@@ -118,13 +119,14 @@ function show(tag,title,html){
  reveal(content)
 }
 function overview(){
- const plan=config&&makePlan(config)
+ const dashboard=page==='progress'?'':'<a class="link" href="#progress">View full progress '+icon('arrow')+'</a>'
+ const plan=config&&hasPlanAccess(config.plan)&&makePlan(config)
  const tasks=plan?[...plan.values()].flat():[]
  const completed=tasks.filter(t=>config.checked[t.id]).length
  const planProgress=tasks.length?
   `<a class="link" href="#calendar">Timetable tasks<span>${completed} / ${tasks.length}</span>${bar(100*completed/tasks.length)}</a>`:
   '<a class="link" href="#plans">Choose a study plan →</a>'
- show('GATE CSE','My progress',planProgress+'<h3>Syllabus topics</h3>'+subjects.map(([name],i)=>`<button class="link" onclick="study(${i},true)">${name}<span>${done(i)} / ${counts[i]}</span>${bar(pct(i))}</button>`).join(''))
+ show('GATE CSE','My progress',dashboard+planProgress+'<h3>Syllabus topics</h3>'+subjects.map(([name],i)=>`<button class="link" onclick="study(${i},true)">${name}<span>${done(i)} / ${counts[i]}</span>${bar(pct(i))}</button>`).join(''))
 }
 
 $('.search').insertAdjacentHTML('afterbegin',icon('search'))

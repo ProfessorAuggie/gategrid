@@ -14,6 +14,7 @@ function layout(name){
 function saveSubjectProgress() {
  saveStudy()
  if (Object.hasOwn(libraryTitles,page)) showSubjects()
+ else if (page==='progress') updateDashboard()
  else if (page==='path') render()
 }
 function bookmark(i){
@@ -109,6 +110,7 @@ function quiz(i,n=0,score=0){
  state['score'+i]=score+' / 3'
  saveStudy()
  if(page==='practice')showSubjects()
+ if(page==='progress')updateDashboard()
  show(subjects[i][0],'You scored '+score+' / 3',`<button class="primary" onclick="study(${i})">Review subject</button><button class="link" onclick="quiz(${i})">Try again</button>`)
  if(score===3)celebrate($('#dialogTitle'))
  return

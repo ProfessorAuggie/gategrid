@@ -38,6 +38,7 @@ const paths = {
   cap: 'M2 9l10-5 10 5-10 5zM6 11v6q6 5 12 0v-6M22 9v7',
   chevron: 'm6 9 6 6 6-6',
   back: 'M20 12H4m7-7-7 7 7 7',
+  checklist: 'm3 6 1.5 1.5L8 4M11 6h10M3 13l1.5 1.5L8 11m3 2h10M4 20h2m5 0h10',
   chart: 'M4 20v-8m7 8V4m7 16V9',
   clock: 'M21.5 12a9.5 9.5 0 1 1-19 0 9.5 9.5 0 0 1 19 0ZM12 6.5V12l4 2.5',
   compare: 'M7 3 3 7l4 4M3 7h17M17 13l4 4-4 4m4-4H4',

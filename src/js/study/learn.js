@@ -19,15 +19,24 @@ function node(i){
  <span class="tile">${icon(symbol)}</span>
  <span>${name}<small>${outline[i].length} lessons · ${done(i)}/${counts[i]} topics</small></span>${icon('arrow')}</a>`
 }
+// Match the dashboard and syllabus, including the first check out of 156.
+function syllabusPercent(completed) {
+ return completed===0?0:Math.max(1,Math.floor(100*completed/total))
+}
+function nextLessonLink(){
+ const current=state.read??state.last??0
+ const next=pct(current)===100?sequence.find(i=>pct(i)<100):current
+ if(next==null)return {href:'#practice',label:'Practice quizzes'}
+ return {href:url(next,resumeAt(next)),label:state.read!=null||state.last!=null||done(next)?'Continue learning':'Start learning'}
+}
 function showStudyProgress(){
  $('#planLink').innerHTML=icon('calendar')+(config?'My timetable':'Plan my schedule')
- const current=state.read??state.last??0
- const next=pct(current)===100?sequence.find(i=>pct(i)<100)??0:current
- $('#start').onclick=()=>location.hash=url(next,resumeAt(next))
- $('#start').innerHTML=(state.read!=null?'Resume lesson':'Start learning')+icon('arrow')
+ const next=nextLessonLink()
+ $('#start').onclick=()=>location.hash=next.href
+ $('#start').innerHTML=next.label+icon('arrow')
  const completed=subjects.reduce((sum,_,i)=>sum+done(i),0)
- const percentage=completed===0?0:Math.max(1,Math.floor(100*completed/total))
- $('#progress').innerHTML=`<span class="ring" style="--done:${100*completed/total}%"><b>${percentage}%</b></span><span class="progress-copy">Your progress<small>${completed} of ${total} topics completed</small><span class="row">View breakdown ${icon('arrow')}</span></span>`
+ const percentage=syllabusPercent(completed)
+ $('#syllabusProgress').innerHTML=`<span class="ring" style="--done:${100*completed/total}%"><b>${percentage}%</b></span><span class="progress-copy">Your progress<small>${completed} of ${total} topics completed</small><span class="row">View breakdown ${icon('arrow')}</span></span>`
  const lessons=outline.reduce((sum,groups)=>sum+groups.length,0)
  $('#stats').textContent=subjects.length+' subjects · '+lessons+' guided lessons · '+total+' syllabus topics'
 }
