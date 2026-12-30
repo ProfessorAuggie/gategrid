@@ -2,12 +2,12 @@
 
 Use a Supabase Free project and an existing Vercel Hobby project for a personal, non-commercial site. Check [Supabase Free limits](https://supabase.com/pricing) and [Vercel Hobby eligibility](https://vercel.com/docs/plans/hobby). Stay within the free quotas. The site also works without a Supabase project.
 
-The production build for `gategrid.vercel.app` uses the Supabase URL and browser publishable key in [production.json](../scripts/production.json). These two values are public. Database permissions and row-level security control access to progress. Local servers, previews and forks do not load this file by default. To switch projects, supply both environment variables. To turn accounts off, set both variables to empty strings and redeploy.
+The production build for `gategrid.vercel.app` uses the Supabase URL and browser publishable key in [production.json](../scripts/production.json). These two values are public. Database permissions and row-level security control access to progress. Local servers, previews and forks default to guest mode. They use this public pair only to fetch the three free templates during startup or build. To switch projects, supply both environment variables. To turn accounts off, set both variables to empty strings and redeploy.
 
 ## Set up another project
 
 1. Open the [Supabase dashboard](https://supabase.com/dashboard/projects). Choose an existing GateGrid project or create one in a Free organization. Store its database password in a password manager.
-2. In **SQL Editor**, apply the migrations once in order — [progress](migrations/202612280001_gategrid_progress.sql), [admin portal](migrations/20261228150333_gategrid_admin_portal.sql), [student profiles](migrations/20261228193849_gategrid_profiles.sql), [onboarding and insights](migrations/20261228195011_gategrid_onboarding.sql), [account deletion requests](migrations/20261229064854_gategrid_deletion_requests.sql), [paid plan access](migrations/20261229072144_gategrid_paid_curated_access.sql), [weekly availability](migrations/20261229075250_gategrid_weekly_availability.sql), [plan requests](migrations/20261229104914_gategrid_plan_requests.sql), [paid revision](migrations/20261229165337_gategrid_paid_revision.sql), [original payment QR](migrations/20261230043235_gategrid_fixed_payment_qr.sql), then [preset UPI amounts](migrations/20261230062918_gategrid_plan_amount_qr.sql). On an existing project, check migration history first.
+2. In **SQL Editor**, apply the migrations once in order — [progress](migrations/202612280001_gategrid_progress.sql), [admin portal](migrations/20261228150333_gategrid_admin_portal.sql), [student profiles](migrations/20261228193849_gategrid_profiles.sql), [onboarding and insights](migrations/20261228195011_gategrid_onboarding.sql), [account deletion requests](migrations/20261229064854_gategrid_deletion_requests.sql), [paid plan access](migrations/20261229072144_gategrid_paid_curated_access.sql), [weekly availability](migrations/20261229075250_gategrid_weekly_availability.sql), [plan requests](migrations/20261229104914_gategrid_plan_requests.sql), [paid revision](migrations/20261229165337_gategrid_paid_revision.sql), [original payment QR](migrations/20261230043235_gategrid_fixed_payment_qr.sql), [preset UPI amounts](migrations/20261230062918_gategrid_plan_amount_qr.sql), then [free templates](migrations/20261230113657_gategrid_free_templates.sql). Populate the [free timetable templates](#free-timetable-templates) before building. On an existing project, check migration history first.
 3. Under **Authentication → Providers**, enable email and password sign-up. Keep email confirmation enabled. Under **URL Configuration**, set the site URL to `https://gategrid.vercel.app` and allow `https://gategrid.vercel.app/` as a redirect. For local development also allow `http://localhost:3000/`. Only add exact origins you control.
 4. In the project’s **Connect** dialog, find the project URL and the publishable key. In the GateGrid [Vercel project](https://vercel.com/dashboard) open **Settings → Environment Variables**. Set these two variables in Production.
 
@@ -24,7 +24,7 @@ Never put a database password, secret key, service-role key or access token in a
 
 ## Row Level Security (RLS)
 
-GateGrid enables RLS on every application table. The two public tables, `gategrid_profiles` and `gategrid_progress`, require the caller’s own user ID and an active session. Students can insert, read and update their own data. Guests keep progress in their browser. Admins use permission-checked reports to view another student’s data.
+GateGrid enables RLS on every application table. The student tables `gategrid_profiles` and `gategrid_progress` require the caller’s own user ID and an active session. Students can insert, read and update their own data. Guests keep progress in their browser. Admins use permission-checked reports to view another student’s data.
 
 Tables in `gategrid_private` deny direct client access. Functions that read these tables check the caller’s permissions separately. The payment function checks the caller and order status. Only the admin can retrieve the original Paytm image.
 
@@ -61,6 +61,12 @@ Refresh GateGrid and choose **Account → Admin portal**. To revoke access, run 
 The directory includes up to 15 accounts per page, including accounts without progress. Sign-in and verification counts refer to all registered accounts. Selecting a user requests only that user's study snapshot and account fields. Admins cannot edit other students' rows. The deletion queue is separate from the read-only directory. Never include passwords, session tokens, or auth metadata in a report. Guest work and local scratch notes are outside the database.
 
 Run [the database access tests](tests/admin.sql), [onboarding tests](tests/onboarding.sql) and [availability tests](tests/weekly.sql) as the database owner on a test project after applying the migrations. Each transaction uses temporary accounts and rolls back. Test mode on the website uses a separate tab and never impersonates a student.
+
+## Free timetable templates
+
+In the Supabase Table Editor, populate `public.gategrid_free_templates` with one row per free plan. Enter the plan ID in `plan` and a JSON array of blocks in `schedule`. Each block has the form `[dayCount, "Focus", "Assessment", "Lesson codes"]`. Lesson codes are space-separated pairs of subject and lesson indexes. The required totals are 92 days for `intensive`, 184 for `structured` and 365 for `annual`. To move projects, export these three rows directly from Supabase and import them into the new project. Keep exports outside Git.
+
+Only these free blocks are public. The anonymous build client can read the two columns and cannot change them. The build validates all three plans before publishing. After edits, redeploy Vercel or restart the development server. Changing block order may change the meaning of existing task IDs, so check saved calendars before release. Student choices and completion marks stay in `public.gategrid_progress`.
 
 ## Paid plans
 

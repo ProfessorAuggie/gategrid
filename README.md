@@ -39,7 +39,7 @@ npm ci
 npm run dev
 ```
 
-Visit [localhost:3000](http://localhost:3000). The development server reads directly from `src/`.
+Visit [localhost:3000](http://localhost:3000). The development server reads the site from `src/` and loads the three public timetable templates from Supabase once at startup. A network connection is needed for development and builds. The default tests use offline examples.
 
 ## Review a release
 
@@ -65,7 +65,7 @@ Visit [localhost:3000](http://localhost:3000). The development server reads dire
 | [src/js/preview.js](src/js/preview.js) | Isolated student test profile and reset controls |
 | [src/js/progress.js](src/js/progress.js) | Guest storage, account snapshots, validation and save retries |
 | [supabase/](supabase/) | Setup and database migration with row-level security |
-| [src/js/content/](src/js/content/) | Plan data, syllabus, lessons, quizzes and official references |
+| [src/js/content/](src/js/content/) | Plan descriptions, syllabus, lessons, quizzes and official references |
 | [src/js/planner/](src/js/planner/) | Plan matching, scheduling, calendar export and focus timer |
 | [src/js/study/](src/js/study/) | Subject library, guided lessons and interactive flowcharts |
 | [src/styles/](src/styles/) | Shared styles and feature stylesheets |
@@ -76,7 +76,8 @@ Visit [localhost:3000](http://localhost:3000). The development server reads dire
 ### Update a plan
 
 - Revision and curated schedules live in [private Supabase tables](supabase/README.md#paid-plans). The client loads the schedule into memory for an approved session. Tests use a fictional course. Keep the paid content out of the public repository, build inputs and test data.
-- Edit [schedules.js](src/js/content/schedules.js) for plan names, recommended hours and the three free schedules. Each row contains a day count, focus, assessment and subject/lesson references.
+- Edit [schedules.js](src/js/content/schedules.js) for names and recommended hours. Update [free timetable templates in Supabase](supabase/README.md#free-timetable-templates) and redeploy. Vercel includes a read-only copy in the generated site. Keep exports and backup files outside Git.
+- Each signed-in student's timetable settings and checked task IDs live in their own Supabase progress record. The planner uses these settings and the templates to rebuild their calendar. Student records never enter the build.
 - [templates.js](src/js/planner/templates.js) turns the source rows into tasks. [schedule.js](src/js/planner/schedule.js) adds 37 days of final practice to the curated plan and fits the timetable to the selected dates, weekdays and hours. It keeps the final checklist separate. Shorter timed papers replace full mocks when daily time is under four hours.
 
 ### Update study content
@@ -94,7 +95,7 @@ npm test
 npm run build
 ```
 
-The build replaces the generated `dist/` directory with the contents of `src/`. Edit the source files and keep `dist/` out of Git. Vercel runs the test suite before building and publishes `dist/` using [vercel.json](vercel.json). For absolute social image URLs, set `SITE_URL` to the site origin or use Vercel’s automatic deployment hostname.
+The build replaces the generated `dist/` directory with the contents of `src/`. Edit the source files and keep `dist/` out of Git. Vercel runs the test suite against the generated catalog after building and publishes `dist/` using [vercel.json](vercel.json). For absolute social image URLs, set `SITE_URL` to the site origin or use Vercel’s automatic deployment hostname.
 
 ## Official references
 

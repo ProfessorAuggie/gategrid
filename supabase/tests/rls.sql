@@ -11,6 +11,11 @@ declare
   wrong_session uuid := gen_random_uuid();
   sid uuid;
   account uuid;
+  saved_timetable jsonb := jsonb_build_object(
+    'schema',1, 'study','{}'::jsonb, 'active','intensive',
+    'saved',jsonb_build_object('intensive',jsonb_build_object(
+      'plan','intensive','version',2,'mode','start','start','2028-01-01',
+      'week','[1,3,5]'::jsonb,'time','07:00','hours',4,'checked','{"0-learn":true}'::jsonb)));
   original_revision uuid;
   new_revision uuid;
   tab record;
@@ -23,9 +28,19 @@ begin
       (n.nspname='public' and starts_with(c.relname,'gategrid_')))
   loop
     if not tab.rls then raise exception 'RLS disabled on %',tab.name; end if;
-    if has_any_column_privilege('anon',tab.oid,'SELECT,INSERT,UPDATE,REFERENCES')
+    if has_any_column_privilege('anon',tab.oid,'INSERT,UPDATE,REFERENCES')
       or has_table_privilege('anon',tab.oid,'DELETE,TRUNCATE,TRIGGER')
-      then raise exception 'Guest privileges on %',tab.name; end if;
+      then raise exception 'Guest write privileges on %',tab.name; end if;
+    if tab.oid='public.gategrid_free_templates'::regclass then
+      if not has_column_privilege('anon',tab.oid,'plan','SELECT')
+        or not has_column_privilege('anon',tab.oid,'schedule','SELECT')
+        or exists(select from pg_attribute a where a.attrelid=tab.oid and a.attnum>0
+          and not a.attisdropped and a.attname not in ('plan','schedule')
+          and has_column_privilege('anon',tab.oid,a.attnum,'SELECT'))
+        then raise exception 'Unexpected free template grants'; end if;
+    elsif has_any_column_privilege('anon',tab.oid,'SELECT') then
+      raise exception 'Guest read privileges on %',tab.name;
+    end if;
     if has_table_privilege('authenticated',tab.oid,'DELETE,TRUNCATE,TRIGGER')
       or (tab.schema_name='gategrid_private' and
           has_any_column_privilege('authenticated',tab.oid,'SELECT,INSERT,UPDATE,REFERENCES'))
@@ -63,9 +78,10 @@ begin
     on conflict(user_id) do update set full_name=excluded.full_name,user_id=excluded.user_id;
   insert into public.gategrid_progress(user_id,progress) values(student,'{"schema":1}')
     returning revision into original_revision;
-  update public.gategrid_progress set progress='{"schema":1,"study":{}}'
+  update public.gategrid_progress set progress=saved_timetable
     where user_id=student and revision=original_revision returning revision into new_revision;
   if new_revision is null or new_revision=original_revision
+    or not exists(select from public.gategrid_progress where user_id=student and progress=saved_timetable)
     or not exists(select from public.gategrid_profiles where user_id=student and full_name='Updated')
     then raise exception 'Saving own profile or progress failed'; end if;
 

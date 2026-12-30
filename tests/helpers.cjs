@@ -5,10 +5,32 @@ const { runInNewContext } = require('node:vm')
 const source = join(__dirname, '..', 'src')
 const read = file => readFileSync(join(source, file), 'utf8')
 
+// Artificial two-unit courses for offline planner tests. The real free catalog
+// is checked independently by running the same suite against a Vercel build.
+function exampleFreeTemplates() {
+  const course = (days,mocks) => {
+    const lessons = days - mocks - 5
+    return [
+      [Math.floor(lessons/2),'Digital logic','Topic tests','10 11'],
+      [Math.ceil(lessons/2),'Revision 1: all subjects','Topic tests','30 31'],
+      [1,'Example test','Sectional','00'],
+      [mocks-2,'Example paper','Daily full mock',''],
+      [5,'Example review','2 full mocks',''],
+      [1,'Example final day','None','']
+    ]
+  }
+  return {intensive:course(92,32), structured:course(184,35), annual:course(365,37)}
+}
+
 // Exercise browser scripts in the order declared in index.html.
 function loadScripts(files, names, context = {}) {
   const order = [...read('index.html').matchAll(/<script src="js\/(.+?)\.js">/g)].map(m => m[1])
-  const code = order.filter(name => files.includes(name)).map(name => read('js/' + name + '.js'))
+  const code = order.filter(name => files.includes(name)).map(name => {
+    const file = 'js/' + name + '.js'
+    if (name !== 'content/schedules') return read(file)
+    if (process.env.GATEGRID_TEST_BUILD === '1') return readFileSync(join(source, '../dist', file), 'utf8')
+    return read(file) + '\nObject.assign(schedules,' + JSON.stringify(exampleFreeTemplates()) + ')'
+  })
   return runInNewContext(code.join('\n;\n') + '\n;({' + names + '})', context)
 }
 
@@ -45,4 +67,4 @@ function loadPlanner() {
   return api
 }
 
-module.exports = { source, read, loadScripts, loadPlanner, sampleCourse, sampleRevision }
+module.exports = { source, read, exampleFreeTemplates, loadScripts, loadPlanner, sampleCourse, sampleRevision }

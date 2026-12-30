@@ -16,6 +16,7 @@ function accountAssets(env) {
   if (!/^sb_publishable_[a-zA-Z0-9_-]+$/.test(key || ''))
     throw new Error('Use a Supabase publishable key beginning with sb_publishable_.')
   return {
+    url, key,
     sdk: path.join(path.dirname(require.resolve('@supabase/supabase-js/package.json')), 'dist/umd/supabase.js'),
     tag: '<script id="supabaseSdk" src="js/supabase.js" data-url="' + url + '" data-key="' + key + '"></script>'
   }

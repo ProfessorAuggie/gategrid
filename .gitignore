@@ -6,3 +6,9 @@ dist/
 !.env.example
 supabase/.temp/
 supabase/.branches/
+
+# Keep exported calendars, local imports and database backups out of Git.
+*.ics
+*.dump
+/timetable-data/
+/supabase/backups/

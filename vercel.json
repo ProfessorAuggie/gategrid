@@ -1,4 +1,4 @@
 {
-  "buildCommand": "npm test && npm run build",
+  "buildCommand": "npm run build && GATEGRID_TEST_BUILD=1 npm test",
   "outputDirectory": "dist"
 }

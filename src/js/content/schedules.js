@@ -26,5 +26,6 @@ const plans={
  }
 }
 
-// Historical timetable data removed.
+// Only plan descriptions live in Git. The dev server and build fill this
+// object from Supabase. Paid courses use separate session-checked requests.
 const schedules = {}

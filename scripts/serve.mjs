@@ -4,7 +4,9 @@ import { extname } from 'node:path'
 import { createRequire } from 'node:module'
 
 import accounts from './accounts.cjs'
+import templates from './free-templates.cjs'
 const assets = accounts.accountAssets(process.env)
+const catalog = await templates.loadFreeTemplates(assets)
 const qrScript = createRequire(import.meta.url).resolve('qrcode-generator')
 
 const types = {
@@ -30,7 +32,9 @@ createServer(async (req, res) => {
         : new URL('../src/' + name, import.meta.url)
       const file = await readFile(sdk ? assets.sdk : resource)
       res.writeHead(200, { 'Content-Type': type })
-      return res.end(name === 'index.html' ? accounts.withAccounts(file.toString(), assets) : file)
+      if (name === 'index.html') return res.end(accounts.withAccounts(file.toString(), assets))
+      if (name === 'js/content/schedules.js') return res.end(templates.withFreeTemplates(file.toString(), catalog))
+      return res.end(file)
     } catch (err) {
       if (err.code !== 'ENOENT') console.error(err)
     }

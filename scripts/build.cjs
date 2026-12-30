@@ -2,6 +2,7 @@ const fs = require('node:fs')
 const path = require('node:path')
 
 const { accountAssets, withAccounts } = require('./accounts.cjs')
+const { loadFreeTemplates, withFreeTemplates } = require('./free-templates.cjs')
 const assets = accountAssets(process.env)
 const source = path.join(__dirname, '../src')
 const output = path.join(__dirname, '../dist')
@@ -23,10 +24,23 @@ if (base) {
   html = html.replaceAll('content="share.png"', 'content="' + url.origin + '/share.png"')
 }
 
-// Rebuild only the generated directory so removed and renamed files don't ship.
-fs.rmSync(output, { recursive: true, force: true })
-fs.cpSync(source, output, { recursive: true })
-fs.copyFileSync(require.resolve('qrcode-generator'), path.join(output, 'js/qrcode.js'))
-if (assets) fs.copyFileSync(assets.sdk, path.join(output, 'js/supabase.js'))
-fs.writeFileSync(path.join(output, 'index.html'), withAccounts(html, assets))
-console.log('GateGrid static site built in dist/')
+// Validate the server data before replacing a working build.
+async function build() {
+  const catalog = await loadFreeTemplates(assets)
+  const planScript = 'js/content/schedules.js'
+  const metadata = fs.readFileSync(path.join(source, planScript), 'utf8')
+
+  // Rebuild only the generated directory so removed and renamed files don't ship.
+  fs.rmSync(output, { recursive: true, force: true })
+  fs.cpSync(source, output, { recursive: true })
+  fs.writeFileSync(path.join(output, planScript), withFreeTemplates(metadata, catalog))
+  fs.copyFileSync(require.resolve('qrcode-generator'), path.join(output, 'js/qrcode.js'))
+  if (assets) fs.copyFileSync(assets.sdk, path.join(output, 'js/supabase.js'))
+  fs.writeFileSync(path.join(output, 'index.html'), withAccounts(html, assets))
+  console.log('GateGrid static site built in dist/')
+}
+
+build().catch(error => {
+  console.error(error)
+  process.exitCode = 1
+})
