@@ -32,6 +32,14 @@ Choose **By weekday** in the plan finder, profile or timetable editor to set exa
 
 Daily hours include ten-minute breaks between focus blocks. The planner keeps full mocks uninterrupted, leaves the final checklist light and counts each task once even across several blocks. Calendar exports create an event for each separate session with breaks in the notes. Time between sessions stays free.
 
+## Install and study offline
+
+Open [GateGrid](https://gategrid.vercel.app/) over HTTPS and choose **Download app** on the home page or under Resources. Follow the browser prompt. On iPhone and iPad, use Safari → Share → Add to Home Screen. Open the installed app once online so the public lessons and quizzes can finish caching. Offline work uses guest storage in that browser. Accounts, cloud progress, private timetables, payments and push delivery require a connection.
+
+Sign in and open **Study reminders** to opt in on this device. Choose a daily time (initially 7 AM in the device time zone), study starts, ten-minute breaks and resumes, or focus timer completions. Select **Enable reminders**, allow notifications and use **Send test**. On iOS and iPadOS 16.4 or newer, launch from the Home Screen first. Save settings again after changing time zones. Turn alerts off from the same panel.
+
+The scheduler checks once a minute. Delivery can be delayed by browser or OS restrictions. A saved timetable limits daily alerts to study days with unfinished tasks. Without one, daily reminders still work. See [Web Push setup](supabase/README.md#web-push-reminders).
+
 ## Run locally
 
 Use Node.js 22.12+ or 24. Guest mode lets students explore plans and study materials. Students sign in with email and password or [Google when enabled](supabase/README.md#enable-google-sign-in) to create, edit and download full timetables. [Set up student accounts](supabase/README.md) with Supabase Auth, PostgreSQL and Vercel.

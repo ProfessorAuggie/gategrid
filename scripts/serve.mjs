@@ -1,6 +1,8 @@
 import { createServer } from 'node:http'
 import { readFile } from 'node:fs/promises'
 import { extname } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import worker from './service-worker.cjs'
 import { createRequire } from 'node:module'
 
 import accounts from './accounts.cjs'
@@ -32,6 +34,8 @@ createServer(async (req, res) => {
         : new URL('../src/' + name, import.meta.url)
       const file = await readFile(sdk ? assets.sdk : resource)
       res.writeHead(200, { 'Content-Type': type })
+      if (name === 'sw.js') return res.end(worker.makeWorker(fileURLToPath(new URL('../src/',import.meta.url)),
+        assets ? ['js/qrcode.js','js/supabase.js'] : ['js/qrcode.js']))
       if (name === 'index.html') return res.end(accounts.withAccounts(file.toString(), assets))
       if (name === 'js/content/schedules.js') return res.end(templates.withFreeTemplates(file.toString(), catalog))
       return res.end(file)

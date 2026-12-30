@@ -3,6 +3,7 @@ const globals = require('globals')
 module.exports = [
   { ignores: ['dist/**'] },
   js.configs.recommended,
+  { files: ['src/sw.js'], languageOptions: { globals: globals.serviceworker } },
   { files: ['**/*.cjs', '**/*.mjs'], languageOptions: { globals: globals.node } },
   {
     files: ['src/js/**/*.js'],

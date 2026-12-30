@@ -5,6 +5,7 @@
 <title>GateGrid — GATE CSE Preparation Platform</title>
 <meta name="description" content="Build a personalized GATE CSE study timetable with daily topics, practice questions, mock exams and progress tracking.">
 <meta name="application-name" content="GateGrid">
+<meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="GateGrid">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f9f9f5">
@@ -52,6 +53,7 @@ document.documentElement.dataset.theme=preferences.gategridTheme||(matchMedia('(
 <link rel="stylesheet" href="styles/checkout.css">
 <link rel="stylesheet" href="styles/availability.css">
 <link rel="stylesheet" href="styles/motion.css">
+<link rel="stylesheet" href="styles/app-tools.css">
 </head>
 <body>
 <header>
@@ -69,6 +71,8 @@ document.documentElement.dataset.theme=preferences.gategridTheme||(matchMedia('(
           <a href="#practice" data-icon="Practice">Practice quizzes</a>
           <a href="#papers" data-icon="layers">Past papers</a>
           <a href="#saved" data-icon="Bookmarks">Saved subjects</a>
+          <button class="installAction" onclick="installApp()">Download app</button>
+          <button class="alertsAction" onclick="reminderPanel()">Study reminders</button>
           <a href="https://algohub-auggie.vercel.app/" data-icon="code" target="_blank" rel="noopener">AlgoHub ↗</a>
         </div>
       </div>
@@ -84,6 +88,7 @@ document.documentElement.dataset.theme=preferences.gategridTheme||(matchMedia('(
     </div>
   </div>
 </header>
+<div id="connectionNotice" hidden role="status"></div>
 <div id="planNotice" role="status" hidden><a class="wrap row" href="#plan-request"></a></div>
 <div id="syncNotice" role="status" hidden><span></span><button>Review</button></div>
 <div id="testBanner" hidden></div>
@@ -94,6 +99,10 @@ document.documentElement.dataset.theme=preferences.gategridTheme||(matchMedia('(
     <p>Choose a plan and try your first week.</p>
     <div class="resumeDetails" hidden></div>
     <div class="welcomeActions row"></div>
+    <div class="appTools">
+      <button class="installAction" onclick="installApp()">Download app</button>
+      <button class="alertsAction" onclick="reminderPanel()">Study reminders</button>
+    </div>
   </div>
   <svg class="campus" aria-hidden="true" viewBox="0 0 900 286" preserveAspectRatio="xMidYMid slice">
     <image width="900" height="286" href="assets/images/campus.webp"/>
@@ -171,6 +180,7 @@ document.documentElement.dataset.theme=preferences.gategridTheme||(matchMedia('(
 <script src="js/onboarding.js"></script>
 <script src="js/insights.js"></script>
 <script src="js/account.js"></script>
+<script src="js/app-tools.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>

@@ -99,6 +99,17 @@ GateGrid checks the Supabase project's public Auth settings when a student opens
 
 See [Supabase's Google provider guide](https://supabase.com/docs/guides/auth/social-login/auth-google) for the latest console instructions.
 
+## Web Push reminders
+
+The production project already has this setup. For another Supabase project, enable Vault, pg_cron and pg_net, then follow these steps.
+
+1. Replace the worker URL in [Web Push](migrations/20261230182529_gategrid_web_push.sql) with your own project's HTTPS function URL. Apply that migration followed by the [singleton update fix](migrations/20261230183845_gategrid_push_singleton_updates.sql).
+2. Set the VAPID contact in [gategrid-push](functions/gategrid-push/index.ts) and deploy the function with `supabase functions deploy gategrid-push --no-verify-jwt`. The database authenticates each invocation with an expiring single-use ticket. The function uses the standard Supabase server environment and the pinned Web Push library. Keep the service role and signing key on the server.
+3. Once, as the database owner, run `select gategrid_private.push_tick(true)` to initialize the public key and store the private key in Vault. Confirm a 200 response in the function logs. Check that the `gategrid-push-reminders` job succeeds in Cron. It runs each minute and contacts the function only when messages are due.
+4. Run [push.sql](tests/push.sql) in a single SQL session for a rollback-only check. Test the UI with a consenting account on HTTPS. Check that **Send test** delivers a notification, **Turn off** removes the subscription and sign-out clears the session.
+
+Reminder preferences and subscription endpoints are private to each authenticated session, up to five per student. The timetable is reduced to local dates, clock minutes, event types and task identifiers. Delivery ignores checked work and rest days. Alerts carry only an event type. Browser push infrastructure and Supabase quotas apply.
+
 ## Test before inviting students
 
 - Run `npm ci`. For local testing copy [the example settings](../.env.example) to `.env.local`, set the two public values and run `npm run dev`. Use a development project for test accounts.

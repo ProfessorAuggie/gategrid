@@ -1,4 +1,8 @@
 {
   "buildCommand": "npm run build && GATEGRID_TEST_BUILD=1 npm test",
-  "outputDirectory": "dist"
+  "outputDirectory": "dist",
+  "headers": [
+    { "source": "/bundles/(.*)", "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }] },
+    { "source": "/sw.js", "headers": [{ "key": "Cache-Control", "value": "no-cache, must-revalidate" }] }
+  ]
 }

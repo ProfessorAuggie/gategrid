@@ -51,6 +51,7 @@ function calendar(){
  <div class="legend row">${['Study','Revision','Test'].map(t=>'<span class="row"><i class="'+t+'"></i>'+t+'</span>').join('')}</div>
  <div class="row jumps"><button onclick="pick(${first})">First day</button><button onclick="jumpOpen()">Next unfinished day</button><button onclick="pick(${last})">Last day</button></div>
  <div class="taskProgress"></div>
+ <button class="remindCalendar" onclick="reminderPanel()">${icon('bell')} Study reminders ${icon('next')}</button>
  <div class="calendarSync row" role="status">${icon('db')}<span id="calendarSync"></span></div>
  <details><summary>Study phases</summary>${phases(agenda)}</details>
  </article><article id="agenda" aria-live="polite"></article></div>`

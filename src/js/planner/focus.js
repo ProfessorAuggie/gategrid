@@ -35,6 +35,7 @@ function initFocus() {
   updateTimer()
 }
 function storeFocus() {
+  scheduleTimerReminder(focusSession)
   sessionStorage.setItem(timerStorage, JSON.stringify(focusSession))
   updateTimer()
 }

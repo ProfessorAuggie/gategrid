@@ -184,6 +184,7 @@ function createProgressSync(client, userId, revision, notify) {
     },
     retry: flush,
     dirty: () => !!pending && !stopped,
+    version: () => revision,
     current: value => !pending && !stopped && !!revision && revision === value,
     stop() { stopped = true }
   }

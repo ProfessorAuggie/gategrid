@@ -67,6 +67,13 @@ let state = testRequested ? {} : readGuestStudy()
 
 // Route names match the public hash links. Lessons and flowcharts share the study path.
 function route() {
+  if (location.hash==='#today' || location.hash==='#timer') {
+    const timer = location.hash==='#timer'
+    selected = todayUTC()
+    sessionStorage.selectedPlanDay = selected
+    history.replaceState(null,'',location.pathname+location.search+(config?'#calendar':'#plans'))
+    if (timer) openFocus()
+  }
   const [name, plan] = location.hash.slice(1).split('/')
   if (name === 'setup' && Object.hasOwn(plans, plan)) page = 'setup'
   else if (Object.hasOwn(libraryTitles, name) || ['calendar','progress','admin','plan-request'].includes(name)) page = name
@@ -142,4 +149,5 @@ search.oninput=filter.onchange=render
 window.onkeydown=e=>{
  if(e.key==='/'&&!modal.open&&!$('.toolbar').hidden&&!$('.tools').hidden&&document.activeElement!==search){e.preventDefault();search.focus()}
 }
+initAppTools()
 startAccounts()

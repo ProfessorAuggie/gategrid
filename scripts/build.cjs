@@ -3,6 +3,7 @@ const path = require('node:path')
 
 const { accountAssets, withAccounts } = require('./accounts.cjs')
 const { loadFreeTemplates, withFreeTemplates } = require('./free-templates.cjs')
+const { bundleShell } = require('./bundles.cjs')
 const assets = accountAssets(process.env)
 const source = path.join(__dirname, '../src')
 const output = path.join(__dirname, '../dist')
@@ -36,7 +37,8 @@ async function build() {
   fs.writeFileSync(path.join(output, planScript), withFreeTemplates(metadata, catalog))
   fs.copyFileSync(require.resolve('qrcode-generator'), path.join(output, 'js/qrcode.js'))
   if (assets) fs.copyFileSync(assets.sdk, path.join(output, 'js/supabase.js'))
-  fs.writeFileSync(path.join(output, 'index.html'), withAccounts(html, assets))
+  fs.writeFileSync(path.join(output, 'index.html'), bundleShell(output, withAccounts(html, assets)))
+  fs.writeFileSync(path.join(output,'sw.js'),require('./service-worker.cjs').makeWorker(output))
   console.log('GateGrid static site built in dist/')
 }
 

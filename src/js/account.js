@@ -79,6 +79,7 @@ function accountPage() {
       const button = event.currentTarget
       button.disabled = true
       try {
+        await disconnectPush()
         const { error } = await accountClient.auth.signOut({ scope: 'local' })
         if (error) throw error
         switchStudent()
@@ -276,7 +277,10 @@ async function loadStudent() {
     data = hasGuest && await offerImport() ? guest : { schema: 1, study: {}, active: null, saved: {} }
   }
   const restored = readProgress(data)
-  const sync = createProgressSync(accountClient, accountUser.id, row?.revision, updateSync)
+  const sync = createProgressSync(accountClient, accountUser.id, row?.revision, status => {
+    updateSync(status)
+    if (status==='saved' && config!==alertSchedule) syncReminders()
+  })
   profile = { user: accountUser, saved: restored.saved, sync }
   state = restored.study
   config = restored.config
@@ -308,13 +312,14 @@ function openPlanner() {
   watchPaidPlans()
   if (canPlan()) watchStudyDay()
   watchOrderNotices()
+  if (canPlan() && !profile.preview) syncReminders()
   window.onhashchange = () => { modal.close(); route() }
   route()
 }
 
 async function startAccounts() {
   const sdk = document.getElementById('supabaseSdk')
-  if (!sdk) return openPlanner()
+  if (!sdk || !navigator.onLine) return openPlanner()
 
   $('main').hidden = true
   $('header').inert = true

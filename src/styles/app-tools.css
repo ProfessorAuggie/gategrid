@@ -1,0 +1,49 @@
+.appTools { display:flex; align-items:center; gap:18px; margin-top:14px; flex-wrap:wrap }
+.appTools button,.remindCalendar { min-height:36px; color:var(--brand); font-size:13px; font-weight:650; gap:7px }
+.appTools svg,.remindCalendar svg { width:16px; height:16px }
+.appTools .installAction { padding:0 12px; border-radius:9px; background:var(--accent); border:1px solid color-mix(in srgb,var(--brand) 17%,transparent) }
+.appTools .installAction:hover { border-color:var(--brand) }
+.alertsAction.subscribed:after { content:"";width:7px;height:7px;border-radius:50%;background:var(--mint) }
+.remindCalendar { margin:12px 0 0; width:100%; justify-content:center; background:var(--pale); border-radius:9px }
+.remindCalendar:hover { background:var(--accent) }
+#resourceLinks button { width:100%; font-size:14px; text-align:left; color:var(--brand); gap:12px; padding:11px 14px; border-radius:8px }
+#resourceLinks button:hover { background:var(--accent) }
+#connectionNotice { padding:10px 6%; text-align:center; font-size:13px; background:var(--accent); color:var(--ink) }
+#connectionNotice button { display:inline-flex; margin-left:9px; color:var(--brand); text-decoration:underline }
+.appPitch { display:flex; gap:16px; align-items:center; border-radius:14px; background:var(--accent); padding:18px }
+.appPitch img { flex:none; border-radius:12px }
+.appPitch p { margin-top:5px }
+.reminderInfo button { margin-top:16px }
+.deviceState { display:flex; gap:8px; align-items:center; font-size:13px; color:var(--brand); background:var(--accent); border-radius:10px; padding:11px 14px; margin-bottom:5px }
+.alertChoice { display:flex; justify-content:space-between; align-items:center; gap:10px; padding:15px 0; border-bottom:1px solid var(--rule) }
+.alertChoice label { display:flex; align-items:center; flex:1; gap:14px; font-size:13px; line-height:1.45; color:var(--body) }
+.alertChoice label b { display:block; color:var(--ink); font-size:15px; margin-bottom:2px }
+.alertChoice input[type=checkbox] { appearance:none; background:var(--border); border-radius:14px; width:40px; height:24px; padding:3px; margin:0; cursor:pointer }
+.alertChoice input[type=checkbox]:before { content:""; display:block; width:18px; height:18px; border-radius:50%; background:white; box-shadow:0 1px 3px #142b5538 }
+.alertChoice input:checked { background:var(--brand) }
+.alertChoice input:checked:before { transform:translateX(16px); background:var(--action) }
+.alertChoice input:checked+span { text-decoration:none; color:var(--body) }
+.alertChoice input[type=time] { min-height:42px; max-width:126px; border:1px solid var(--border); border-radius:9px; padding:6px; font-size:14px }
+.alertChoice input:disabled { opacity:.5 }
+#reminderForm .primary { width:100%; justify-content:center; min-height:46px }
+#alertFeedback:not(:empty) { margin-top:14px; font-size:14px; font-weight:620; color:var(--brand) }
+.alertButtons { display:flex; justify-content:space-between; margin-top:8px }
+.alertButtons button { min-height:42px; font-size:14px; color:var(--brand); padding:0 7px }
+#stopAlerts { color:var(--body) }
+#reminderForm button:disabled { opacity:.6 }
+[data-motion=on] .alertChoice input:before { transition:transform .16s ease }
+@media(max-width:709px) {
+ .appTools { margin-top:10px; gap:15px }
+ .appTools button { min-height:39px; font-size:12.5px }
+ .alertChoice { padding:12px 0 }
+ .alertChoice label { gap:9px }
+ .alertChoice label b { font-size:14px }
+}
+@media(max-width:410px) {
+ .deviceState + .alertChoice { flex-wrap:wrap }
+ .alertChoice input[type=time] { max-width:106px; padding:4px; font-size:13px }
+ .appPitch { padding:13px; gap:11px }
+ .appTools { gap:9px }
+ .appTools .installAction { padding-inline:7px }
+ .appTools button { font-size:12px; gap:5px }
+}
