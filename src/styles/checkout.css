@@ -48,12 +48,12 @@
 .checkoutTotal .paymentAmount{font-size:36px;line-height:1.12;font-variant-numeric:tabular-nums;color:white}
 .checkoutTotal small{color:#e8e0ff;letter-spacing:.02em;font-size:13px}
 .checkoutTotal>span{grid-column:2;grid-row:1/3;justify-self:end;color:white;text-align:right;font-size:14px;font-weight:620}
-.checkout .saveQr,.checkout .editReference{
+.saveQr,.checkout .editReference{
   display:flex;justify-content:center;align-items:center;gap:7px;min-height:43px;color:var(--brand);
   margin:0;font-size:14px;font-weight:650;border-radius:10px;
 }
-.checkout .saveQr{background:var(--accent);padding:8px 15px;margin-top:5px}
-.checkout .saveQr:hover{box-shadow:inset 0 0 0 1px var(--brand)}
+.saveQr{background:var(--accent);padding:8px 15px;margin-top:5px}
+.saveQr:hover{box-shadow:inset 0 0 0 1px var(--brand)}
 .checkout .referenceHelp svg:last-child{margin-left:auto}
 .referenceHelp[open] svg:last-child{transform:rotate(180deg)}
 .checkout .reportForm{box-shadow:none;background:var(--page)}

@@ -26,20 +26,31 @@ dialog:has(.approvalEditor) #dialogTitle{font-size:clamp(23px,3vw,29px);line-hei
 }
 .copyDetail:hover,.queueShortcuts button:hover{border-color:var(--brand)}
 .qrSetup{
-  margin:0 22px 16px;padding:14px 16px;background:var(--pale);border:1px solid var(--rule);
+  scroll-margin-top:84px;margin:0 22px 16px;padding:14px 16px;background:var(--pale);border:1px solid var(--rule);
   border-radius:14px;color:var(--body);font-size:14px;line-height:1.45;overflow-wrap:anywhere;
 }
-.qrIntro,.qrCurrent summary,.qrSetup button{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-.qrIntro{justify-content:space-between}
-.qrIntro p{margin:2px 0 0;font-size:13px}
-.qrIntro strong,.qrGuide strong{color:var(--ink);font-size:16px}
-.qrSetup button{font-size:14px;min-height:44px;justify-content:center;padding:8px 14px}
-.qrIntro button{background:var(--surface);color:var(--brand)}
 .qrSetup .qrCurrent{border:0;padding:0;margin:0}
-.qrCurrent summary{font-weight:650;font-size:14px;color:var(--brand);cursor:pointer}
+.qrCurrent summary{
+  display:flex;align-items:center;gap:10px;font-weight:650;font-size:14px;color:var(--brand);cursor:pointer;
+}
+.qrCurrent summary::-webkit-details-marker{display:none}
 .qrCurrent summary span{color:var(--body);margin-left:auto;font-size:13px;font-weight:500}
-.qrCurrent img{margin:14px auto 0}
-.qrStage:not(:empty){margin-top:15px;display:grid;gap:14px;align-items:center}
+.qrCurrent[open] summary span{display:none}
+.qrCurrent[open] summary svg:last-child{margin-left:auto;transform:rotate(180deg)}
+.qrGallery{display:grid;gap:14px;grid-template-columns:minmax(0,1fr);margin-top:15px}
+.qrPicker{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+.qrSetup .qrPicker button{
+  min-height:44px;justify-content:center;padding:6px 2px;font-size:14px;
+  font-weight:650;background:var(--surface);border:1px solid var(--rule);border-radius:10px;
+}
+.qrPicker button:hover{border-color:var(--brand)}
+.qrSetup .qrPicker button[aria-pressed=true]{background:var(--brand);color:var(--action)}
+.qrStage{display:grid;gap:14px;align-items:center;background:var(--surface);padding:14px;border-radius:14px}
+.qrStage .qrGuide{justify-self:center}
+.qrGuide strong{color:var(--ink);font-size:16px}
+.qrGuide .upiAddress{font-size:14px;font-weight:600;color:var(--brand);user-select:all}
+.qrGuide b{margin-top:7px}
+.qrBackup{font-size:13px;color:var(--body);justify-self:center;text-decoration:underline;text-underline-offset:3px}
 .paymentCard{border-radius:15px;overflow:hidden;border:1px solid var(--rule);grid-template-columns:minmax(0,1fr)}
 .paymentCard .paymentAmount{font-weight:750;letter-spacing:-.04em}
 .scanArea,.qrGuide{
@@ -50,7 +61,6 @@ dialog:has(.approvalEditor) #dialogTitle{font-size:clamp(23px,3vw,29px);line-hei
   display:block;width:min(100%,292px);height:auto;object-fit:contain;justify-self:center;
 }
 .qrGuide{gap:5px;max-width:355px}
-.qrGuide .primary{margin-top:8px}
 .approvalEditor .checkoutTotal{margin:0;padding:12px 18px}
 .approvalEditor .checkoutTotal .paymentAmount{font-size:29px}
 .approvalEditor .scanArea{padding:14px}
@@ -100,9 +110,10 @@ dialog:has(.approvalEditor) #dialogTitle{font-size:clamp(23px,3vw,29px);line-hei
 @media (max-width:700px){
   dialog:has(.approvalEditor){padding-inline:18px;border-radius:18px;max-height:96dvh}
   .qrSetup{margin-inline:16px}
-  .qrCurrent summary{gap:6px}
-  .qrCurrent summary span{margin:0;width:100%}
-  .qrIntro button{width:100%}
+  .qrCurrent summary{gap:6px;flex-wrap:wrap}
+  .qrCurrent summary svg:last-child{margin-left:auto}
+  .qrCurrent summary span{order:1;margin:0;width:100%}
+  .qrSetup .qrPicker button{font-size:13px}
   .approvalEditor{gap:13px}
   .orderActions .lockedMessage{font-size:12px}
   .approvalEditor .orderActions{padding:10px 0 max(12px,env(safe-area-inset-bottom));gap:9px}

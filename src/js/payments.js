@@ -37,32 +37,82 @@ function requestSteps(parent,status) {
   }
 }
 
-// The same private file is displayed and downloaded. The price belongs to
-// the order and is never added to the original image or its encoded data.
-function paymentImageSource(file) {
-  if (!['image/png','image/jpeg'].includes(file?.mime) || typeof file.data!=='string' || !file.data) throw Error('Invalid image')
-  return 'data:'+file.mime+';base64,'+file.data
+function qrSession(user,admin) {
+  return user && accountUser?.id===user && !switchingStudent && !profile?.preview &&
+    !testRequested && adminAccess===admin
 }
 
-async function paymentImage(file) {
+// Both previews and checkouts are bound to a server-side order. Neither a
+// redirect nor an old payment instruction can supply a recipient or price.
+async function loadPaymentQr(order,admin) {
+  if (!order.id || !packageFor(order.price) || order.status!==(admin?'pending':'approved'))
+    throw Error('Invalid request')
+  const params = {p_order:order.id}
+  let details
+  if (admin) details = await adminOperation('gategrid_payment_qr',params)
+  else {
+    const {data,error} = await accountClient.rpc('gategrid_payment_qr',params)
+    if (error) throw error
+    details = data
+  }
+  if (details?.orderId!==order.id || details.price!==order.price) throw Error('Request changed')
+  return details
+}
+
+function upiPaymentUri(recipient,price) {
+  if (!packageFor(price) || typeof recipient?.payee!=='string' ||
+      !/^[a-z0-9._-]+@[a-z0-9.-]+$/i.test(recipient.payee) ||
+      typeof recipient.payeeName!=='string' || !recipient.payeeName.trim())
+    throw Error('Invalid payment details')
+  return 'upi://pay?pa='+recipient.payee+'&pn='+encodeURIComponent(recipient.payeeName)+
+    '&am='+price.toFixed(2)+'&cu=INR'
+}
+
+// Load the bundled encoder only for authorized payment screens.
+let qrEncoder
+function loadQrEncoder() {
+  if (!qrEncoder) qrEncoder = new Promise((resolve,reject)=>{
+    const script = document.createElement('script')
+    script.src = 'js/qrcode.js'
+    script.onload = () => resolve(Reflect.get(window,'qrcode'))
+    script.onerror = () => { qrEncoder=undefined; reject(Error('QR encoder unavailable')) }
+    document.head.append(script)
+  })
+  return qrEncoder
+}
+
+async function paymentQrImage(recipient,price) {
+  const uri = upiPaymentUri(recipient,price)
+  const encoder = await loadQrEncoder()
+  const qr = encoder(0,'M')
+  qr.addData(uri,'Byte')
+  qr.make()
+  // Keep a four-module white margin and whole pixels in the downloaded PNG.
+  const count = qr.getModuleCount()
+  const scale = 12
+  const canvas = document.createElement('canvas')
+  canvas.width = canvas.height = (count+8)*scale
+  const ctx = canvas.getContext('2d')
+  ctx.fillStyle = '#fff'
+  ctx.fillRect(0,0,canvas.width,canvas.height)
+  ctx.fillStyle = '#000'
+  for (let y=0; y<count; y++) {
+    for (let x=0; x<count; x++) {
+      if (qr.isDark(y,x)) ctx.fillRect((x+4)*scale,(y+4)*scale,scale,scale)
+    }
+  }
   const image = new Image()
-  image.alt = 'Paytm QR for Vaibhav Kushwaha'
-  image.src = paymentImageSource(file)
+  image.alt = 'UPI QR to pay '+planPrice(price)+' to '+recipient.payeeName
+  image.src = canvas.toDataURL('image/png')
   await image.decode()
   return image
 }
 
-function qrSession(user,admin) {
-  return user && accountUser?.id===user && !switchingStudent && !profile?.preview &&
-    !testRequested && Boolean(adminAccess)===admin
-}
-
-async function loadPaymentQr(order,admin) {
-  if (admin) return adminOperation('gategrid_payment_qr',{})
-  if (order.status!=='approved' || !order.id) throw Error('No approved request')
-  const {data,error} = await accountClient.rpc('gategrid_payment_qr',{p_order:order.id})
-  if (error) throw error
-  return data
+function savePaymentQr(parent,image,price) {
+  const save = insightText(parent,'a','Save '+planPrice(price)+' QR','saveQr')
+  save.insertAdjacentHTML('afterbegin',icon('download'))
+  save.href = image.src
+  save.download = 'GateGrid-UPI-'+price+'-INR.png'
 }
 
 function paymentCard(parent,order,preview=false) {
@@ -81,33 +131,27 @@ function paymentCard(parent,order,preview=false) {
   let ready = false
   async function load() {
     if (!active()) return
-    area.textContent = 'Loading Paytm QR…'
+    area.textContent = 'Preparing UPI QR…'
     try {
-      const file = await loadPaymentQr(order,preview)
+      const details = await loadPaymentQr(order,preview)
       if (!active()) return
-      if (!file?.data) {
-        area.textContent = preview ? 'Add your Paytm QR in Plan requests before approving.' :
-          'Payment is unavailable. Please wait for the admin to add the QR.'
-        return
-      }
-      const image = await paymentImage(file)
+      const image = await paymentQrImage(details,pack.price)
       if (!active()) return
       area.replaceChildren(image)
       const guide = insightText(area,'div','','qrGuide')
-      insightText(guide,'strong',preview?'Student preview':'Pay Vaibhav Kushwaha')
-      insightText(guide,'span',preview?'Students enter '+amount+' after scanning this QR.':
-        'Scan or import the saved QR in your UPI app. Enter '+amount+' and check the recipient before you pay.')
-      if (!preview) {
-        const save = insightText(guide,'a','Save original QR','saveQr')
-        save.insertAdjacentHTML('afterbegin',icon('download'))
-        save.href = image.src
-        save.download = 'GateGrid-Paytm-'+pack.price+'-INR.'+(file.mime==='image/png'?'png':'jpg')
+      insightText(guide,'strong',details.payeeName)
+      insightText(guide,'span',details.payee,'upiAddress')
+      if (preview) {
+        insightText(guide,'span','The student’s QR includes '+amount+'. Verify the amount received before unlocking access.')
+      } else {
+        insightText(guide,'span','Scan or import this QR in your UPI app. Check that it shows '+amount+' and the recipient above before paying.')
+        savePaymentQr(guide,image,pack.price)
       }
       ready = true
       if (preview) parent.querySelector('button[type=submit]').disabled = false
     } catch {
       if (!active()) return
-      area.textContent = 'Couldn’t load the original QR. Please try again.'
+      area.textContent = 'Couldn’t verify the payment details. Refresh the request or try again.'
       const retry = insightText(area,'button','Retry','ghost')
       retry.type = 'button'
       retry.onclick = load

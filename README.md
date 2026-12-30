@@ -18,9 +18,9 @@ Signed-in students can set up their profile in five steps or return later throug
 
 The three-month, six-month and standard one-year plans are free. [Request the one-month revision timetable](https://gategrid.vercel.app/#setup/revision) for a one-time ₹299 payment. Each paid plan has a separate request and approval. [Request a curated plan](https://gategrid.vercel.app/#setup/original) for ₹599 (timetable), ₹999 (timetable and book recommendations) or ₹1,599 (timetable, book recommendations and notes). Students can track each request under **Account**. GateGrid shows notifications in the portal. Email is optional for urgent support.
 
-In [Admin → Plan requests](https://gategrid.vercel.app/#admin/requests), choose **Add payment QR** once. Select the original Paytm PNG or JPG (up to 3 MB), check the image and UPI ID, then choose **Save original QR**. GateGrid checks the UPI ID and amount on your device before upload. The portal cannot replace the saved image. Choose **Approve**, check the preview and price, then select **Send payment details**.
+In [Admin → Plan requests](https://gategrid.vercel.app/#admin/requests), expand **Plan QR codes** to preview or download a UPI QR for each amount. Choose **Approve** on a request, check the recipient and price, then select **Send payment details**.
 
-Students can scan the QR or save the original image and import it into their UPI app. Enter the exact amount shown with the QR and check the recipient. After paying, choose **I’ve paid**, review the optional reference and choose **Send for verification**. The [request page](https://gategrid.vercel.app/#plan-request) shows the current status.
+After approval, students can scan the QR or save its PNG and import it into a UPI app. GateGrid includes the plan price in the QR. Check the amount and recipient before paying. Some apps let the payer change the amount. After paying, choose **I’ve paid**, review the optional reference and choose **Send for verification**. The [request page](https://gategrid.vercel.app/#plan-request) shows the current status.
 
 The admin checks each report. Verify the payment independently, then choose **Verify payment**, add the included materials and confirm receipt to unlock the package. Existing calendar exports cannot be recalled.
 

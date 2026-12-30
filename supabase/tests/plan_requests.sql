@@ -21,9 +21,6 @@ begin
   if has_function_privilege('anon','public.gategrid_plan_request(text,integer,uuid,text)','execute') or
      has_table_privilege('authenticated','gategrid_private.plan_requests','select')
     then raise exception 'Excess privileges'; end if;
-  -- Tiny non-payment fixture for a transaction that always rolls back.
-  insert into gategrid_private.payment_qr(mime,image)
-    values ('image/png',decode('89504e470d0a1a0a'||repeat('00',24),'hex')) on conflict do nothing;
   set local role authenticated;
   perform set_config('request.jwt.claims',jsonb_build_object('sub',student,'session_id',student)::text,true);
   begin
@@ -63,7 +60,10 @@ begin
     perform set_config('request.jwt.claims',jsonb_build_object('sub',student,'session_id',student)::text,true);
     if public.gategrid_plan_notice()->>'status' is distinct from 'approved' or
        public.gategrid_plan_notice() ? 'instructions' then raise exception 'Wrong notification'; end if;
-    if public.gategrid_plan_request()->>'instructions' is distinct from ('Scan the Paytm QR in GateGrid and enter ₹'||amount||'.')
+    if public.gategrid_payment_qr(req) is distinct from jsonb_build_object('price',amount,
+      'payee','auggie@ptyes','payeeName','Vaibhav Kushwaha','orderId',req)
+      then raise exception 'Wrong annual QR'; end if;
+    if public.gategrid_plan_request()->>'instructions' is distinct from ('Scan the UPI QR in GateGrid and verify ₹'||amount||'.')
       or public.gategrid_curated_plan() is not null then raise exception 'Approval changed access'; end if;
     result:=public.gategrid_plan_request('report',null,req,'sample reference');
     if result->>'status' is distinct from 'reported' or public.gategrid_curated_plan() is not null
