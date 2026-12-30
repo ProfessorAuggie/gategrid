@@ -26,7 +26,7 @@ if (base) {
 // Rebuild only the generated directory so removed and renamed files don't ship.
 fs.rmSync(output, { recursive: true, force: true })
 fs.cpSync(source, output, { recursive: true })
-fs.copyFileSync(require.resolve('qrcode-generator'), path.join(output, 'js/qrcode.js'))
+fs.copyFileSync(require.resolve('jsqr'), path.join(output, 'js/jsQR.js'))
 if (assets) fs.copyFileSync(assets.sdk, path.join(output, 'js/supabase.js'))
 fs.writeFileSync(path.join(output, 'index.html'), withAccounts(html, assets))
 console.log('GateGrid static site built in dist/')

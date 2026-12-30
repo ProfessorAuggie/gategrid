@@ -5,7 +5,7 @@
   color:var(--body);padding:8px 12px;font-size:13px;min-height:38px;
   background:var(--surface);border:1px solid var(--border);border-radius:10px;
 }
-.statusRefresh svg,.paymentSafety svg,.referenceHelp svg,.showQr svg,.paymentLink svg,.saveQr svg,.editReference svg{width:16px;height:16px;flex:none}
+.statusRefresh svg,.paymentSafety svg,.referenceHelp svg,.saveQr svg,.editReference svg{width:16px;height:16px;flex:none}
 .orderNav .statusRefresh:hover{background:var(--pale);color:var(--brand)}
 .orderGate.trackedOrder{max-width:720px;margin:clamp(16px,3vw,38px) auto;padding:20px clamp(18px,3vw,32px) 24px;border-radius:22px}
 .orderGate[data-status=approved]{max-width:944px}
@@ -48,28 +48,14 @@
 .checkoutTotal .paymentAmount{font-size:36px;line-height:1.12;font-variant-numeric:tabular-nums;color:white}
 .checkoutTotal small{color:#e8e0ff;letter-spacing:.02em;font-size:13px}
 .checkoutTotal>span{grid-column:2;grid-row:1/3;justify-self:end;color:white;text-align:right;font-size:14px;font-weight:620}
-.checkout .paymentCard .privateMessage{margin:0;border:0;background:none;box-shadow:none;padding:3px 0;gap:7px}
-.checkout .paymentCard .privateMessage h3{margin:0;color:var(--body);font-size:13px;letter-spacing:0;font-weight:600}
-.checkout .privateMessage div,.checkout .privateMessage a{font-size:16px;font-weight:590;line-height:1.55}
-.checkout .paymentCard>strong{font-size:17px;letter-spacing:-.02em;margin:0}
-.checkout .paymentCard .payAddress{margin-top:-10px;font-size:15px;color:var(--body);user-select:all}
-.checkout .payNote{margin-top:0;color:var(--body);font-size:14px}
-.checkout .payActions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-.checkout .copyDetail,.checkout .paymentLink,.checkout .showQr,.checkout .saveQr,.checkout .editReference{
+.checkout .saveQr,.checkout .editReference{
   display:flex;justify-content:center;align-items:center;gap:7px;min-height:43px;color:var(--brand);
   margin:0;font-size:14px;font-weight:650;border-radius:10px;
 }
-.checkout .payActions>*{flex:1 1 auto}
-.checkout .paymentLink{background:var(--accent);padding:8px}
-.checkout .copyDetail{background:var(--surface);border-color:var(--border)}
-.checkout .copyDetail:hover,.checkout .paymentLink:hover{background:var(--accent);box-shadow:inset 0 0 0 1px var(--brand)}
-.checkout .showQr{min-height:40px;justify-content:start;color:var(--body);border-top:1px dashed var(--border);border-radius:0;padding-top:9px}
-.checkout .showQr svg:last-child,.checkout .referenceHelp svg:last-child{margin-left:auto}
-.checkout .showQr[aria-expanded=true] svg:last-child,.referenceHelp[open] svg:last-child{transform:rotate(180deg)}
-.scanArea{display:grid;text-align:center;justify-items:center;gap:7px}
-#orderBody .checkout .qrBox{margin:0;width:min(210px,100%)}
-#orderBody .checkout .qrBox canvas{width:100%;border:1px solid var(--rule);border-radius:10px}
-.checkout .saveQr{min-height:36px}
+.checkout .saveQr{background:var(--accent);padding:8px 15px;margin-top:5px}
+.checkout .saveQr:hover{box-shadow:inset 0 0 0 1px var(--brand)}
+.checkout .referenceHelp svg:last-child{margin-left:auto}
+.referenceHelp[open] svg:last-child{transform:rotate(180deg)}
 .checkout .reportForm{box-shadow:none;background:var(--page)}
 .orderGate .reportForm p{font-size:14px;margin:0}
 .reportForm .enterReference,.reportForm .reviewReference{display:grid;gap:13px;grid-template-columns:minmax(0,1fr)}
@@ -99,7 +85,7 @@
 .orderResult small{font-size:13px;color:var(--quiet)}
 #orderBody .orderResult .primary{max-width:300px;margin:8px 0 0}
 @media(prefers-reduced-motion:no-preference){
-  [data-motion=on] .referenceHelp svg:last-child,[data-motion=on] .showQr svg:last-child{transition:transform .16s ease}
+  [data-motion=on] .referenceHelp svg:last-child{transition:transform .16s ease}
   [data-motion=on] .referenceHelp[open] p{animation:fade .2s ease}
   [data-motion=on] .statusRefresh:disabled svg{animation:checking .85s linear infinite}
 }
@@ -125,7 +111,6 @@
   #orderBody .checkout .paymentCard{padding-top:0}
   .checkoutTotal{margin-inline:-15px;padding:14px 16px}
   .checkoutTotal .paymentAmount{font-size:31px}
-  .checkout .copyDetail,.checkout .paymentLink{font-size:13px}
   .orderGate .paymentSafety{font-size:12px;padding:10px;margin-top:14px}
   .checkout .referenceHelp summary{min-height:40px}
   .checkout .enterReference{gap:10px}

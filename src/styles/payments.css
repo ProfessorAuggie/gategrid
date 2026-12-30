@@ -1,9 +1,8 @@
 /* The dialog uses the same payment card that the student receives. */
-dialog:has(.approvalEditor){width:min(920px,96%);max-width:96%;max-height:94dvh;border-radius:22px;padding:0 28px 0}
+dialog:has(.approvalEditor){width:min(640px,96%);max-width:96%;max-height:94dvh;border-radius:22px;padding:0 28px 0}
 dialog:has(.approvalEditor) .top{padding:18px 0 4px}
 dialog:has(.approvalEditor) #dialogTitle{font-size:clamp(23px,3vw,29px);line-height:1.18;letter-spacing:-.045em}
-.reviewPerson,.requestPerson,.paymentGrid,.paymentMethods,.payFields,.paymentCompose,
-.paymentPreview,.paymentCard,.requestSteps,.receiptInfo{display:grid;min-width:0}
+.reviewPerson,.requestPerson,.paymentCard,.requestSteps,.receiptInfo{display:grid;min-width:0}
 .reviewPerson,.requestPerson{align-items:center;column-gap:12px;grid-template-columns:auto minmax(0,1fr)}
 .reviewPerson{grid-template-columns:auto minmax(0,1fr) auto;background:var(--pale);padding:13px 16px;border-radius:14px}
 .reviewPerson i,.requestPerson i{
@@ -17,71 +16,51 @@ dialog:has(.approvalEditor) #dialogTitle{font-size:clamp(23px,3vw,29px);line-hei
 .reviewPerson span,.receiptInfo small{font-weight:500;color:var(--body);font-size:13px}
 .reviewPackage{text-align:right}
 .reviewPackage strong{color:var(--brand);font-size:19px;line-height:1.2}
-.approvalEditor{gap:18px;margin-top:14px}
-.paymentGrid{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:26px;align-items:stretch}
-.paymentCompose{align-content:start;grid-template-columns:minmax(0,1fr);gap:14px}
-.paymentCompose h3{grid-area:auto;font-size:15px;margin:0 0 -4px;letter-spacing:-.01em}
-.paymentMethods{grid-template-columns:1fr 1.65fr 1.23fr;gap:3px;padding:4px;background:var(--pale);border-radius:12px}
-.paymentMethods button{
-  min-height:42px;font-size:14px;gap:7px;justify-content:center;color:var(--body);
-  border-radius:9px;border:1px solid transparent;white-space:nowrap;
-}
-.paymentMethods button:hover{color:var(--brand)}
-.paymentMethods button[aria-pressed=true]{background:var(--surface);color:var(--brand);border-color:var(--border);box-shadow:var(--shadow)}
-.paymentMethods svg,.previewCaption svg,.copyDetail svg,.approvalEditor .primary svg{width:17px;height:17px}
-.payFields{gap:12px;grid-template-columns:minmax(0,1fr)}
-.approvalEditor .payFields label,.approvalEditor .messageField{font-size:13px;gap:6px}
-.approvalEditor .payFields .verifyReceipt{font-weight:500;color:var(--body);gap:8px;cursor:pointer}
-.approvalEditor .verifyReceipt input{margin:0}
-.approvalEditor .payFields input:not([type=checkbox]),.approvalEditor textarea{font-size:15px}
+.approvalEditor{gap:16px;margin-top:14px}
+.copyDetail svg,.approvalEditor .primary svg,.qrSetup svg{width:17px;height:17px}
 .paymentForm input:focus-visible,.paymentForm textarea:focus-visible{outline:2px solid var(--brand);outline-offset:1px}
-.approvalEditor textarea{min-height:74px;line-height:1.45}
-.quickText,.copyDetail,.previewCaption,.lockedMessage,.queueShortcuts{display:flex;gap:8px;align-items:center}
-.quickText{margin-top:-7px;flex-wrap:wrap}
-.quickText button,.copyDetail,.queueShortcuts button{
+.copyDetail,.lockedMessage,.queueShortcuts{display:flex;gap:8px;align-items:center}
+.copyDetail,.queueShortcuts button{
   background:var(--pale);color:var(--brand);border:1px solid var(--rule);
   font-size:12px;min-height:34px;padding:4px 10px;border-radius:9px;
 }
-.quickText button:hover,.copyDetail:hover,.queueShortcuts button:hover{border-color:var(--brand)}
-.quickText .messageCount{margin-left:auto;font-size:12px;font-variant-numeric:tabular-nums}
-.draftHint{font-size:13px;color:var(--body);border-left:3px solid #d88427;padding-left:9px}
-.draftHint:empty{display:none}
-.paymentPreview{
-  background-color:var(--pale);
-  background-image:radial-gradient(color-mix(in srgb,var(--brand) 12%,transparent) .85px,transparent .85px);
-  background-size:13px 13px;border:1px solid var(--rule);padding:16px 20px 20px;
-  border-radius:16px;align-content:start;gap:15px;grid-template-columns:minmax(0,1fr);
+.copyDetail:hover,.queueShortcuts button:hover{border-color:var(--brand)}
+.qrSetup{
+  margin:0 22px 16px;padding:14px 16px;background:var(--pale);border:1px solid var(--rule);
+  border-radius:14px;color:var(--body);font-size:14px;line-height:1.45;overflow-wrap:anywhere;
 }
-.previewCaption{font-weight:680;font-size:14px}
-.previewCaption span{
-  display:flex;align-items:center;gap:6px;margin-left:auto;border-radius:18px;
-  font-size:12px;color:var(--brand);background:var(--accent);padding:4px 10px;
+.qrIntro,.qrCurrent summary,.qrSetup button{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.qrIntro{justify-content:space-between}
+.qrIntro p{margin:2px 0 0;font-size:13px}
+.qrIntro strong,.qrGuide strong{color:var(--ink);font-size:16px}
+.qrSetup button{font-size:14px;min-height:44px;justify-content:center;padding:8px 14px}
+.qrIntro button{background:var(--surface);color:var(--brand)}
+.qrSetup .qrCurrent{border:0;padding:0;margin:0}
+.qrCurrent summary{font-weight:650;font-size:14px;color:var(--brand);cursor:pointer}
+.qrCurrent summary span{color:var(--body);margin-left:auto;font-size:13px;font-weight:500}
+.qrCurrent img{margin:14px auto 0}
+.qrStage:not(:empty){margin-top:15px;display:grid;gap:14px;align-items:center}
+.paymentCard{border-radius:15px;overflow:hidden;border:1px solid var(--rule);grid-template-columns:minmax(0,1fr)}
+.paymentCard .paymentAmount{font-weight:750;letter-spacing:-.04em}
+.scanArea,.qrGuide{
+  display:grid;gap:10px;grid-template-columns:minmax(0,1fr);justify-items:center;
+  font-size:14px;line-height:1.48;text-align:center;color:var(--body);
 }
-.previewCaption span:before{content:'';display:block;width:6px;height:6px;background:var(--brand);border-radius:50%}
-.paymentCard{
-  border:1px solid var(--rule);background:var(--surface);border-radius:15px;
-  padding:20px;box-shadow:0 5px 18px #1532250a;justify-items:center;align-content:start;
-  text-align:center;gap:4px;grid-template-columns:minmax(0,1fr);overflow-wrap:anywhere;
+.scanArea img,.qrSetup img{
+  display:block;width:min(100%,292px);height:auto;object-fit:contain;justify-self:center;
 }
-.paymentCard small,.paymentCard>span,.paymentCard .payAddress{font-size:13px;font-weight:500;color:var(--body)}
-.paymentCard .paymentAmount{font-weight:750;font-size:34px;color:var(--ink);letter-spacing:-.05em;line-height:1.1}
-.paymentCard>strong{margin-top:8px;font-size:15px}
-.previewEmpty{
-  display:grid;place-items:center;align-content:center;gap:14px;max-width:235px;min-height:170px;
-  color:var(--quiet);font-size:13px;padding:12px;
+.qrGuide{gap:5px;max-width:355px}
+.qrGuide .primary{margin-top:8px}
+.approvalEditor .checkoutTotal{margin:0;padding:12px 18px}
+.approvalEditor .checkoutTotal .paymentAmount{font-size:29px}
+.approvalEditor .scanArea{padding:14px}
+.approvalEditor .scanArea img{width:min(100%,226px)}
+@media(min-width:570px){
+  .qrStage:has(img),.approvalEditor .scanArea:has(img){
+    grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:16px;
+  }
+  .qrStage .qrGuide,.approvalEditor .qrGuide{text-align:left;justify-items:start}
 }
-.previewEmpty svg{color:var(--brand);width:64px;height:64px;stroke-width:1.4;background:var(--accent);padding:15px;border-radius:22px}
-.payNote,.paymentCard .privateMessage{width:100%;white-space:pre-wrap;text-align:left;font-size:14px;line-height:1.5;margin:14px 0 0}
-.paymentCard .privateMessage{padding:12px}
-.paymentCard .privateMessage h3{font-size:14px}
-.paymentPreview .privateMessage a{color:var(--ink);text-decoration:none}
-.previewToggle{display:none}
-.payNote{border-top:1px dashed var(--border);padding-top:12px}
-.qrBox{margin:10px 0 0;border-radius:10px;overflow:hidden;max-width:100%}
-.qrBox canvas{display:block;width:min(178px,100%);height:auto;aspect-ratio:1;image-rendering:pixelated}
-#orderBody .paymentCard{margin:16px 0}
-#orderBody .qrBox canvas{width:min(244px,100%)}
-#orderBody .paymentCard .primary{max-width:310px}
 .copyDetail{font-size:13px;margin-top:6px;min-height:38px}
 .orderActions .lockedMessage{font-size:13px;line-height:1.4;font-weight:500;flex:1;min-width:210px}
 .lockedMessage svg{width:17px;height:17px;flex:none;color:var(--brand)}
@@ -93,7 +72,6 @@ dialog:has(.approvalEditor) #dialogTitle{font-size:clamp(23px,3vw,29px);line-hei
 .approvalEditor .primary:disabled{background:var(--pale);color:var(--quiet);box-shadow:none;cursor:default}
 .receiptInfo{grid-template-columns:1fr auto;gap:3px 10px;padding:14px;background:var(--pale);border-radius:12px}
 .receiptInfo .copyDetail{grid-column:2;grid-row:1/3;align-self:center;margin:0;background:var(--surface)}
-.sentDetails{padding:0;font-size:14px;border:0}
 .requestSteps{isolation:isolate;grid-template-columns:repeat(4,1fr);list-style:none;padding:0;margin:20px 0;gap:0}
 .requestSteps li{position:relative;display:grid;justify-items:center;text-align:center;align-content:start;gap:6px;font-size:12px;color:var(--quiet)}
 .requestSteps li:not(:first-child):before{content:'';position:absolute;width:100%;right:50%;height:2px;top:13px;background:var(--rule)}
@@ -116,30 +94,17 @@ dialog:has(.approvalEditor) #dialogTitle{font-size:clamp(23px,3vw,29px);line-hei
 .orderRow{transition:background .18s}
 .orderRow:hover{background:color-mix(in srgb,var(--pale) 55%,transparent)}
 @media (prefers-reduced-motion:no-preference){
-  [data-motion=on] .paymentMethods button,[data-motion=on] .orderActions button{transition:background .2s,box-shadow .2s,transform .2s}
-  [data-motion=on] .paymentMethods button:active,[data-motion=on] .orderActions button:active{transform:scale(.97)}
-  [data-motion=on] .payFields:not([hidden]){animation:floatIn .22s ease-out}
-}
-@media (max-width:800px){
-  dialog:has(.approvalEditor){padding-inline:18px}
-  .paymentGrid{gap:15px;grid-template-columns:minmax(0,1.17fr) minmax(0,1fr)}
-  .paymentPreview{padding:14px}
-  .paymentMethods button{font-size:13px}
-  .orderActions .lockedMessage{font-size:12px}
+  [data-motion=on] .orderActions button{transition:background .2s,box-shadow .2s,transform .2s}
+  [data-motion=on] .orderActions button:active{transform:scale(.97)}
 }
 @media (max-width:700px){
-  dialog:has(.approvalEditor){border-radius:18px;max-height:96dvh}
-  .paymentGrid{grid-template-columns:minmax(0,1fr)}
-  .previewToggle{display:flex;color:var(--brand);font-size:13px;min-height:44px;justify-content:center;border-radius:10px;background:var(--pale);grid-row:1}
-  .paymentGrid:not(.showPreview) .paymentPreview,.paymentGrid.showPreview .paymentCompose{display:none}
-  .previewToggle svg{width:16px;height:16px}
+  dialog:has(.approvalEditor){padding-inline:18px;border-radius:18px;max-height:96dvh}
+  .qrSetup{margin-inline:16px}
+  .qrCurrent summary{gap:6px}
+  .qrCurrent summary span{margin:0;width:100%}
+  .qrIntro button{width:100%}
   .approvalEditor{gap:13px}
-  .paymentCompose,.payFields{gap:10px}
-  .approvalEditor .payFields input:not([type=checkbox]),.approvalEditor textarea{font-size:16px}
-  .paymentMethods button{flex-direction:column;gap:4px;min-height:55px}
-  .paymentPreview{gap:10px}
-  .previewEmpty{min-height:90px;display:flex;max-width:none}
-  .previewEmpty svg{width:36px;height:36px;flex:none;padding:7px;border-radius:10px}
+  .orderActions .lockedMessage{font-size:12px}
   .approvalEditor .orderActions{padding:10px 0 max(12px,env(safe-area-inset-bottom));gap:9px}
   .approvalEditor .orderActions .primary{flex:1}
   .approvalEditor .orderActions button{padding:0 10px}
@@ -157,7 +122,6 @@ dialog:has(.approvalEditor) #dialogTitle{font-size:clamp(23px,3vw,29px);line-hei
 }
 @media(max-width:370px){
   dialog:has(.approvalEditor){padding-inline:12px}
-  .paymentMethods button{font-size:12px}
   .approvalEditor .orderActions button{font-size:12px}
   .approvalEditor .orderActions .primary svg,.queueShortcuts svg{display:none}
   .requestSteps li{font-size:11px}

@@ -25,6 +25,9 @@ begin
      has_function_privilege('anon','public.gategrid_revision_request(text,integer,uuid,text)','execute') or
      has_table_privilege('authenticated','gategrid_private.revision_plan','select')
     then raise exception 'Excess privileges'; end if;
+  -- Tiny non-payment fixture for a transaction that always rolls back.
+  insert into gategrid_private.payment_qr(mime,image)
+    values ('image/png',decode('89504e470d0a1a0a'||repeat('00',24),'hex')) on conflict do nothing;
   set local role authenticated;
   perform set_config('request.jwt.claims',jsonb_build_object('sub',student,'session_id',student)::text,true);
   if public.gategrid_revision_plan() is not null then raise exception 'Free access'; end if;
@@ -60,7 +63,7 @@ begin
   if public.gategrid_plan_notice()#>>'{revision,status}' is distinct from 'approved'
       or public.gategrid_plan_notice()->>'status' is distinct from 'pending'
       or public.gategrid_plan_notice()->'revision' ? 'instructions'
-      or public.gategrid_revision_request()->>'instructions' is distinct from 'Private instructions'
+      or public.gategrid_revision_request()->>'instructions' is distinct from ('Scan the Paytm QR in GateGrid and enter ₹'||299||'.')
       or public.gategrid_revision_plan() is not null then raise exception 'Bad approval'; end if;
   begin
     perform public.gategrid_plan_request('report',null,req,'wrong order');

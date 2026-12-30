@@ -18,6 +18,7 @@ function requestPanel(panel) {
       </select>
       <button class="tool" id="refreshOrders" aria-label="Refresh requests">${icon('reset')}</button></div>
     </div>
+    <div class="qrSetup"></div>
     <div class="queueShortcuts" role="group" aria-label="Quick filters">
       <button data-status="pending">${icon('clock')} To approve <b>—</b></button>
       <button data-status="reported">${icon('check')} To verify <b>—</b></button>
@@ -26,6 +27,7 @@ function requestPanel(panel) {
     <div id="requestList"></div>
     <div class="adminPages row" hidden><button class="ghost">Previous</button><span></span><button class="ghost">Next</button></div>
   </article>`
+  setupPaymentQr(panel.querySelector('.qrSetup'))
   const list = panel.querySelector('#requestList')
   const filter = panel.querySelector('#orderFilter')
   const summary = panel.querySelector('#queueSummary')
@@ -131,10 +133,13 @@ function reviewPlanRequest(order,action,reload) {
   const who = insightText(person,'div','')
   insightText(who,'strong',order.name || 'Student')
   insightText(who,'span',order.email)
-  const pack = insightText(person,'div','','reviewPackage')
-  insightText(pack,'strong',planPrice(order.price))
-  insightText(pack,'span',packageFor(order.price).title)
-  if (action!=='approve') insightText(form,'p',note)
+  const approving = action==='approve'
+  if (!approving) {
+    const pack = insightText(person,'div','','reviewPackage')
+    insightText(pack,'strong',planPrice(order.price))
+    insightText(pack,'span',packageFor(order.price).title)
+    insightText(form,'p',note)
+  }
   const addField = (name,title,placeholder,limit)=>{
     const label = insightText(form,'label',title)
     const area = insightText(label,'textarea','')
@@ -145,17 +150,13 @@ function reviewPlanRequest(order,action,reload) {
     area.placeholder = placeholder
     area.oninput = () => area.setCustomValidity('')
   }
-  const editor = action==='approve' ? approvalEditor(form,order) : null
+  form.classList.toggle('approvalEditor',approving)
+  const qrReady = approving ? paymentCard(form,order,true) : null
   if (action==='confirm') {
     const receipt = insightText(form,'div','','receiptInfo')
     insightText(receipt,'small','Student reference')
     insightText(receipt,'strong',order.reference || 'No reference provided')
     if (order.reference) copyDetail(receipt,'Copy',order.reference)
-    if (order.instructions) {
-      const details = insightText(form,'details','','sentDetails')
-      insightText(details,'summary','View instructions sent')
-      privateMessage(details,'Payment instructions',order.instructions)
-    }
     if (order.price>=999) addField('books','Book recommendations','List titles and authors or add a private HTTPS link on its own line.',6000)
     if (order.price===1599) addField('notes','Study notes','Enter your notes or a private HTTPS link on its own line.',6000)
     const label = insightText(form,'label','I have verified receipt of '+planPrice(order.price)+'.','verifyReceipt')
@@ -167,7 +168,7 @@ function reviewPlanRequest(order,action,reload) {
   const error = insightText(form,'p','','requestError')
   error.setAttribute('role','alert')
   const actions = insightText(form,'div','','orderActions')
-  if (editor) {
+  if (approving) {
     const warning = insightText(actions,'small','','lockedMessage')
     warning.innerHTML = icon('lock')
     insightText(warning,'span',note)
@@ -177,20 +178,16 @@ function reviewPlanRequest(order,action,reload) {
   const cancel = insightText(actions,'button','Cancel','ghost')
   cancel.type = 'button'
   cancel.onclick = () => modal.close()
-  if (editor) {
+  if (approving) {
     actions.insertBefore(cancel,submit)
     submit.insertAdjacentHTML('afterbegin',icon('send'))
-    editor.update()
+    submit.disabled = true
   }
   form.onsubmit = async event => {
     event.preventDefault()
     if (form.inert || !adminAccess || switchingStudent || profile?.preview) return
     const args = {p_id:order.id,p_action:action}
-    if (editor) {
-      const instructions = editor.update()
-      if (!instructions) return
-      args['p_instructions'] = instructions
-    }
+    if (qrReady && !qrReady()) return
     for (const field of form.querySelectorAll('textarea[required]')) {
       if (!field.value.trim()) {
         field.setCustomValidity('Enter the details to send.')
@@ -202,10 +199,9 @@ function reviewPlanRequest(order,action,reload) {
     form.inert = true
     error.textContent = ''
     const original = submit.innerHTML
-    submit.textContent = editor ? 'Sending…' : 'Saving…'
+    submit.textContent = approving ? 'Sending…' : 'Saving…'
     try {
       await adminOperation('gategrid_admin_review_plan',args)
-      editor?.remember()
       if (form.isConnected && modal.open) modal.close()
       reload()
       refreshOrderNotice()

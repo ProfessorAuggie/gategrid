@@ -83,7 +83,7 @@ function checkout(body,order,send) {
       }
     }
   }
-  const safety = insightText(payment.querySelector('.scanArea') ? report : body,'aside','','paymentSafety')
+  const safety = insightText(report,'aside','','paymentSafety')
   safety.innerHTML = icon('lock')
   insightText(safety,'span','Pay only once. Check the recipient and amount first. Never share your PIN, OTP or card details.')
   reveal(panel)
