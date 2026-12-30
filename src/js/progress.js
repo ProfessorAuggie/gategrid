@@ -21,17 +21,44 @@ function progressSnapshot() {
   return { schema: 1, study: state, active: config?.plan || null, saved }
 }
 
-// Old browser timetables are read only for an optional first-login import.
+// Old or interrupted browser saves must not prevent the app from starting.
+// Read each item separately and leave the stored copy untouched on failure.
+function localRecord(key) {
+  try {
+    const value = JSON.parse(localStorage.getItem(key) || 'null')
+    return value && typeof value==='object' && !Array.isArray(value) ? value : null
+  } catch { return null }
+}
+
+function readGuestStudy() {
+  const data = localRecord('gategrid')
+  if (!data) return {}
+  const clean = readStudy(data)
+  // Older checklists saved entire lesson groups.
+  outline.forEach((rows,i)=>rows.forEach((row,j)=>{
+    if (data[i+'-'+j]) row.forEach((_,k)=>{ clean[key(i,j,k)] = true })
+  }))
+  if (!Object.keys(clean.place).length) delete clean.place
+  if (!Object.keys(clean.step).length) delete clean.step
+  return clean
+}
+
+// Read old browser timetables only for the optional first-login import.
 function guestSnapshot() {
-  const read = suffix => JSON.parse(localStorage.getItem('gategridSchedule' + suffix) || 'null')
-  const active = read('')
+  const active = localRecord('gategridSchedule')
   if (active && !active.plan) active.plan = 'original'
   const saved = {}
   for (const id of Object.keys(plans)) {
-    const timetable = active?.plan === id ? active : read('-' + id)
-    if (timetable) saved[id] = timetable
+    const backup = localRecord('gategridSchedule-' + id)
+    for (const timetable of [active?.plan === id ? active : null, backup]) {
+      if (!timetable) continue
+      try {
+        saved[id] = readTimetable(id,timetable)
+        break
+      } catch { /* Try the per-plan copy, then continue importing other plans. */ }
+    }
   }
-  return { schema: 1, study: state, active: active?.plan || null, saved }
+  return { schema: 1, study: state, active: active && Object.hasOwn(saved,active.plan) ? active.plan : null, saved }
 }
 
 // Treat all remote data as input. Only copy fields used by the study pages.

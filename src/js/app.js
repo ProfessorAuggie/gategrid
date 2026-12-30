@@ -55,7 +55,6 @@ $('#theme').onclick=()=>{
 theme()
 
 // Shared syllabus progress
-let state=testRequested ? {} : JSON.parse(localStorage.gategrid||'{}')
 const counts=outline.map(rows=>rows.flat().length),total=counts.reduce((a,b)=>a+b)
 const key=(i,j,k)=>'item-'+i+'-'+j+'-'+k
 const label=i=>i===10?'General aptitude':'Section '+String(i+1).padStart(2,'0')
@@ -64,16 +63,7 @@ const done=i=>outline[i].reduce((sum,row,j)=>sum+row.filter((_,k)=>state[key(i,j
 const pct=i=>Math.floor(100*done(i)/counts[i])
 const bar=p=>'<div class="track"><div style="width:'+p+'%"></div></div>'
 let page
-outline.forEach((rows,i)=>rows.forEach((row,j)=>{
- if(state[i+'-'+j]) {
- row.forEach((_,k)=>state[key(i,j,k)]=true)
- delete state[i+'-'+j]
- }
-}))
-function save(){
- saveStudy()
- render()
-}
+let state = testRequested ? {} : readGuestStudy()
 
 // Route names match the public hash links. Lessons and flowcharts share the study path.
 function route() {

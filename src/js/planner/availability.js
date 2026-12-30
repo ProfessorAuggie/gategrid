@@ -172,6 +172,7 @@ function availabilityEditor(form, options) {
   root.oninput = event => {
     event.stopPropagation()
     const target = event.target
+    if (target===date) return onChange()
     if (!target.hasAttribute('data-side')) return
     const day = Number(target.closest('[data-day]').dataset.day)
     const pair = current()[day][Number(target.closest('[data-slot]').dataset.slot)]

@@ -4,7 +4,12 @@ function savedPlan(id) {
   if (!canPlan()) return null
   return config?.plan === id ? config : profile.saved[id] || null
 }
-let agenda,selected=sessionStorage.selectedPlanDay ? Number(sessionStorage.selectedPlanDay) : null,month
+function restoredDay(value) {
+ const date = Number(value)
+ return typeof value==='string' && value.trim() && Number.isFinite(new Date(date).getTime()) &&
+   date % dayMs === 0 ? date : null
+}
+let agenda,selected=restoredDay(sessionStorage.selectedPlanDay),month
 const weekdays=['Sun','Mon','Tue','Wed','Thu','Fri','Sat']
 function todayUTC(){
  const now=new Date()

@@ -12,8 +12,20 @@ function timerText(milliseconds) {
   return two(Math.floor(seconds / 60)) + ':' + two(seconds % 60)
 }
 let focusSession, focusInterval
+function readFocus() {
+  const valid = timer => Number.isFinite(timer?.minutes) && timer.minutes>0 &&
+    Number.isFinite(timer.remaining) && timer.remaining>=0 &&
+    Number.isFinite(timer.deadline) && timer.deadline>=0 &&
+    (!timer.task || (typeof timer.task.title==='string' && typeof timer.task.id==='string' &&
+      Number.isFinite(timer.task.date) && Object.hasOwn(plans,timer.task.plan)))
+  try {
+    const saved = JSON.parse(sessionStorage.getItem(timerStorage) || 'null')
+    if (valid(saved) && (!saved.resume || valid(saved.resume))) return saved
+  } catch { /* A malformed timer should not prevent the planner from opening. */ }
+  return newFocus()
+}
 function initFocus() {
-  focusSession = JSON.parse(sessionStorage.getItem(timerStorage) || 'null') || newFocus()
+  focusSession = readFocus()
   if (!hasPlanAccess(focusSession.task?.plan) || !hasPlanAccess(focusSession.resume?.task?.plan)) {
     focusSession = newFocus()
     sessionStorage.removeItem(timerStorage)

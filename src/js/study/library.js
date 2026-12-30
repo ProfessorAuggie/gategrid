@@ -9,9 +9,16 @@ function layout(name){
  preferences.gategridLayout=name
  render()
 }
+// The progress dialog also opens on top of a timetable draft, an order or
+// the admin portal. Refresh only views that display the changed study data.
+function saveSubjectProgress() {
+ saveStudy()
+ if (Object.hasOwn(libraryTitles,page)) showSubjects()
+ else if (page==='path') render()
+}
 function bookmark(i){
  state['b'+i]=!state['b'+i]
- save()
+ saveSubjectProgress()
 }
 function matches(s){
  return s.toLowerCase().includes(search.value.trim().toLowerCase())
@@ -79,7 +86,7 @@ function mark(box,i,j,k){
  const group=box.closest('details')
  group.querySelector('summary span').textContent=group.querySelectorAll(':checked').length+' / '+outline[i][j].length
  statusBar(i)
- save()
+ saveSubjectProgress()
 }
 
 const link=(url,name)=>`<a class="row" target="_blank" rel="noopener" href="${url}">${name} ${icon('external')}</a>`
@@ -99,7 +106,9 @@ function papers(){
 }
 function quiz(i,n=0,score=0){
  if(n===3){
- state['score'+i]=score+' / 3';save()
+ state['score'+i]=score+' / 3'
+ saveStudy()
+ if(page==='practice')showSubjects()
  show(subjects[i][0],'You scored '+score+' / 3',`<button class="primary" onclick="study(${i})">Review subject</button><button class="link" onclick="quiz(${i})">Try again</button>`)
  if(score===3)celebrate($('#dialogTitle'))
  return

@@ -96,6 +96,14 @@ function comparePlans() {
   )
 }
 
+// A pending custom week must be validated against the current plan dates.
+function updateWeekBounds(field, draft) {
+  const bounds = studyDates({...draft,week:studyWeek,slots:null,pauseFrom:'',pauseTo:''})
+  if (!bounds.length) return
+  field.min = iso(mondayOf(bounds[0]))
+  field.max = iso(mondayOf(bounds.at(-1))+6*dayMs)
+}
+
 function setup(plan) {
   if (!canPlan()) return plannerLogin(plan)
   if (!hasPlanAccess(plan)) return paidGate(plan)
@@ -243,7 +251,6 @@ function setup(plan) {
     }
     const timing = availability.read()
     if (timing.error) return invalid(timing.error)
-    if (!form.checkValidity()) return invalid('Enter a valid date and study time to preview your plan.')
     const data = new FormData(form)
     const draft = {
       version: 2,
@@ -259,6 +266,12 @@ function setup(plan) {
       pauseFrom: fields.pauseFrom.value, pauseTo: fields.pauseTo.value,
       focus: fields.focus?.checked ? focus : []
     }
+    const dateField = form.querySelector('.weekDate')
+    if (timing.slots) {
+      updateWeekBounds(dateField,draft)
+      if (!dateField.validity.valid) return invalid('Choose a date within your plan for the custom week.')
+    }
+    if (!form.checkValidity()) return invalid('Enter a valid date and study time to preview your plan.')
     if ((draft.pauseFrom || draft.pauseTo) && (!draft.pauseFrom || !draft.pauseTo || draft.pauseTo < draft.pauseFrom))
       return invalid('Choose both break dates in order. For one day off, use the same date twice.')
     if (!draft.week.length) return invalid('Select at least one study day.')
@@ -288,12 +301,6 @@ function setup(plan) {
     if (tasks.some(t=>t.id.endsWith('-mock') && t.title!=='Full mock'))
       warnings.push('Short timed papers replace mocks when a three-hour paper and review cannot fit.')
     if (timing.slots) {
-      const bounds = studyDates({...draft,week:studyWeek,slots:null,pauseFrom:'',pauseTo:''})
-      const dateField = form.querySelector('.weekDate')
-      if (bounds.length) {
-        dateField.min = iso(mondayOf(bounds[0]))
-        dateField.max = iso(mondayOf(bounds.at(-1))+6*dayMs)
-      }
       const unused = Object.keys(timing.specialWeeks).some(d=>d<dateField.min || d>dateField.max)
       if (unused) warnings.push('A custom week is outside this plan’s dates. It will have no effect.')
     }
@@ -388,7 +395,9 @@ function setup(plan) {
           ? todayUTC()
           : dates[0]
     sessionStorage.selectedPlanDay = selected
-    location.hash = 'calendar'
+    // An unusable saved schedule opens this form directly on the calendar route.
+    if (location.hash === '#calendar') route()
+    else location.hash = 'calendar'
   }
   estimate()
 }
