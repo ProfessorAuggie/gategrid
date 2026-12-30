@@ -197,7 +197,7 @@ function updateProgress(){
  current.setAttribute('aria-label',status.label)
  return finished
 }
-function toggleTask(id,value,box){
+function toggleTask(id,value,box,afterSave=null){
  if(!canPlan()||!config)return
  if(!hasPlanAccess(config.plan)||selected>todayUTC()||!agenda?.get(selected)?.some(t=>t.id===id)){
    box.checked=!!config.checked[id]
@@ -206,6 +206,7 @@ function toggleTask(id,value,box){
  }
  config.checked[id]=value
  saveTimetable()
+ if(afterSave)return afterSave(id,value)
  const finished=updateProgress()
  if(value){
    feedback(box,true)

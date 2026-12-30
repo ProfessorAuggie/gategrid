@@ -15,7 +15,7 @@ function saveSubjectProgress() {
  saveStudy()
  if (Object.hasOwn(libraryTitles,page)) showSubjects()
  else if (page==='progress') updateDashboard()
- else if (page==='path') render()
+ else if (page==='path' || page==='home') render()
 }
 function bookmark(i){
  state['b'+i]=!state['b'+i]

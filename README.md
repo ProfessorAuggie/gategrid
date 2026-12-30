@@ -34,7 +34,9 @@ Daily hours include ten-minute breaks between focus blocks. The planner keeps fu
 
 ## Install and study offline
 
-Open [GateGrid](https://gategrid.vercel.app/) over HTTPS and choose **Download app** on the home page or under Resources. Follow the browser prompt. On iPhone and iPad, use Safari → Share → Add to Home Screen. Open the installed app once online so the public lessons and quizzes can finish caching. Offline work uses guest storage in that browser. Accounts, cloud progress, private timetables, payments and push delivery require a connection.
+Open [GateGrid](https://gategrid.vercel.app/) over HTTPS and choose **Download app** on the home page or under Resources. Follow the browser prompt. On iPhone and iPad, use Safari → Share → Add to Home Screen. The installed app opens on Home. It shows the current or next study block, pending tasks and today’s checklist. Without a timetable it suggests the next lesson. Use the bottom tabs on a phone and the Plans shortcut to change the schedule. On supported systems, long-press the app icon for timetable, focus, quiz and progress shortcuts.
+
+Open the installed app once online so the public lessons and quizzes can finish caching. Offline work uses guest storage in that browser. Accounts, cloud progress, private timetables, payments and push delivery require a connection.
 
 Sign in and open **Study reminders** to opt in on this device. Choose a daily time (initially 7 AM in the device time zone), study starts, ten-minute breaks and resumes, or focus timer completions. Select **Enable reminders**, allow notifications and use **Send test**. On iOS and iPadOS 16.4 or newer, launch from the Home Screen first. Save settings again after changing time zones. Turn alerts off from the same panel.
 

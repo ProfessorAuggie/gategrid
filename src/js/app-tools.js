@@ -1,15 +1,16 @@
 // Installation is a browser action. Keep an explicit fallback for Safari and in-app browsers.
 let installRequest, installedHere, workerReady, offlineStart, updatedShell
 let alertSchedule, reminderSettings, alertSyncFailed
-const standalone = () => matchMedia('(display-mode: standalone)').matches || Reflect.get(navigator,'standalone')
+const appView = () => document.documentElement.dataset.installed==='true'
 const appleDevice = () => /iPhone|iPad|iPod/.test(navigator.userAgent) ||
   (navigator.platform==='MacIntel' && navigator.maxTouchPoints>1)
 
 function appButtons() {
   document.querySelectorAll('.installAction').forEach(button=>{
-    button.toggleAttribute('hidden',!!(installedHere || standalone()))
+    button.toggleAttribute('hidden',!!(installedHere || appView()))
     button.innerHTML = icon('download')+'Download app'
   })
+  $('#appBell').classList.toggle('subscribed',!!reminderSettings)
   document.querySelectorAll('.alertsAction').forEach(button=>{
     button.innerHTML = icon('bell')+'Study reminders'
     button.classList.toggle('subscribed',!!reminderSettings)
@@ -35,6 +36,7 @@ function appConnection() {
 }
 
 function initAppTools() {
+  if (appView()) initInstalled()
   offlineStart = !navigator.onLine
   appConnection()
   appButtons()
@@ -194,7 +196,7 @@ async function reminderPanel() {
   toggleNav(false)
   if (profile?.preview) return reminderInfo('Study reminders use your personal device. Exit student test mode to set them up.')
   if (!navigator.onLine || offlineStart) return reminderInfo('Connect to the internet and reopen GateGrid to manage reminders.')
-  if (appleDevice() && !standalone()) return reminderInfo('On iPhone or iPad, add GateGrid to your Home Screen and open it there. Notifications require iOS or iPadOS 16.4 or later.',
+  if (appleDevice() && !matchMedia('(display-mode: standalone)').matches && !Reflect.get(navigator,'standalone')) return reminderInfo('On iPhone or iPad, add GateGrid to your Home Screen and open it there. Notifications require iOS or iPadOS 16.4 or later.',
     '<button class="primary" onclick="installHelp()">How to install</button>')
   if (!canPlan()) return reminderInfo('Sign in to set up daily reminders, scheduled study sessions and 10-minute breaks on this device.',
     '<button class="primary" onclick="accountPage()">Sign in</button>')

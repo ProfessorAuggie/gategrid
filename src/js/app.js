@@ -4,7 +4,7 @@ $('#resourceBtn').insertAdjacentHTML('beforeend',icon('chevron'))
 $('#progressLink').insertAdjacentHTML('afterbegin',icon('checklist'))
 $('#menu').innerHTML=icon('menu')
 const quickNav = $('#quickNav')
-quickNav.innerHTML = [['plans','Subjects','Plans'],['calendar','calendar','Timetable'],
+quickNav.innerHTML = [appView()?['home','home','Home']:['plans','Subjects','Plans'],['calendar','calendar','Timetable'],
  ['syllabus','book','Syllabus'],['practice','Practice','Practice'],['progress','chart','Progress']].map(([id,symbol,label])=>
   `<a href="#${id}">${icon(symbol)}${label}</a>`).join('')
 const resourceMenu=$('#resourceLinks'),nav=$('nav')
@@ -42,6 +42,10 @@ document.addEventListener('keydown',e=>{
 
 function theme(){
  const dark=root.dataset.theme==='dark'
+ if (appView()) {
+   const tint = getComputedStyle(root).getPropertyValue('--surface').trim()
+   document.querySelectorAll('meta[name=theme-color]').forEach(meta=>meta.setAttribute('content',tint))
+ }
  $('#theme').innerHTML=icon(dark?'sun':'moon')
  $('#theme').title='Switch to '+(dark?'light':'dark')+' mode'
  $('#theme').setAttribute('aria-label',$('#theme').title)
@@ -71,11 +75,12 @@ function route() {
     const timer = location.hash==='#timer'
     selected = todayUTC()
     sessionStorage.selectedPlanDay = selected
-    history.replaceState(null,'',location.pathname+location.search+(config?'#calendar':'#plans'))
+    history.replaceState(null,'',location.pathname+location.search+(config?'#calendar':appView()?'#home':'#plans'))
     if (timer) openFocus()
   }
   const [name, plan] = location.hash.slice(1).split('/')
-  if (name === 'setup' && Object.hasOwn(plans, plan)) page = 'setup'
+  if (appView() && (!name || name==='home')) page = 'home'
+  else if (name === 'setup' && Object.hasOwn(plans, plan)) page = 'setup'
   else if (Object.hasOwn(libraryTitles, name) || ['calendar','progress','admin','plan-request'].includes(name)) page = name
   else if (name === 'path' || /^(lesson|flow)-/.test(name)) page = 'path'
   else page = 'plans'
@@ -87,6 +92,7 @@ function route() {
 
 function render() {
   disposeFlow()
+  if (appView()) installedNavigation()
   const active = ['setup','plan-request'].includes(page) ? 'plans' : page
   document.querySelectorAll('#primaryNav a,#quickNav a').forEach(a => {
     if (a.getAttribute('href') === '#' + active) a.setAttribute('aria-current', 'page')
@@ -102,6 +108,7 @@ function render() {
     $('#learn').replaceChildren()
     return showSubjects()
   }
+  if (page === 'home') return studyHome()
   if (page === 'plans') return choosePlan()
   if (page === 'setup') return setup(location.hash.split('/')[1])
   if (page === 'calendar') return calendar()
