@@ -306,6 +306,7 @@ function openPlanner() {
   $('header').inert = false
   initFocus()
   watchPaidPlans()
+  if (canPlan()) watchStudyDay()
   watchOrderNotices()
   window.onhashchange = () => { modal.close(); route() }
   route()

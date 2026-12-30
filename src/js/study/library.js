@@ -65,13 +65,15 @@ function study(i,resume=false){
  const rows=outline[i]
  const first=rows.findIndex((row,j)=>resume?row.some((_,k)=>!state[key(i,j,k)]):groupMatches(i,j))
  const groups=rows.map((row,j)=>{
+ const lock=lessonLock(i,j)
  const [title,text]=note(i,j)
  const [prompt,answer]=recall[i][j].split("|")
  return `<details ${j===Math.max(first,0)||(!resume&&search.value&&groupMatches(i,j))?'open':''}>
  <summary>${title}<span>${row.filter((_,k)=>state[key(i,j,k)]).length} / ${row.length}</span></summary>
  <a class="lessonLink row" href="#lesson-${i}-${j}">Open guided lesson ${icon("arrow")}</a>
  <p><strong>Revision note</strong><br>${text}</p>
- ${row.map((topic,k)=>`<label class="check"><input type="checkbox" onchange="mark(this,${i},${j},${k})" ${state[key(i,j,k)]?'checked':''}><span>${topic}</span></label>`).join('')}
+ ${lock.notice}
+ ${row.map((topic,k)=>`<label class="check"><input type="checkbox" ${lock.attributes} onchange="mark(this,${i},${j},${k})" ${state[key(i,j,k)]?'checked':''}><span>${topic}</span></label>`).join('')}
  <div class="recall"><strong>Quick check</strong><br>${prompt}<details><summary>Show solution</summary>${answer}</details></div>
  </details>`
  }).join('')
@@ -82,8 +84,7 @@ function statusBar(i){
  $('#status').innerHTML=done(i)+' of '+counts[i]+' topics completed'+bar(pct(i))
 }
 function mark(box,i,j,k){
- state[key(i,j,k)]=box.checked
- state.last=i
+ if(!recordTopic(box,i,j,k))return
  const group=box.closest('details')
  group.querySelector('summary span').textContent=group.querySelectorAll(':checked').length+' / '+outline[i][j].length
  statusBar(i)

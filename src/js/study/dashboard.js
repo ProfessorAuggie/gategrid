@@ -35,12 +35,25 @@ function dashboardTimetable(schedule) {
   return {
     href:'#calendar', title:plans[plan].name,
     detail:progress.complete + ' of ' + progress.total + ' tasks done',
-    date:progress.next?.date
+    date:progress.next?.date, progress
   }
 }
 
-function progressDashboard() {
+function refreshDashboardPlan() {
   const timetable = dashboardTimetable(config)
+  const link = $('#dashboardPlan')
+  link.href = timetable.href
+  link.innerHTML = `<span class="tile">${icon('calendar')}</span>
+    <span><b>${timetable.title}</b>${timetable.detail}</span>${icon('next')}`
+  link.onclick = () => {
+    if (timetable.date == null) return
+    selected = timetable.date
+    sessionStorage.selectedPlanDay = selected
+  }
+  if (timetable.progress) pendingSummary(timetable.progress)
+}
+
+function progressDashboard() {
   $('#learn').innerHTML = `
     <section class="studyDashboard" aria-labelledby="dashboardTitle">
       <div class="progressHeading">
@@ -68,12 +81,10 @@ function progressDashboard() {
             <span class="tile">${icon('Practice')}</span>
             <span><b id="quizSummary"></b><span id="quizResult"></span></span>${icon('next')}
           </a>
-          <a id="dashboardPlan" href="${timetable.href}">
-            <span class="tile">${icon('calendar')}</span>
-            <span><b>${timetable.title}</b>${timetable.detail}</span>${icon('next')}
-          </a>
+          <a id="dashboardPlan"></a>
         </div>
       </div>
+      <div id="pendingWork" aria-live="polite" hidden></div>
       <div class="breakdownHeading">
         <div>
           <h2>By subject <span id="matchingCount" class="count"></span></h2>
@@ -105,10 +116,7 @@ function progressDashboard() {
       </div>
     </section>`
   $('#studySync').textContent = syncMessage(syncState)
-  if (timetable.date != null) $('#dashboardPlan').onclick = () => {
-    selected = timetable.date
-    sessionStorage.selectedPlanDay = selected
-  }
+  refreshDashboardPlan()
   $('#progressFilter').onchange = updateDashboard
   $('#noSubjects button').onclick = () => {
     $('#progressFilter').value = ''

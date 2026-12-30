@@ -54,6 +54,7 @@ function roadmap(){
  <a class="finalNode" href="#papers">${icon('layers')} Solve official past papers ${icon('arrow')}</a></div>`
 }
 function lessonPage(i,j){
+ const lock=lessonLock(i,j)
  const rows=outline[i], [title,concept]=note(i,j)
  const [problem,answer]=recall[i][j].split('|')
  const next=sequence[sequence.indexOf(i)+1]
@@ -80,7 +81,8 @@ function lessonPage(i,j){
  <textarea aria-label="Your working" placeholder="Work it out here…" rows="2"></textarea>
  <details><summary>Show solution</summary><p>${answer}</p></details></article>
  <article class="targets"><h3>Syllabus checklist</h3><p>Tick each topic when you can explain it on your own.</p>
- ${rows[j].map((topic,k)=>`<label class="check"><input type="checkbox" ${state[key(i,j,k)]?'checked':''} onchange="learned(this,${i},${j},${k})"><span>${topic}</span></label>`).join('')}</article>
+ ${lock.notice}
+ ${rows[j].map((topic,k)=>`<label class="check"><input type="checkbox" ${lock.attributes} ${state[key(i,j,k)]?'checked':''} onchange="learned(this,${i},${j},${k})"><span>${topic}</span></label>`).join('')}</article>
  <div class="row next"><button class="ghost" onclick="quiz(${i})">Subject quiz</button>
  <a class="primary row" href="${continuation}">${j+1<rows.length?'Next lesson':next==null?'Past papers':'Next subject'} ${icon('arrow')}</a></div></div></div>`
  courseStatus(i)
@@ -95,8 +97,7 @@ function courseStatus(i){
  $('#courseProgress').innerHTML=done(i)+' of '+counts[i]+' topics'+bar(pct(i))
 }
 function learned(box,i,j,k){
- state[key(i,j,k)]=box.checked
- state.last=i
+ if(!recordTopic(box,i,j,k))return
  saveStudy()
  $('.course [aria-current] b').textContent=finished(i,j)?'✓':j+1
  courseStatus(i)

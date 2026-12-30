@@ -324,3 +324,41 @@ fieldset,legend{margin:0;padding:0;border:0;min-width:0}
  .setupHeading h1{font-size:20px}
  .planNumbers strong{font-size:14px}
 }
+
+/* Date limits and catch-up work */
+.unlockNote{
+ display:flex;align-items:center;gap:9px;padding:11px 13px;margin:12px 0 4px;
+ color:var(--body);background:var(--pale);font-size:13px;font-weight:550;border-radius:10px
+}
+.unlockNote svg{color:var(--quiet);width:16px}
+.check:has(input:disabled),.check input:disabled,.task label:has(:disabled),.task label input[type=checkbox]:disabled{cursor:not-allowed}
+.task label input[type=checkbox]:disabled:not(:checked){background:var(--pale);border:1.5px dashed var(--quiet)}
+.dates .pendingDate:not([aria-pressed=true]){
+ background:color-mix(in srgb,var(--swash) 13%,var(--surface));
+ border-color:color-mix(in srgb,var(--swash) 70%,var(--rule))
+}
+#pendingWork{margin:0 0 18px}
+.studyDashboard #pendingWork{margin:16px 0 0}
+#pendingWork button,#missedDays button{display:flex;align-items:center;gap:12px;width:100%;text-align:left}
+#pendingWork button{
+ padding:12px 16px;border:1px solid color-mix(in srgb,var(--swash) 55%,var(--rule));
+ border-radius:12px;background:color-mix(in srgb,var(--swash) 12%,var(--surface))
+}
+#pendingWork button:hover{border-color:var(--swash);background:color-mix(in srgb,var(--swash) 20%,var(--surface))}
+#pendingWork svg:first-child{background:var(--swash);color:#322309;width:32px;height:32px;border-radius:50%;padding:7px}
+#pendingWork span,#missedDays button>span{flex:1;font-size:13px;color:var(--body);font-weight:500;overflow-wrap:anywhere}
+#pendingWork b,#missedDays b{display:block;font-size:15px;color:var(--ink)}
+#pendingWork strong{font-size:14px;font-weight:650}
+#pendingWork svg:last-child{margin-left:-8px}
+#missedDays{margin-top:16px}
+#missedDays button{border-top:1px solid var(--rule);padding:15px 6px;color:var(--brand)}
+#missedDays button:hover{background:var(--pale)}
+#missedDays span span{display:list-item;margin:4px 0 0 16px;list-style:disc}
+#missedDays span span::marker{color:var(--swash)}
+@media(max-width:620px){
+ #pendingWork{margin-bottom:14px}
+ #pendingWork button{padding:11px;gap:9px}
+ #pendingWork span{font-size:12px}
+ #pendingWork strong{font-size:13px}
+}
+@media(max-width:380px){#pendingWork strong{display:none}}

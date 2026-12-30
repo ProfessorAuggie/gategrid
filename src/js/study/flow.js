@@ -132,9 +132,11 @@ function flowPage(i){
   const [question,answer]=recall[i][c.j].split('|')
   const links=ids=>ids.map(id=>`<button class="flowLink" data-go="${id}">${byId.get(id).name} ${icon('arrow')}</button>`).join('')
   const next=edges.filter(e=>e.from===c.id).map(e=>e.to)
+  const lock=lessonLock(i,c.j)
   modal.classList.add('flowDrawer')
   show(lesson,c.name,`
-   <label class="check"><input id="topicDone" type="checkbox" ${checked(c)?'checked':''}><span>Topic completed</span></label>
+   ${lock.notice}
+   <label class="check"><input id="topicDone" type="checkbox" ${lock.attributes} ${checked(c)?'checked':''}><span>Topic completed</span></label>
    ${c.parents.length?'<h3>Builds on</h3>'+links(c.parents):'<p>Suggested starting topic</p>'}
    <h3>Lesson review</h3><p>${idea}</p>
    <a class="lessonLink row" href="${url(i,c.j)}">Open guided lesson ${icon('arrow')}</a>
@@ -143,8 +145,7 @@ function flowPage(i){
    <button class="primary" id="flowQuiz">Subject quiz ${icon('arrow')}</button>`)
   if(practice)content.querySelector('.recall').scrollIntoView({block:'nearest'})
   $('#topicDone').onchange=e=>{
-   state[key(i,c.j,c.k)]=e.target.checked
-   state.last=i
+   if(!recordTopic(e.target,i,c.j,c.k))return
    saveStudy()
    refresh()
   }

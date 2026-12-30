@@ -9,17 +9,32 @@ function sampleWeek(plan, start, daily=plans[plan]?.hours, time='08:00') {
   return Array.from(days).slice(0,7)
 }
 
-function nextStudy(schedule, today) {
-  let complete = 0, total = 0, next, overdue
-  for (const [date,tasks] of makePlan(schedule)) {
-    for (const task of tasks) {
-      total++
-      if (schedule.checked[task.id]) complete++
-      else if (date >= today) next ??= {date,task}
-      else overdue ??= {date,task}
-    }
+// Count tasks before the agenda splits them into study blocks and breaks.
+// Dates in the plan are in ascending order. Show yesterday first for catch-up.
+function timetableProgress(days, checked, today) {
+  let complete = 0, total = 0, pending = 0, current, future
+  const missed = []
+  for (const [date,tasks] of days) {
+    const open = tasks.filter(task => !checked[task.id])
+    total += tasks.length
+    complete += tasks.length - open.length
+    if (!open.length) continue
+    if (date < today) {
+      pending += open.length
+      missed.push({date,tasks:open})
+    } else if (date === today) current = {date,task:open[0]}
+    else future ??= {date,task:open[0]}
   }
-  return total ? {total,complete,next:next || overdue} : null
+  missed.reverse()
+  const latest = missed[0]
+  const yesterday = latest?.date === today - dayMs ? latest.tasks.length : 0
+  const next = current || (latest ? {date:latest.date,task:latest.tasks[0]} : future)
+  return {total,complete,next,pending,yesterday,missed}
+}
+
+function nextStudy(schedule, today) {
+  const result = timetableProgress(makePlan(schedule),schedule.checked,today)
+  return result.total ? result : null
 }
 
 // Both lists have a single tab stop. Arrow keys move the selection with focus.

@@ -38,6 +38,7 @@ function calendar(){
  const first=dates[0],last=dates.at(-1)
  $('#learn').innerHTML=`<div class="planTop"><div class="planIdentity">${planArt(config.plan)}<div><div class="stage">Preparation calendar</div><h2>${config.plan==='original'&&config.version!==2?'Vaibhav Kushwaha’s original timetable':plans[config.plan].name}</h2><p>${fmt(first)} – ${fmt(last)} · ${dates.length} scheduled days${config.mode==='exam'?' · Exam '+fmt(Date.parse(config.exam)):''}</p></div></div>
  <div class="row"><a class="ghost row" href="#plans">Change plan</a><a class="ghost row" href="#setup/${config.plan}">${icon('tune')} Edit plan</a><button class="primary" id="exportCalendar" onclick="exportPlan(this)">${icon('download')} Export calendar</button></div></div>
+ <div id="pendingWork" aria-live="polite" hidden></div>
  <div class="planner"><article class="month">
  <div class="row monthNav">
    <button class="tool" id="prevPeriod" onclick="shiftMonth(-1)">${icon('previous')}</button>
@@ -78,7 +79,10 @@ function shiftMonth(by){
 }
 function jumpOpen(){
  const open=[...agenda].filter(([,tasks])=>tasks.some(t=>!config.checked[t.id]))
- pick((open.find(([d])=>d>selected)||open[0])?.[0]??selected)
+ const today=todayUTC()
+ const ready=open.filter(([day])=>day<=today&&day!==selected)
+ const choices=ready.length?ready:open
+ pick((choices.find(([d])=>d>selected)||choices[0])?.[0]??selected)
 }
 function groupName(t){
  if(t.type==='Break')return 'Rest'
@@ -108,6 +112,16 @@ function weekLabel(from) {
  return new Date(from).getUTCMonth()===new Date(last).getUTCMonth()
    ? new Date(from).getUTCDate()+' – '+day(last) : day(from)+' – '+day(last)
 }
+function dateStatus(day,tasks,today){
+ const remaining=tasks.filter(t=>!config.checked[t.id]).length
+ const done=tasks.length>0&&!remaining
+ const pending=remaining>0&&day<today
+ const kinds=[...new Set(tasks.map(t=>t.type))]
+ const label=fmt(day)+' · '+(done?'Completed':kinds.join(', ')||'Free')+
+   (pending?' · '+remaining+' pending':day>today&&remaining?' · Preview only':'')
+ const dots=done?'✓':kinds.map(t=>'<i class="'+t+'"></i>').join('')
+ return {done,pending,label,dots}
+}
 function pick(d){
  const previousMonth=month
  const keepFocus=document.activeElement?.closest('#dates')
@@ -124,9 +138,8 @@ function pick(d){
  const today=todayUTC()
  for(let day=from;day<to;day+=dayMs){
   const tasks=agenda.get(day)||[]
-  const complete=tasks.length&&tasks.every(t=>config.checked[t.id])
-  const kinds=[...new Set(tasks.map(t=>t.type))]
-  cells+=`<button class="${tasks.length?'busy':''}${complete?' doneDate':''}" ${day===today?'aria-current="date"':''} aria-pressed="${d===day}" aria-label="${fmt(day)} · ${complete?'Completed':kinds.join(', ')||'Free'}" onclick="pick(${day})"><span>${new Date(day).getUTCDate()}</span><span class="dots">${complete?'✓':kinds.map(t=>'<i class="'+t+'"></i>').join('')}</span></button>`
+  const status=dateStatus(day,tasks,today)
+  cells+=`<button class="${tasks.length?'busy':''}${status.done?' doneDate':''}${status.pending?' pendingDate':''}" ${day===today?'aria-current="date"':''} aria-pressed="${d===day}" aria-label="${status.label}" onclick="pick(${day})"><span>${new Date(day).getUTCDate()}</span><span class="dots">${status.dots}</span></button>`
  }
  $('#dates').innerHTML=cells
  if(keepFocus)$('#dates [aria-pressed=true]').focus({preventScroll:true})
@@ -142,12 +155,13 @@ function pick(d){
  ${tasks?.length?'<p id="daySummary"></p>':''}</div>
  ${tasks?.length?'<div class="dayRing"><svg viewBox="0 0 56 56"><circle cx="28" cy="28" r="24"/><circle id="dayArc" pathLength="100" cx="28" cy="28" r="24" stroke-dasharray="100" transform="rotate(-90 28 28)"/></svg><b></b></div>':''}
  </div>
+ ${d>today&&tasks?.length?unlockNotice(d):''}
  ${tasks?.length? sessionRows(tasks).map((t,index)=>t.type==='Break'?
  `<div class="studyBreak"><div><time>${clockTime(t.startTime)} – ${clockTime(t.startTime+t.minutes)}</time>
  <strong>10-minute break</strong></div><button class="ghost row" onclick="takeStudyBreak()">${icon('timer')} Start break</button></div>`:`
  <div class="task" data-type="${t.type}">${t.minutes?'<button class="startSession" title="Focus on this task" aria-label="Start focus timer for task '+(index+1)+'" onclick="timeTask('+t.index+','+t.blockIndex+')">'+icon('play')+'</button>':''}
  ${t.startTime===undefined?'':'<time>'+clockTime(t.startTime)+' – '+clockTime(t.startTime+t.minutes)+'</time>'}
- ${t.more?`<div class="continues">${taskName(t)}</div>`:`<label class="row"><input type="checkbox" ${config.checked[t.id]?'checked':''} onchange="toggleTask('${t.id}',this.checked,this)"><span>${taskName(t)}</span></label>`}
+ ${t.more?`<div class="continues">${taskName(t)}</div>`:`<label class="row"><input type="checkbox" ${d>today?'disabled':''} ${config.checked[t.id]?'checked':''} onchange="toggleTask('${t.id}',this.checked,this)"><span>${taskName(t)}</span></label>`}
  <small><i class="${t.type}"></i> ${groupName(t)} ${t.minutes?' · '+hours(t.minutes):''}${t.extension?' · GateGrid extension':''}</small>
  ${t.blockIndex===0?resources(t):''}</div>`).join(''):`<p>${tasks?'Catch-up day. Revisit a difficult topic or take a break.':d<dates[0]||d>dates.at(-1)?'Outside your preparation dates.':'Rest day. No tasks scheduled.'}</p>`}
  <div class="row nextDate"><button onclick="pick(${d-dayMs})">‹ Previous day</button><button onclick="pick(${d+dayMs})">Next day ›</button></div>`
@@ -155,10 +169,12 @@ function pick(d){
  document.querySelectorAll('#agenda .task').forEach((row,i)=>reveal(row,Math.min(i,5)*35))
 }
 function updateProgress(){
- const all=[...agenda.values()].flat()
- const complete=all.filter(t=>config.checked[t.id]).length
- $('.taskProgress .meta span').textContent=complete+' of '+all.length+' tasks'
- $('.taskProgress .track div').style.width=(100*complete/all.length)+'%'
+ const today=todayUTC()
+ const progress=timetableProgress(agenda,config.checked,today)
+ const {total,complete}=progress
+ pendingSummary(progress)
+ $('.taskProgress .meta span').textContent=complete+' of '+total+' tasks'
+ $('.taskProgress .track div').style.width=(total?100*complete/total:0)+'%'
  const tasks=agenda.get(selected)
  if(!tasks?.length)return false
  const count=tasks.filter(t=>config.checked[t.id]).length
@@ -173,14 +189,20 @@ function updateProgress(){
  $('.dayRing b').textContent=percent+'%'
  $('.dayRing').classList.toggle('finished',finished)
  const current=$('#dates [aria-pressed=true]')
- const kinds=[...new Set(tasks.map(t=>t.type))]
- current.classList.toggle('doneDate',finished)
- current.querySelector('.dots').innerHTML=finished?'✓':kinds.map(t=>'<i class="'+t+'"></i>').join('')
- current.setAttribute('aria-label',fmt(selected)+' · '+(finished?'Completed':kinds.join(', ')))
+ const status=dateStatus(selected,tasks,today)
+ current.classList.toggle('doneDate',status.done)
+ current.classList.toggle('pendingDate',status.pending)
+ current.querySelector('.dots').innerHTML=status.dots
+ current.setAttribute('aria-label',status.label)
  return finished
 }
 function toggleTask(id,value,box){
  if(!canPlan()||!config)return
+ if(!hasPlanAccess(config.plan)||selected>todayUTC()||!agenda?.get(selected)?.some(t=>t.id===id)){
+   box.checked=!!config.checked[id]
+   box.disabled=true
+   return
+ }
  config.checked[id]=value
  saveTimetable()
  const finished=updateProgress()

@@ -73,7 +73,10 @@ function watchPaidPlans() {
       storeFocus()
       if ($('#focusPanel')) modal.close()
     }
-    if (lost.includes(config?.plan)) agenda = undefined
+    if (lost.includes(config?.plan)) {
+      agenda = undefined
+      if ($('#missedDays')) modal.close()
+    }
     if ($('#profileMatch') || $('#finder')) modal.close()
     if (lost.includes(recommendedSettings?.plan)) recommendedSettings = undefined
     if (page==='plans' || ['calendar','progress'].includes(page) && lost.includes(config?.plan) ||

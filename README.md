@@ -6,6 +6,8 @@ Guests can switch between the three free plans on the homepage. Tap a day, adjus
 
 [Progress](https://gategrid.vercel.app/#progress) shows checked topics, subjects completed, the latest score for each quiz, and tasks completed in the active timetable. Select a subject to update its checklist or retry a quiz. Guests keep their study progress in the current browser. Signed-in students can sync it across devices.
 
+Students can preview future days. Checkboxes unlock at midnight on the scheduled date in the device’s time zone. A syllabus lesson linked to multiple days unlocks on its first date. **Timetable** and **Progress** show yesterday’s unfinished tasks and any older work. Choose **Review** to open a day and check off the remaining tasks.
+
 **Find my plan** recommends a schedule based on the student's target date, preparation stage and available hours. Students can preview individual study days, start a focus timer, check off tasks and export their timetable as an ICS calendar.
 
 Signed-in students can set up their profile in five steps or return later through **Account → Edit profile**. The planner can skip weekly days off and a date range for exams or work. It gives weak subjects a larger share of flexible study time without extending the day. When only a future target year is available, 1 February is a planning estimate. Review the date before saving. Changes to a profile leave existing timetables intact.

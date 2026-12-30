@@ -42,14 +42,17 @@ test('a plan preview never includes private study sessions even on an unlocked a
     assert.equal(api.sampleWeek(id,start).length,0)
 })
 
-test('continue picks the next unfinished study day before older backlog and handles completion',()=>{
+test('continue prefers today, then overdue work, then future previews and handles completion',()=>{
   const schedule={version:2,mode:'start',start,plan:'structured',hours:5,time:'08:00',week:[1,2,3,4,5],checked:{}}
   const days=[...api.makePlan(schedule)]
   const today=days[1][0]
   const tasks=days.flatMap(([,tasks])=>tasks)
   assert.equal(api.nextStudy(schedule,today).next.date,today)
   for(const task of days[1][1]) schedule.checked[task.id]=true
+  assert.equal(api.nextStudy(schedule,today).next.date,days[0][0])
+  for(const task of days[0][1]) schedule.checked[task.id]=true
   assert.equal(api.nextStudy(schedule,today).next.date,days[2][0])
+  delete schedule.checked[tasks[0].id]
   for(const task of tasks.slice(1)) schedule.checked[task.id]=true
   assert.equal(api.nextStudy(schedule,today).next.date,days[0][0])
   schedule.checked[tasks[0].id]=true
