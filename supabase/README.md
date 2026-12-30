@@ -22,6 +22,14 @@ The production build for `gategrid.vercel.app` uses the Supabase URL and browser
 
 Never put a database password, secret key, service-role key or access token in a browser build, Git or a chat message. Row-level security restricts direct reads and writes to the signed-in user's own row. The browser cannot change a row’s owner or revision. Account deletion cascades to that user’s progress.
 
+## Row Level Security (RLS)
+
+GateGrid enables RLS on every application table. The two public tables, `gategrid_profiles` and `gategrid_progress`, require the caller’s own user ID and an active session. Students can insert, read and update their own data. Guests keep progress in their browser. Admins use permission-checked reports to view another student’s data.
+
+Tables in `gategrid_private` deny direct client access. Functions that read these tables check the caller’s permissions separately. For example, only an admin or the student with an approved request can retrieve the payment QR.
+
+After changing tables, grants or policies, run [the RLS checks](tests/rls.sql) as the database owner in the Supabase SQL Editor. Run the entire file together so all temporary accounts and changes roll back. The checks include new tables named `public.gategrid_*` and tables in `gategrid_private`. A successful run returns `GateGrid RLS checks passed`.
+
 ## Student profiles and deletion
 
 On first sign-in the profile form suggests the name from Supabase Auth. Students can choose **Maybe later**, save only their name or add academic details, GATE goals, current preparation and scheduling preferences. Row-level security limits direct access to each student's own `gategrid_profiles` row.
