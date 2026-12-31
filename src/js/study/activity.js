@@ -17,6 +17,22 @@ function readActivity(raw) {
   }
   if (!Object.keys(days).length) return
   const saved = {days}
+  // Older activity has counts only. Never assign an undated score to a week.
+  if (raw.scores && typeof raw.scores==='object') {
+    for (const [date,counts] of Object.entries(days)) {
+      const results = raw.scores[date]
+      if (!counts[2] || !results || typeof results!=='object' || Array.isArray(results)) continue
+      const valid = {}
+      subjects.forEach((_,i)=>{
+        const score = results[i]
+        if (Number.isInteger(score) && score>=0 && score<=3) valid[i] = score
+      })
+      const count = Object.keys(valid).length
+      if (!count || count>counts[2]) continue
+      saved.scores ??= {}
+      saved.scores[date] = valid
+    }
+  }
   if (activityDate(raw.since)) {
     saved.since = raw.since
     if (Array.isArray(raw.rest)) saved.rest = [...new Set(raw.rest.filter(activityDate))].sort().slice(-3660)
@@ -29,10 +45,16 @@ function readActivity(raw) {
   return saved
 }
 
-function recordActivity(id,completed) {
+function recordActivity(id,completed,score=undefined) {
   const date = iso(todayUTC())
   const history = state.activity || {days:{}}
   const items = new Set(history.open === date ? history.items : [])
+  // A same-day retry replaces the score without adding another quiz to the streak.
+  if (completed && id.startsWith('quiz:') && Number.isInteger(score) && score>=0 && score<=3) {
+    history.scores ??= {}
+    history.scores[date] ??= {}
+    history.scores[date][id.slice(5)] = score
+  }
   if (items.has(id) === completed) return
   const counts = history.days[date] || [0,0,0]
   const category = id.startsWith('task:') ? 0 : id.startsWith('item-') ? 1 : id.startsWith('review:') ? 3 : 2

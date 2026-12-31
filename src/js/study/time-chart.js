@@ -3,7 +3,8 @@
 function updateStudyTime(now=Date.now()) {
   const timerLink = $('#focusToday span')
   const card = $('#studyTimeCard')
-  if (!timerLink && !card) return
+  const report = $('#weeklyReport')
+  if (!timerLink && !card && !report) return
   const live = pendingStudyTime(focusSession,state.studyTime,now)
   if (timerLink) {
     const total = studyDuration(state.studyTime,live,todayUTC())
@@ -11,6 +12,7 @@ function updateStudyTime(now=Date.now()) {
     if (timerLink.textContent!==label) timerLink.textContent = label
   }
   card?.refreshTime(live)
+  report?.refreshTime(live)
 }
 
 function openStudyTime(event) {
@@ -76,7 +78,7 @@ function initStudyTime(planDays) {
     </div>
   </div>
   <div class="timeFoot">
-    <b id="timeTotal"></b>
+    <a class="row" id="timeReport" href="#weekly" title="Open this week’s report"><b id="timeTotal"></b>${icon('arrow')}</a>
     <div class="timeKey"><i class="timeActual"></i>Focused${planDays?'<i class="timeTarget"></i>Planned':''}</div>
   </div>`
   const bars = [...card.querySelectorAll('#timeBars button')]
@@ -143,6 +145,7 @@ function initStudyTime(planDays) {
       text('#timeDifference',date>today?'Upcoming study day':gap===0?'Target reached':
         gap<0?duration+' over target':duration+(date===today?' left today':' below target'))
     } else if (planDays) text('#timeDifference','No study time planned')
+    $('#timeReport').href = start===thisWeek ? '#weekly' : '#weekly/'+iso(start)
     text('#timeTotal',(start===thisWeek?'This week':'Week total')+' · '+studyTimeLabel(weekFocus)+
       (weekTarget?' of '+studyTimeLabel(weekTarget):' focused'))
     text('.timeAxis span:first-child',hours(top))

@@ -56,6 +56,14 @@ Select a day in the weekly chart to compare tracked time with the current timeta
 
 A timer keeps running in the background up to its deadline. Keep the tab open until you stop the timer for a full record. The active countdown survives a reload in the same tab. GateGrid saves daily totals and the last counted instant every five minutes during study, on timer changes, on completion and when the tab goes into the background. Guest totals stay in this browser. Signed-in totals use the existing private progress record. The live countdown stays on the device.
 
+## Weekly performance report
+
+Open [Progress → Weekly report](https://gategrid.vercel.app/#weekly) or select a week’s total below the study time chart. Use the arrows to change weeks. Select a day on the running total chart to see its individual time, tasks, topics, reviews and quizzes. Focus time includes the current session. Comparisons use the same weekdays of the preceding week when it has recorded time.
+
+Finished tasks count on the local day they were completed, including catch-up work. Pending tasks are unfinished assignments from earlier days of the selected week. Open a date to go directly to its timetable. Today’s remaining tasks and future assignments appear separately. Planned time and task status follow the current accessible timetable, including any edits.
+
+The report uses the latest dated quiz result for each subject in that week. Retrying a subject replaces its score for today and preserves results from previous days. Older activity without dated scores contributes to quiz counts only. Suggestions for the following week use the selected week’s results and remaining tasks. Guest scores stay in this browser and account scores sync as part of private progress.
+
 ## Reschedule missed tasks
 
 Open **Reschedule** beside pending work on Home, My timetable or Progress. Review the proposed dates and durations, expand each day to see its sessions and breaks, then select **Apply changes** or **Cancel**. To finish a missed task manually, select the pending count instead.

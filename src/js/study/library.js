@@ -16,7 +16,7 @@ function saveSubjectProgress() {
  if (Object.hasOwn(libraryTitles,page)) showSubjects()
  else if (page==='progress') updateDashboard()
  else if (page==='calendar' && $('#agenda')) pick(selected)
- else if (page==='path' || page==='home' || page==='reviews') render()
+ else if (page==='path' || page==='home' || page==='reviews' || page==='weekly') render()
 }
 function bookmark(i){
  state['b'+i]=!state['b'+i]
@@ -110,12 +110,12 @@ function papers(){
 }
 function quiz(i,n=0,score=0){
  if(n===3){
- recordActivity('quiz:'+i,true)
+ recordActivity('quiz:'+i,true,score)
  state['score'+i]=score+' / 3'
  saveStudy()
  if(page==='practice')showSubjects()
  if(page==='progress')updateDashboard()
- if(page==='home')render()
+ if(page==='home' || page==='weekly')render()
  show(subjects[i][0],'You scored '+score+' / 3',`<button class="primary" onclick="study(${i})">Review subject</button><button class="link" onclick="quiz(${i})">Try again</button>`)
  if(score===3)celebrate($('#dialogTitle'))
  return

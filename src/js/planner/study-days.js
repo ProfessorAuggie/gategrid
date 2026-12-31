@@ -119,6 +119,7 @@ function watchStudyDay() {
       if (modal.open && $('#reviewDialog')) modal.close()
       reviewsPage()
     }
+    if (page==='weekly') weeklyPage()
     if (page==='progress') {
       refreshReviewLink()
       refreshActivity()

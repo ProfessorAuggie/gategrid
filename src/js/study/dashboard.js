@@ -94,7 +94,14 @@ function progressDashboard() {
         </div>
       </div>
       <div id="pendingWork" aria-live="polite" hidden></div>
-      <div id="reviewLink"></div>
+      <div class="progressReports">
+        <div id="reviewLink"></div>
+        <a class="reviewLink" href="#weekly" id="weeklyLink">
+          <span class="revIcon">${icon('chart')}</span>
+          <span><strong>Weekly report</strong><small>Hours, tasks, quiz results and next steps</small></span>
+          ${icon('next')}
+        </a>
+      </div>
       <section id="activityCard" aria-labelledby="activityTitle"></section>
       <section id="studyTimeCard" aria-labelledby="studyTimeTitle"></section>
       <div class="progressCharts">

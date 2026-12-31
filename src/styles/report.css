@@ -1,0 +1,172 @@
+/* The report uses the same calendar week and timer as Progress. */
+#weeklyReport {
+  --report-gap:18px;--report-inset:23px;
+  max-width:1060px;margin:clamp(22px,3vw,40px) auto;
+  font-variant-numeric:tabular-nums;
+}
+.reportHeading,.reportTop,.reportNav,.reportTitle,.reportLegend,.reportLegend span,.reportRow,.reportAdvice>a {
+  display:flex;align-items:center
+}
+.reportHeading,.reportTop,.reportTitle {justify-content:space-between;gap:10px}
+.reportTop {margin-bottom:15px;font-size:14px}
+.reportTop button {color:var(--body);padding:7px 0}
+.reportTop :is(a,button):hover {color:var(--brand);text-decoration:underline}
+.reportHeading {margin-bottom:22px}
+.reportHeading h1 {font:640 clamp(35px,4.2vw,46px)/1.1 var(--serif);letter-spacing:-.055em}
+.reportNav {gap:10px}
+.reportNav div {text-align:center;min-width:135px}
+.reportNav div b,.reportNav div span {display:block}
+.reportNav div span {font-size:13px;color:var(--body);font-weight:520}
+.reportNav button:disabled {opacity:.44;cursor:default}
+#resetReport {font-size:13px;padding:9px 5px;color:var(--brand)}
+.reportStats,.reportCard {
+  background:var(--surface);border:1px solid var(--rule);border-radius:17px;box-shadow:var(--shadow)
+}
+.reportStats {
+  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:0;padding:21px 0
+}
+.reportStats>div {padding:0 var(--report-inset)}
+.reportStats>div+div {border-left:1px solid var(--rule)}
+.reportStats dt {color:var(--body);font-size:14px;font-weight:600;gap:7px}
+.reportStats svg {color:var(--brand)}
+.reportStats>div:nth-child(2) svg {color:var(--mint)}
+.reportStats>div:nth-child(3) svg {color:#ba641c}
+[data-theme=dark] .reportStats>div:nth-child(3) svg {color:var(--swash)}
+.reportStats dd {margin:0}
+.reportStats dt+dd {font-size:clamp(28px,3vw,34px);font-weight:720;letter-spacing:-.045em;margin:5px 0 1px}
+.reportStats dd:last-child,.reportCard p {color:var(--quiet);font-size:13px}
+.reportMain,.reportDetails {display:grid;gap:var(--report-gap);margin-top:var(--report-gap)}
+.reportMain {grid-template-columns:minmax(0,1.85fr) minmax(296px,1fr)}
+.reportDetails {grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
+.reportCard {padding:var(--report-inset)}
+.reportCard h2 {font-weight:690;letter-spacing:-.035em;font-size:21px}
+.reportCard p {margin-top:3px}
+#reportTimer {
+  background:var(--accent);color:var(--brand);border-radius:9px;
+  padding:8px 11px;font-size:13px;gap:6px
+}
+#reportTimer:hover {color:var(--action);background:var(--brand)}
+#timeReport {gap:6px}
+#timeReport svg {width:15px}
+.reportLegend {gap:14px;font-size:12px;font-weight:550;color:var(--quiet);margin:20px 0 14px}
+.reportLegend span {gap:7px;color:var(--body)}
+.reportLegend span:first-child {margin-left:auto}
+.reportLegend span:before {content:'';width:18px;border-top:2.5px solid var(--brand)}
+.reportLegend span+span:before {border-top:2px dashed var(--mint)}
+.reportPlot {height:172px;margin:20px 0 0;position:relative;--gutter:39px;--label:32px}
+#reportGraph,.reportSeries,.reportAxis,#reportDays {position:absolute;inset:0}
+#reportGraph {bottom:var(--label)}
+.reportSeries {left:var(--gutter);color:var(--brand)}
+.reportSeries svg {width:100%;height:100%;overflow:visible}
+.reportSeries polyline {vector-effect:non-scaling-stroke;stroke-linejoin:round;stroke-linecap:round}
+.goalLine {stroke:var(--mint);stroke-width:2;stroke-dasharray:5 6}
+.focusLine {stroke:currentColor;stroke-width:3}
+.reportSeries span {position:absolute;top:0;bottom:0}
+.reportSeries i {position:absolute;width:10px;height:10px;border-radius:50%;transform:translate(-50%,50%);background:var(--surface)}
+.goalDot {border:2px solid var(--mint)}
+.reportSeries .focusDot {background:var(--brand);border:2px solid var(--surface);width:12px;height:12px}
+.reportAxis {display:flex;flex-direction:column;justify-content:space-between}
+.reportAxis span {display:flex;align-items:center;height:0;font-size:11px;font-weight:520;color:var(--quiet)}
+.reportAxis span:after {content:'';position:absolute;left:var(--gutter);right:0;border-top:1px solid var(--rule)}
+#reportDays {left:var(--gutter);display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
+#reportDays button {position:relative;align-items:end;justify-content:center;font-size:12px;color:var(--quiet);border-radius:9px}
+#reportDays button:before {content:'';position:absolute;inset:-6px 8% 0;border-radius:8px}
+#reportDays button:hover:before,#reportDays [aria-pressed=true]:before {
+  background:color-mix(in srgb,var(--brand) 8%,transparent)
+}
+#reportDays button span {padding:3px}
+#reportDays [aria-pressed=true] {color:var(--brand);font-weight:780}
+#reportDay span {display:block;color:var(--quiet);font-weight:480;margin-top:3px}
+#reportDay {margin-top:13px;font-size:13px;color:var(--body);font-weight:580;min-height:20px}
+.reportAdvice {
+  border-radius:17px;position:relative;overflow:hidden;isolation:isolate;display:flex;align-self:stretch;border:none;
+  flex-direction:column;align-items:start;
+  background:radial-gradient(ellipse at 105% -15%,#3a65ce,transparent 66%),#173675;
+  padding:var(--report-inset);color:white
+}
+.reportAdvice:before {
+  content:'';position:absolute;inset:0;z-index:-2;
+  background:radial-gradient(#bdd7ff44 .85px,transparent 1px) 0 0/14px 14px;
+  mask-image:linear-gradient(230deg,black,transparent 57%)
+}
+.reportAdvice .row {font-size:14px;color:#d9e6ff;font-weight:620}
+.reportAdvice .row svg {color:#ffcb64}
+.reportFlight {height:95px;width:210px;align-self:flex-end;margin:3px -8px 9px 0}
+.reportAdvice h2 {font-size:clamp(23px,2.1vw,28px);line-height:1.13;letter-spacing:-.04em;text-wrap:balance}
+.reportAdvice .row {order:-1}
+#weeklyReport .reportAdvice p {font-size:14px;color:#e2eaff;margin:10px 0 20px;line-height:1.55}
+.reportAdvice>a,.reportAdvice>button {
+  margin-top:auto;padding:10px 14px;border-radius:9px;background:#f8fbff;color:#173675;font-size:14px;gap:10px
+}
+.reportAdvice>a:hover,.reportAdvice>button:hover {background:#ffda89}
+.reportAdvice :focus-visible {outline-color:white}
+.reportTrack {height:6px;background:var(--pale);border-radius:4px;margin:16px 0 2px;overflow:hidden}
+.reportTrack i {height:100%;display:block;background:var(--mint);border-radius:inherit}
+.reportDetails .reportCard>a.row {font-size:14px;margin-top:15px;width:fit-content}
+.reportRow {min-height:46px;gap:10px;text-align:left;width:100%;padding:11px 0;font-size:14px;font-weight:620;color:var(--ink)}
+.reportRow+.reportRow {border-top:1px solid var(--rule)}
+.reportRow span {flex:1;min-width:0}
+.reportRow b {font-weight:620;color:var(--body);font-size:13px}
+.reportRow small,.reportDetails .reportCard>small {font-size:12px;color:var(--quiet);margin:2px 0 0}
+.reportRow svg {width:15px;color:var(--brand)}
+.reportRow:hover {color:var(--brand)}
+button.reportRow b {color:var(--brand);background:var(--accent);border-radius:7px;padding:5px 8px}
+button.reportRow b.full {color:var(--mint);background:var(--aqua)}
+@media(max-width:980px) {
+  #weeklyReport {--report-inset:18px;--report-gap:13px}
+  .reportStats dd:last-child {font-size:12px}
+}
+@media(max-width:815px) {
+  .reportMain {grid-template-columns:1fr}
+  .reportAdvice {padding-right:29%}
+  .reportFlight {width:27%;position:absolute;top:9%;right:3%}
+  .reportAdvice h2 {margin-top:12px}
+  .reportStats {padding:16px 0}
+  .reportStats>div {padding:0 13px}
+  .reportStats dt {font-size:13px}
+}
+@media(max-width:690px) {
+  .reportHeading {display:block;margin-bottom:12px}
+  .reportNav {margin-top:16px;gap:8px}
+  .reportNav div {flex:1;min-width:0}
+  .reportStats,.reportDetails {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .reportStats {padding:0}
+  .reportStats>div {padding:13px 15px}
+  .reportStats>div:nth-child(3) {border-left:0}
+  .reportStats>div:nth-child(n+3) {border-top:1px solid var(--rule)}
+  .reportStats dt+dd {line-height:1.3}
+  .reportDetails {grid-template-columns:1fr}
+  .reportTop {font-size:13px;margin-bottom:11px}
+  #reportTimer {font-size:12px}
+  .reportCard h2 {font-size:19px}
+  .reportPlot {height:152px;--gutter:32px}
+  #reportDays button {font-size:11px}
+  .reportLegend,#reportDay {font-size:12px}
+}
+@media(max-width:470px) {
+  #weeklyReport {--report-inset:15px;--report-gap:12px}
+  .reportAdvice {padding:18px}
+  .reportAdvice .row {margin:0 0 13px}
+  .reportAdvice h2 {max-width:77%}
+  .reportFlight {top:0;right:14px;width:30%;height:58px}
+  .reportStats>div {padding:12px}
+  .reportStats dt {gap:5px}
+  .reportStats dt svg {width:15px}
+  .reportLegend {gap:9px;font-size:11px}
+  .reportLegend span {gap:4px}
+  .reportLegend span:before {width:12px}
+}
+@media(max-width:375px) {
+  .reportStats dt {font-size:12px}
+  .reportStats>div {padding:11px 9px}
+  .reportStats dt+dd {font-size:25px}
+  .reportStats dd:last-child {font-size:11px}
+  .reportNav div span {font-size:11px}
+  .reportNav {gap:4px}
+  .reportNav button.tool {width:35px}
+  .reportTitle {gap:2px}
+  #reportTimer {padding:7px;gap:3px}
+  .reportLegend {font-size:10px}
+  .reportPlot {--gutter:27px}
+  .reportAdvice .row {font-size:13px}
+}
