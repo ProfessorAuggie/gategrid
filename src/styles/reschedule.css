@@ -1,0 +1,67 @@
+/* Keep review and the rescheduling preview accessible on all three dashboards. */
+#pendingWork {
+  display:flex;align-items:center;gap:8px;padding:4px 12px 4px 3px;
+  background:color-mix(in srgb,var(--swash) 12%,var(--surface));
+  border:1px solid color-mix(in srgb,var(--swash) 55%,var(--rule));border-radius:15px
+}
+#pendingWork button {border:0;background:none;padding:9px;min-width:0}
+#pendingWork button:hover {background:color-mix(in srgb,var(--swash) 16%,transparent)}
+#pendingWork .rescheduleTrigger {
+  width:auto;min-height:42px;flex:none;padding:8px 13px;gap:7px;background:var(--surface);
+  border:1px solid color-mix(in srgb,var(--swash) 58%,var(--rule));border-radius:10px;
+  color:var(--ink);font-size:14px
+}
+#pendingWork .rescheduleTrigger:hover {border-color:var(--brand);color:var(--brand)}
+#pendingWork .rescheduleTrigger svg {height:17px;width:17px;padding:0;color:inherit;background:none;margin:0;border-radius:0}
+dialog:has(#catchUpPreview) {width:min(580px,94%);overscroll-behavior:contain}
+#catchUpPreview p {margin:12px 0;font-size:14px;line-height:1.5}
+#catchUpPreview .catchEdit {width:max-content;margin-top:15px}
+.catchOverview {display:flex;align-items:center;gap:12px;padding:15px;border-radius:14px;background:var(--accent)}
+.catchOverview svg {width:37px;height:37px;padding:8px;border-radius:12px;background:var(--surface);color:var(--brand)}
+.catchOverview b,.catchOverview small {display:block}
+.catchOverview small {color:var(--body);margin-top:2px}
+.catchDay,.catchLeft {border:1px solid var(--rule);border-radius:14px;margin:10px 0;background:var(--surface)}
+.catchDay>summary {display:flex;align-items:center;gap:10px;padding:14px;list-style:none}
+.catchDay>summary::-webkit-details-marker {display:none}
+.catchDay>summary span {margin-left:auto;font-size:13px;color:var(--brand);float:none}
+.catchDay>summary svg {width:16px}
+.catchDay[open]>summary svg {transform:rotate(180deg)}
+.catchItem {margin:0 14px;padding:12px 0;border-top:1px solid var(--rule);display:grid;gap:3px;overflow-wrap:anywhere}
+.catchItem b {font-size:15px;line-height:1.35}
+.catchItem small {font-size:12px;color:var(--mint);font-weight:680}
+.catchItem time,.catchTimeline,.catchLeft {font-size:13px;color:var(--body)}
+.catchTimeline {background:var(--pale);margin:0 10px 10px;border-radius:10px}
+.catchTimeline summary,.catchLeft summary {padding:13px;font-weight:650;color:var(--ink)}
+#catchUpPreview ul {margin:0;padding:0 13px 9px;list-style:none}
+#catchUpPreview li {display:flex;align-items:baseline;gap:9px;padding:6px 0;overflow-wrap:anywhere}
+#catchUpPreview li time {font-variant-numeric:tabular-nums;min-width:64px;font-size:12px;color:var(--quiet)}
+#catchUpPreview li span {float:none;font-size:13px;color:inherit}
+.catchTimeline .catchRest {color:var(--mint)}
+.catchTimeline .catchAdded {color:var(--brand);font-weight:660}
+.catchLeft {background:color-mix(in srgb,var(--swash) 10%,var(--surface));border-color:color-mix(in srgb,var(--swash) 55%,var(--rule))}
+#catchUpPreview .catchLeft p {background:none;margin:0;padding:0 13px 9px;font-size:13px}
+.catchControls {position:sticky;bottom:0;background:var(--surface);padding:12px 0 3px;border-top:1px solid var(--rule)}
+.catchControls .row {justify-content:flex-end}
+#catchMessage:not(:empty) {margin-bottom:8px;font-size:13px;color:var(--body)}
+#catchUpPreview .catchControls button {margin-top:0;justify-content:center;min-height:45px}
+.catchControls button:disabled {opacity:.65}
+@media(max-width:650px) {
+ #pendingWork {padding:5px 8px;gap:2px}
+ #pendingWork button:first-child {padding:7px 3px;gap:8px}
+ #pendingWork button:first-child strong,#pendingWork button:first-child svg:last-child {display:none}
+ #pendingWork .rescheduleTrigger {padding:8px 10px;font-size:13px}
+ #pendingWork span {font-size:12px}
+ #pendingWork b {font-size:14px}
+ #applyCatchUp {flex:1}
+}
+@media(max-width:425px) {
+ #pendingWork .rescheduleTrigger svg {display:none}
+ #pendingWork button:first-child svg:first-child {width:27px;height:27px;padding:5px}
+ #catchUpPreview .catchControls button {padding:0 11px}
+ .catchOverview {padding:12px;gap:10px}
+ .catchOverview b {font-size:14px}
+}
+@media(max-width:355px) {
+ #pendingWork button:first-child svg:first-child {display:none}
+ #applyCatchUp svg {display:none}
+}

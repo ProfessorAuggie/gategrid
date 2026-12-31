@@ -163,7 +163,7 @@ function pick(d){
  <div class="task" data-type="${t.type}">${t.minutes?'<button class="startSession" title="Focus on this task" aria-label="Start focus timer for task '+(index+1)+'" onclick="timeTask('+t.index+','+t.blockIndex+')">'+icon('play')+'</button>':''}
  ${t.startTime===undefined?'':'<time>'+clockTime(t.startTime)+' – '+clockTime(t.startTime+t.minutes)+'</time>'}
  ${t.more?`<div class="continues">${taskName(t)}</div>`:`<label class="row"><input type="checkbox" ${d>today?'disabled':''} ${config.checked[t.id]?'checked':''} onchange="toggleTask('${t.id}',this.checked,this)"><span>${taskName(t)}</span></label>`}
- <small><i class="${t.type}"></i> ${groupName(t)} ${t.minutes?' · '+hours(t.minutes):''}${t.extension?' · GateGrid extension':''}</small>
+ <small><i class="${t.type}"></i> ${groupName(t)} ${t.minutes?' · '+hours(t.minutes):''}${t.extension?' · GateGrid extension':''}${t.movedFrom?' · From '+fmt(t.movedFrom,{day:'numeric',month:'short'}):''}</small>
  ${t.blockIndex===0?resources(t):''}</div>`).join(''):`<p>${tasks?'Catch-up day. Revisit a difficult topic or take a break.':d<dates[0]||d>dates.at(-1)?'Outside your preparation dates.':'Rest day. No tasks scheduled.'}</p>`}
  <div class="row nextDate"><button onclick="pick(${d-dayMs})">‹ Previous day</button><button onclick="pick(${d+dayMs})">Next day ›</button></div>`
  updateProgress()

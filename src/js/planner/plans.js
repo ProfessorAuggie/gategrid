@@ -279,6 +279,8 @@ function setup(plan) {
       return invalid('Choose a finish date after your start date.')
     if (!timing.slots && timeInMinutes(draft.time) + draft.hours * 60 > 1440)
       return invalid('Your study session runs past midnight. Start earlier or choose fewer hours.')
+    const keepCatchUp = saved?.catchUp && sameCatchUpSchedule(saved,draft)
+    if (keepCatchUp) Object.assign(draft,{catchUp:saved.catchUp})
     const days = makePlan(draft)
     if (!days.size)
       return invalid(
@@ -291,6 +293,8 @@ function setup(plan) {
     const busy = dates.filter((d) => days.get(d).length).length
     const short = (timeOf(tasks)+pauseMinutes(tasks))/60 < info.hours * (plan === 'original' ? 365 : info.days) * 0.65
     const warnings = []
+    if (saved?.catchUp && !keepCatchUp)
+      warnings.push('Changing your schedule will recalculate the dates of rescheduled tasks. Matching checkmarks stay saved.')
     if (tentative && (draft.exam === preference.exam || draft.finish === preference.finish && draft.finish))
       warnings.push('1 February is an estimate. Check the official exam date before saving.')
     if (first < todayUTC())

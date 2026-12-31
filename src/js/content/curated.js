@@ -75,7 +75,7 @@ function watchPaidPlans() {
     }
     if (lost.includes(config?.plan)) {
       agenda = undefined
-      if ($('#missedDays')) modal.close()
+      if ($('#missedDays') || $('#catchUpPreview')) modal.close()
     }
     if ($('#profileMatch') || $('#finder')) modal.close()
     if (lost.includes(recommendedSettings?.plan)) recommendedSettings = undefined

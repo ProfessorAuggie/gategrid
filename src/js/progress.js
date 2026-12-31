@@ -104,6 +104,10 @@ function readTimetable(id, value) {
     if (!Number.isFinite(hours) || typeof time !== 'string' || !/^([01]\d|2[0-3]):[0-5]\d$/.test(time))
       throw Error('Invalid study hours')
     Object.assign(clean, { version, hours, time })
+    if (value.catchUp) {
+      const catchUp = readCatchUp(value.catchUp)
+      if (catchUp) clean.catchUp = catchUp
+    }
     if (value.slots != null) {
       if (!validSlots(value.slots) || !validSpecialWeeks(value.specialWeeks)) throw Error('Invalid weekly availability')
       Object.assign(clean,slotSettings(value.slots),{specialWeeks:value.specialWeeks || {}})
@@ -146,6 +150,37 @@ function createProgressSync(client, userId, revision, notify) {
   let conflict = false
   let stopped = false
 
+  function write(progress) {
+    const table = client.from('gategrid_progress')
+    const query = revision
+      ? table.update({ progress }).eq('user_id', userId).eq('revision', revision)
+      : table.insert({ user_id: userId, progress })
+    return query.select('revision').maybeSingle()
+  }
+
+  // A preview replaces the timetable only after the exact revision is saved.
+  // Never enqueue an unsuccessful preview to be silently retried later.
+  let committing = false
+  async function commit(progress, expected) {
+    if (running || stopped || conflict || pending || !revision || revision!==expected) return false
+    running = committing = true
+    try {
+      const { data, error } = await write(structuredClone(progress))
+      if (stopped) return false
+      if (error) throw error
+      if (!data?.revision || pending) {
+        conflict = true
+        notify('conflict')
+        return false
+      }
+      revision = data.revision
+      return true
+    } finally {
+      running = committing = false
+      if (pending && !conflict) flush()
+    }
+  }
+
   async function flush() {
     if (running || stopped || conflict || !pending) return
     running = true
@@ -153,11 +188,7 @@ function createProgressSync(client, userId, revision, notify) {
     try {
       while (pending && !stopped) {
         const progress = pending
-        const table = client.from('gategrid_progress')
-        const query = revision
-          ? table.update({ progress }).eq('user_id', userId).eq('revision', revision)
-          : table.insert({ user_id: userId, progress })
-        const { data, error } = await query.select('revision').maybeSingle()
+        const { data, error } = await write(progress)
         if (stopped) return
         if (error?.code === '23505' || (!error && !data)) {
           conflict = true
@@ -182,8 +213,8 @@ function createProgressSync(client, userId, revision, notify) {
       pending = structuredClone(snapshot)
       return flush()
     },
-    retry: flush,
-    dirty: () => !!pending && !stopped,
+    retry: flush, commit,
+    dirty: () => (committing || !!pending) && !stopped,
     version: () => revision,
     current: value => !pending && !stopped && !!revision && revision === value,
     stop() { stopped = true }

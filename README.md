@@ -32,6 +32,14 @@ Choose **By weekday** in the plan finder, profile or timetable editor to set exa
 
 Daily hours include ten-minute breaks between focus blocks. The planner keeps full mocks uninterrupted, leaves the final checklist light and counts each task once even across several blocks. Calendar exports create an event for each separate session with breaks in the notes. Time between sessions stays free.
 
+## Reschedule missed tasks
+
+Open **Reschedule** beside pending work on Home, My timetable or Progress. Review the proposed dates and durations, expand each day to see its sessions and breaks, then select **Apply changes** or **Cancel**. To finish a missed task manually, select the pending count instead.
+
+The planner fits unfinished tasks from earlier days inside the current plan. It keeps the last checklist, full mocks, completed tasks and rest days protected. Today is available only before the first study window. Occupied days may share time with catch-up tasks, with each task retaining at least half its original duration. Tasks that cannot fit stay pending. Older plans without exact hours require a visit to Edit plan first.
+
+Accepted changes sync to the account, update progress and refresh enabled reminders. Download a fresh calendar if you previously exported one. Saving a different schedule recalculates dates. The preview preserves existing catch-up days when the study windows, dates and focus areas are unchanged.
+
 ## Install and study offline
 
 Open [GateGrid](https://gategrid.vercel.app/) over HTTPS and choose **Download app** on the home page or under Resources. Follow the browser prompt. On iPhone and iPad, use Safari → Share → Add to Home Screen. The installed app opens on Home. It shows the current or next study block, pending tasks and today’s checklist. Without a timetable it suggests the next lesson. Use the bottom tabs on a phone and the Plans shortcut to change the schedule. On supported systems, long-press the app icon for timetable, focus, quiz and progress shortcuts.

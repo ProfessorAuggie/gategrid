@@ -18,6 +18,12 @@ function previewSync(userId, storage, notify) {
     }
   }
   return {
+    version: () => revision,
+    commit(progress,expected) {
+      if (!revision || revision!==expected || pending) return false
+      save(progress)
+      return !pending
+    },
     read, save, dirty: () => !!pending, retry: () => pending && save(pending),
     current: value => !!revision && !pending && revision === value,
     stop: () => { pending = null }

@@ -262,7 +262,9 @@ function matchSchedule(today, exam, stage, hours, slots = null) {
 }
 
 function makePlan(draft) {
- return draft.version===2 ? personalizedPlan(draft) : legacyPlan(draft)
+ if (draft.version!==2) return legacyPlan(draft)
+ const days = personalizedPlan(draft)
+ return draft.catchUp ? restoreCatchUp(days,draft) : days
 }
 // Existing browser saves keep their original dates and task IDs until edited.
 function legacyPlan({plan='original',start,week,finish,exam,mode='start'}){

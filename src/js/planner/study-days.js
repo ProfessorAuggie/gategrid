@@ -60,8 +60,10 @@ function pendingSummary(progress) {
   const detail = yesterday + ' from yesterday' + (earlier ? ' · ' + earlier + ' earlier' : '')
   panel.innerHTML = `<button aria-haspopup="dialog">
     ${icon('clock')}<span><b>${pending} pending task${pending===1?'':'s'}</b>${detail}</span>
-    <strong>Review</strong>${icon('next')}</button>`
+    <strong>Review</strong>${icon('next')}</button>
+    <button type="button" class="rescheduleTrigger" aria-haspopup="dialog">${icon('calendar')} Reschedule</button>`
   panel.querySelector('button').onclick = () => reviewPending(missed)
+  panel.querySelector('.rescheduleTrigger').onclick = previewCatchUp
   if (modal.open && $('#missedDays')) reviewPending(missed)
 }
 
@@ -73,7 +75,10 @@ function reviewPending(missed) {
     ${tasks.map(task=>`<span>${taskName(task)}</span>`).join('')}</span>
     ${icon('next')}</button>`).join('')
   show('My timetable','Pending tasks',
-    `<p>Choose a day to finish the remaining tasks.</p><div id="missedDays">${rows}</div>`)
+    `<p>Choose a day to finish the remaining tasks or preview a revised timetable.</p>
+    <button id="reviewCatchUp" class="primary">${icon('calendar')} Reschedule pending tasks</button>
+    <div id="missedDays">${rows}</div>`)
+  $('#reviewCatchUp').onclick = previewCatchUp
   $('#missedDays').onclick = event => {
     const button = event.target.closest('button')
     if (!button) return
