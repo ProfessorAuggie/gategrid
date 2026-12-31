@@ -69,8 +69,7 @@ function watchPaidPlans() {
     const lost = active.filter((_,index)=>!results[index])
     if (!lost.length || switchingStudent) return
     if (lost.includes(focusSession?.task?.plan) || lost.includes(focusSession?.resume?.task?.plan)) {
-      focusSession = newFocus()
-      storeFocus()
+      changeFocus(newFocus())
       if ($('#focusPanel')) modal.close()
     }
     if (lost.includes(config?.plan)) {

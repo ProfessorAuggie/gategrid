@@ -1,0 +1,171 @@
+#focusToday {
+  display:flex;align-items:center;gap:6px;
+  padding:9px 0 0;
+  font-size:13px;
+}
+#focusToday svg {width:15px}
+#studyTimeCard {
+  --focus-color:#315bdd;
+  --plan-color:#bac8e1;
+  --inset-time:23px;
+  font-variant-numeric:tabular-nums;
+  margin-top:18px;
+  padding:18px var(--inset-time) 0;
+  border-radius:17px;
+  background:var(--surface);
+  border:1px solid var(--rule);
+  box-shadow:var(--shadow);
+}
+[data-theme=dark] #studyTimeCard {--focus-color:#8baaff;--plan-color:#536986}
+.timeTitle,.timeNavigation,.timeFoot,.timeKey,#timeMeter,#timePlan {
+  display:flex;
+  align-items:center;
+}
+#studyTimeTitle {font-size:20px}
+.timeTitle {gap:5px}
+.timeTitle button,.timeNavigation button {
+  justify-content:center;
+  border-radius:9px;
+  color:var(--quiet);
+  height:34px;
+  min-width:34px;
+  font-size:13px;
+}
+#timeTimer {
+  margin-left:auto;
+  gap:6px;
+  background:var(--accent);
+  color:var(--brand);
+  padding:0 12px;
+  height:37px;
+}
+#timeTimer:hover {box-shadow:inset 0 0 0 1px currentColor}
+.timeBody {
+  display:grid;
+  grid-template-columns:minmax(216px,.85fr) minmax(0,2fr);
+  gap:clamp(20px,3vw,45px);
+  margin:18px 0;
+}
+.timeSummary {
+  padding:22px;
+  display:flex;
+  flex-direction:column;
+  align-items:flex-start;
+  justify-content:center;
+  background:var(--dial-bg);
+  border-radius:13px;
+  font-size:14px;
+  color:var(--body);
+}
+#timeDate {color:var(--brand);font-weight:660}
+#timeValue {
+  margin:9px 0 2px;
+  font-size:clamp(30px,3.2vw,42px);
+  font-weight:730;
+  line-height:1.2;
+  color:var(--ink);
+  letter-spacing:-.05em;
+}
+#timeMeter {width:100%;gap:10px;font-size:12px;color:var(--brand);margin:12px 0 4px}
+#timeMeter span {flex:1;height:7px;border-radius:6px;background:var(--plan-color);overflow:hidden}
+#timeMeter i {display:block;height:100%;background:var(--focus-color);border-radius:inherit}
+#timeDifference,#timePlan {font-size:13px}
+#timePlan {gap:8px;margin-top:14px}
+#timePlan svg {width:15px}
+.timeNavigation {gap:10px;color:var(--body);font-size:13px}
+.timeNavigation button {border:1px solid var(--rule)}
+#timePrev svg {transform:rotate(180deg)}
+#timeRange {text-align:center;min-width:148px;font-weight:610}
+#timeToday {padding:0 12px;color:var(--brand);margin-left:auto;border-color:var(--border)}
+.timeNavigation button:disabled {cursor:default;opacity:.46}
+.timeNavigation button:enabled:hover,#timeHelp:hover {color:var(--brand);background:var(--accent)}
+.timePlot {display:grid;grid-template-columns:48px minmax(0,1fr);gap:10px;margin-top:16px}
+.timeAxis {
+  display:flex;
+  flex-direction:column;
+  align-items:flex-end;
+  justify-content:space-between;
+  height:128px;
+  margin-top:-7px;
+  font-size:11px;
+  color:var(--quiet);
+  line-height:14px;
+  white-space:nowrap;
+}
+#timeBars {
+  display:grid;
+  grid-template-columns:repeat(7,minmax(0,1fr));
+  background:linear-gradient(var(--rule),var(--rule)) 0 0/100% 1px,
+    linear-gradient(var(--rule),var(--rule)) 0 57px/100% 1px,
+    linear-gradient(var(--border),var(--border)) 0 114px/100% 1px;
+  background-repeat:no-repeat;
+}
+#timeBars button {flex-direction:column;gap:6px;color:var(--body);border-radius:8px;font-size:12px}
+.timePair {
+  display:flex;
+  width:100%;height:114px;
+  justify-content:center;
+  align-items:flex-end;
+  gap:3px;
+}
+.timePair i {width:min(26%,20px);border-radius:5px 5px 0 0}
+.timeActual {background:var(--focus-color)}
+.timeTarget {background:repeating-linear-gradient(135deg,var(--plan-color) 0 3px,transparent 3px 5px),color-mix(in srgb,var(--plan-color) 40%,var(--surface))}
+.timeLabel {padding:4px 8px;border-radius:7px}
+#timeBars button:hover .timeLabel {background:var(--accent);color:var(--brand)}
+#timeBars button[aria-pressed=true] .timeLabel {color:var(--action);background:var(--brand)}
+#timeBars button[aria-pressed=true] .timePair {background:color-mix(in srgb,var(--brand) 6%,transparent);border-radius:8px 8px 0 0}
+.timeFoot {gap:6px;justify-content:space-between;border-top:1px solid var(--rule);font-size:13px;padding:14px 0;color:var(--body)}
+.timeFoot b {font-weight:620}
+.timeKey {gap:6px;color:var(--quiet);font-size:12px}
+.timeKey i {width:11px;height:11px;border-radius:3px}
+.timeKey .timeTarget {margin-left:9px}
+@media(prefers-reduced-motion:no-preference) {
+  [data-motion=on] .timePair i {transition:height .32s ease-out}
+  [data-motion=on] #timeMeter i {transition:width .28s ease-out}
+}
+@media(max-width:875px) {
+  #studyTimeCard {--inset-time:18px}
+  .timeSummary {padding:16px}
+  .timeLabel {padding:4px 5px}
+  .timePlot {gap:6px;grid-template-columns:40px minmax(0,1fr)}
+}
+@media(max-width:735px) {
+  .timeBody {display:flex;flex-direction:column;gap:15px;margin:14px 0}
+  .timeSummary {display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:15px;align-items:center;font-size:13px}
+  #timeValue {grid-column:1;grid-row:2;font-size:26px;margin:4px 0}
+  #timeDate {grid-column:1/-1}
+  #timeGoal {grid-column:1;grid-row:3}
+  #timeMeter {grid-column:2;grid-row:2;margin:0;gap:6px}
+  #timeDifference {grid-column:2;grid-row:3;text-align:right}
+  #timePlan {grid-column:2;grid-row:2/4;margin:0;justify-self:end}
+  .timeNavigation button,.timeTitle button {min-width:38px;height:38px}
+  .timePlot {grid-template-columns:36px minmax(0,1fr)}
+  .timeAxis {font-size:10px}
+  .timeFoot {flex-wrap:wrap}
+}
+@media(max-width:600px) {
+  #studyTimeCard {--inset-time:15px;padding-top:12px}
+  #studyTimeTitle {font-size:19px}
+  #timeTimer {font-size:12px;padding:0 9px}
+  .timeTitle,.timeNavigation {gap:4px}
+  #timeRange {font-size:12px;min-width:0;flex:1}
+  #timeToday {margin-left:4px;padding:0 9px;font-size:12px}
+  .timeFoot {justify-content:center;flex-direction:column;padding:11px 0}
+  .timeFoot b {font-size:12px}
+  .timeKey {order:-1}
+  .timeSummary {padding:12px;column-gap:10px}
+  #timeBars button {font-size:11px}
+  .timePair i {border-radius:3px 3px 0 0}
+}
+@media(max-width:380px) {
+  #studyTimeCard {--inset-time:12px}
+  .timeLabel {padding:4px 3px}
+  #timeRange {font-size:11px}
+  #timeTimer {gap:4px;padding:0 7px}
+  #timeGoal,#timeDifference,#timePlan {font-size:12px}
+  .timeTitle button,.timeNavigation button {min-width:32px}
+  .timeTitle {gap:2px}
+  #timeValue {font-size:23px}
+  .timePair {gap:2px}
+}

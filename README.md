@@ -40,6 +40,14 @@ A day counts when a student checks off a task or topic, or finishes a quiz. Reta
 
 Activity starts with the first tracked completion. Older checkmarks and scores have no timestamps. Daily totals and recent check identifiers use the existing guest storage or signed-in progress record. Changing the timetable preserves past rest days.
 
+## Actual study time
+
+Start the focus timer from the header, an individual timetable block or **Progress → Study time**. Use **Pause** for interruptions and **Take a 10-minute break** to pause a session. Return to study and press **Resume** when you're ready. Resetting or switching tasks preserves elapsed focus time. Running the timer alone does not change checklist completion or streaks.
+
+Select a day in the weekly chart to compare tracked time with the current timetable. Planned minutes exclude breaks and gaps between windows. The chart uses the entire Monday-to-Sunday plan and includes independent focus sessions in the actual total. It splits work at local midnight. Editing the timetable changes the targets while recorded time stays on the day you studied.
+
+A timer keeps running in the background up to its deadline. Keep the tab open until you stop the timer for a full record. The active countdown survives a reload in the same tab. GateGrid saves daily totals and the last counted instant every five minutes during study, on timer changes, on completion and when the tab goes into the background. Guest totals stay in this browser. Signed-in totals use the existing private progress record. The live countdown stays on the device.
+
 ## Reschedule missed tasks
 
 Open **Reschedule** beside pending work on Home, My timetable or Progress. Review the proposed dates and durations, expand each day to see its sessions and breaks, then select **Apply changes** or **Cancel**. To finish a missed task manually, select the pending count instead.
@@ -112,7 +120,7 @@ Visit [localhost:3000](http://localhost:3000). The development server reads the 
 
 [Subjects](src/js/content/subjects.js), [syllabus items](src/js/content/syllabus.js), [worked examples](src/js/content/lessons.js), [self-checks](src/js/content/recall.js) and [flowcharts](src/js/content/graphs.js) share subject and lesson indices. Keep these indices and task IDs stable or migrate existing progress. Update [exam.js](src/js/content/exam.js) when the official syllabus changes.
 
-Guests can compare all five plan descriptions and use the plan finder. Guest study progress stays in the browser. Old browser timetables are available for optional import when first opening an account. Full timetable downloads use the latest saved revision from the signed-in student’s private database row. Signed-in students sync timetables, task completion, lesson position, topic checklists, bookmarks and quiz scores. Scratch work, display settings and the focus timer stay on the device. [storage.js](src/js/storage.js) migrates earlier guest profiles.
+Guests can compare all five plan descriptions and use the plan finder. Guest study progress stays in the browser. Old browser timetables are available for optional import when first opening an account. Full timetable downloads use the latest saved revision from the signed-in student’s private database row. Signed-in students sync timetables, task completion, lesson position, topic checklists, bookmarks, quiz scores and focus time totals. Scratch work, display settings and the active countdown stay on the device. [storage.js](src/js/storage.js) migrates earlier guest profiles.
 
 ## Check and deploy
 

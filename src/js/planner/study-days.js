@@ -112,10 +112,12 @@ function watchStudyDay() {
     timer = setTimeout(refreshDay,midnight.getTime()-now.getTime()+50)
     if (day === todayUTC()) return
     day = todayUTC()
-    if (page==='progress') refreshActivity()
+    if (page==='progress') {
+      refreshActivity()
+      if ($('#dashboardPlan')) refreshDashboardPlan()
+    }
     if (!canPlan() || !config || !hasPlanAccess(config.plan)) return
     if (page==='calendar' && $('#agenda')) pick(selected)
-    if (page==='progress' && $('#dashboardPlan')) refreshDashboardPlan()
     document.querySelectorAll('input[data-study-day]').forEach(box => {
       box.toggleAttribute('disabled',Number(box.getAttribute('data-study-day')) > day)
     })

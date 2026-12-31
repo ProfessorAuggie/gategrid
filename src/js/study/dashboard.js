@@ -42,6 +42,7 @@ function dashboardTimetable(schedule) {
 
 function refreshDashboardPlan() {
   const timetable = dashboardTimetable(config)
+  initStudyTime(timetable.days)
   const link = $('#dashboardPlan')
   link.href = timetable.href
   const progress = timetable.progress
@@ -94,6 +95,7 @@ function progressDashboard() {
       </div>
       <div id="pendingWork" aria-live="polite" hidden></div>
       <section id="activityCard" aria-labelledby="activityTitle"></section>
+      <section id="studyTimeCard" aria-labelledby="studyTimeTitle"></section>
       <div class="progressCharts">
         <section class="chartCard" id="planChart" aria-labelledby="taskChartTitle" hidden></section>
         <section class="chartCard" id="subjectChart" aria-labelledby="subjectChartTitle"></section>

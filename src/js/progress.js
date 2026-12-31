@@ -83,6 +83,10 @@ function readStudy(data) {
       })
     })
   })
+  if (data.studyTime) {
+    const time = readStudyTime(data.studyTime)
+    if (time) result.studyTime = time
+  }
   if (data.activity) {
     const activity = readActivity(data.activity)
     if (activity) result.activity = activity

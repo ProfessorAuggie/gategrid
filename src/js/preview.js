@@ -35,6 +35,8 @@ function clearPreview() {
   sessionStorage.removeItem('gategridPreview-' + profile.user.id)
   sessionStorage.removeItem('gategridTestDetails-' + profile.user.id)
   for (const field of ['Theme','Motion','Layout']) sessionStorage.removeItem('gategrid' + field)
+  // A pagehide checkpoint must not recreate the test data after reset or exit.
+  focusSession = newFocus()
   sessionStorage.removeItem(timerStorage)
   sessionStorage.removeItem('selectedPlanDay')
   for (const key of Object.keys(sessionStorage)) {

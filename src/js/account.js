@@ -75,10 +75,14 @@ function accountPage() {
     if ($('#viewRecommendation')) $('#viewRecommendation').onclick = () => profileRecommendation()
     $('#changePassword').onclick = () => authForm('change')
     $('#signOut').onclick = async event => {
-      if (profile?.sync.dirty() && !confirm('Some edits are unsaved. Sign out and discard these edits?')) return
       const button = event.currentTarget
       button.disabled = true
       try {
+        if (focusSession?.deadline && !focusSession.rest) await pauseFocus()
+        if (profile?.sync.dirty() && !confirm('Some edits are unsaved. Sign out and discard these edits?')) {
+          button.disabled = false
+          return
+        }
         await disconnectPush()
         const { error } = await accountClient.auth.signOut({ scope: 'local' })
         if (error) throw error
@@ -235,6 +239,7 @@ function rememberRecommendation() {
 
 function switchStudent() {
   if (switchingStudent) return
+  if (!profile && focusSession?.deadline) saveFocusTime()
   switchingStudent = true
   if (profile?.preview) clearPreview()
   adminAccess = false
@@ -257,7 +262,7 @@ function switchStudent() {
 function offerImport() {
   return new Promise(resolve => {
     show('New account', 'Bring your study progress?',
-      '<div class="accountPanel"><p>This browser has guest progress. Copy its timetables, completed topics, quiz scores, study activity and bookmarks only if they belong to you. The guest copy will stay here.</p>' +
+      '<div class="accountPanel"><p>This browser has guest progress. Copy its timetables, completed topics, quiz scores, study activity, focus time and bookmarks only if they belong to you. The guest copy will stay here.</p>' +
       '<strong id="importEmail"></strong><button class="primary" id="copyGuest">Copy to my account</button>' +
       '<button class="ghost" id="skipGuest">Start fresh</button></div>')
     $('#importEmail').textContent = accountUser.email
