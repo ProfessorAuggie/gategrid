@@ -66,6 +66,7 @@ document.documentElement.dataset.theme=preferences.gategridTheme||(matchMedia('(
 <link rel="stylesheet" href="styles/study-time.css">
 <link rel="stylesheet" href="styles/reviews.css">
 <link rel="stylesheet" href="styles/report.css">
+<link rel="stylesheet" href="styles/daily.css">
 </head>
 <body>
 <div id="appLaunch" role="status" hidden>
@@ -84,6 +85,7 @@ document.documentElement.dataset.theme=preferences.gategridTheme||(matchMedia('(
       <div class="resources">
         <button id="resourceBtn" aria-expanded="false" aria-controls="resourceLinks">Resources</button>
         <div id="resourceLinks" hidden>
+          <a href="#home" id="openDaily" data-icon="home">Daily dashboard</a>
           <a href="#path" data-icon="tree">Study path</a>
           <a href="#reviews" data-icon="layers">Spaced revision</a>
           <a href="#practice" data-icon="Practice">Practice quizzes</a>
@@ -180,6 +182,7 @@ document.documentElement.dataset.theme=preferences.gategridTheme||(matchMedia('(
 <script src="js/study/reviews.js"></script>
 <script src="js/study/dashboard.js"></script>
 <script src="js/study/report.js"></script>
+<script src="js/study/daily.js"></script>
 
 <script src="js/planner/templates.js"></script>
 <script src="js/planner/weekly.js"></script>

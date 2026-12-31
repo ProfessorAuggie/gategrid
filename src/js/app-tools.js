@@ -37,6 +37,11 @@ function appConnection() {
 
 function initAppTools() {
   if (appView()) initInstalled()
+  // Both the installed Home tab and the browser dashboard follow local time.
+  window.addEventListener('pageshow',refreshHomeClock)
+  document.addEventListener('visibilitychange',refreshHomeClock)
+  setInterval(refreshHomeClock,30000)
+  modal.addEventListener('close',refreshHomeClock)
   offlineStart = !navigator.onLine
   appConnection()
   appButtons()

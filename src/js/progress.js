@@ -91,6 +91,10 @@ function readStudy(data) {
       })
     })
   })
+  if (data.dailyGoals) {
+    const goals = readDailyGoals(data.dailyGoals)
+    if (goals) result.dailyGoals = goals
+  }
   if (data.studyTime) {
     const time = readStudyTime(data.studyTime)
     if (time) result.studyTime = time

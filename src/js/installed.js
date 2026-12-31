@@ -1,7 +1,7 @@
-// Only the installed app has a dedicated home view. Keep ordinary links and
-// sign-in redirects on the same origin and preserve explicit destinations.
+// Installed apps already have a dedicated Home tab.
 function initInstalled() {
   $('#appLaunch').hidden = false
+  $('#openDaily').remove()
   $('.brand').setAttribute('href','#home')
   $('#appBell').hidden = false
   $('#appBell').innerHTML = icon('bell')
@@ -20,11 +20,6 @@ function initInstalled() {
   plansLink.textContent = 'Home'
   plansLink.className = 'appHomeLink'
   nav.prepend(plansLink)
-  // When the phone wakes up, the current study block or day may have changed.
-  window.addEventListener('pageshow',refreshHomeClock)
-  document.addEventListener('visibilitychange',refreshHomeClock)
-  setInterval(refreshHomeClock,30000)
-  modal.addEventListener('close',refreshHomeClock)
   quickNav.addEventListener('click',event=>{
     if (event.target instanceof Element && event.target.closest('[aria-current]')) window.scrollTo(0,0)
   })
@@ -205,6 +200,7 @@ function studyHome() {
       <h1 id="homeGreeting"></h1></div>
     <div class="homeGrid">
       <div id="homeLead"></div>
+      <section id="dailyPanel" aria-label="Daily goals"></section>
       <div class="homeTools">${shortcuts.map(([path,symbol,name])=>`<a href="#${path}"><span>${icon(symbol)}</span>${name}</a>`).join('')}</div>
       <div class="homeSchedule">
         <div id="reviewLink"></div>
@@ -222,6 +218,7 @@ function studyHome() {
       </section>
     </div></section>`
   updateHomeLead()
+  initDailyPanel(day)
   refreshHomeStreak()
   refreshReviewLink()
   if (agenda) homeTasks()

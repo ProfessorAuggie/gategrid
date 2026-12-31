@@ -4,7 +4,8 @@ function updateStudyTime(now=Date.now()) {
   const timerLink = $('#focusToday span')
   const card = $('#studyTimeCard')
   const report = $('#weeklyReport')
-  if (!timerLink && !card && !report) return
+  const daily = $('#dailyPanel')
+  if (!timerLink && !card && !report && !daily) return
   const live = pendingStudyTime(focusSession,state.studyTime,now)
   if (timerLink) {
     const total = studyDuration(state.studyTime,live,todayUTC())
@@ -13,6 +14,7 @@ function updateStudyTime(now=Date.now()) {
   }
   card?.refreshTime(live)
   report?.refreshTime(live)
+  daily?.refreshTime(live)
 }
 
 function openStudyTime(event) {

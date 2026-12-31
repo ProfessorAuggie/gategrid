@@ -72,6 +72,16 @@ The planner fits unfinished tasks from earlier days inside the current plan. It 
 
 Accepted changes sync to the account, update progress and refresh enabled reminders. Download a fresh calendar if you previously exported one. Saving a different schedule recalculates dates. The preview preserves existing catch-up days when the study windows, dates and focus areas are unchanged.
 
+## Daily dashboard
+
+Open [Home](https://gategrid.vercel.app/#home) in the installed app or choose **Resources → Daily dashboard** on the website. The ring shows time recorded by the focus timer today, including a running session. The goal comes from today’s study blocks on your active timetable. It excludes breaks and gaps, follows changes for specific weeks and leaves days off free. Checking a task does not add time. The ring stops at 100% while total time keeps increasing.
+
+Without an accessible timetable, choose **Edit goals** and enter a daily target in minutes or pick a preset. Clear the minutes to remove the personal goal. A timetable takes precedence while active. At local midnight, the dashboard switches to the new day.
+
+The countdown uses an exact profile date or a date from a timetable planned around an exam. A target year alone leaves the countdown unset. A 1 February date from the timetable is labelled as an estimate. Check the date against your admit card. Use **Edit goals** to override the countdown or return to the suggested date without changing your profile or rescheduling tasks.
+
+Guests save these settings in this browser. Signed-in students sync them with private study progress. Admin student tests keep their own settings in the test tab.
+
 ## Install and study offline
 
 Open [GateGrid](https://gategrid.vercel.app/) over HTTPS and choose **Download app** on the home page or under Resources. Follow the browser prompt. On iPhone and iPad, use Safari → Share → Add to Home Screen. The installed app opens on Home. It shows the current or next study block, pending tasks and today’s checklist. Without a timetable it suggests the next lesson. Use the bottom tabs on a phone and the Plans shortcut to change the schedule. On supported systems, long-press the app icon for timetable, focus, quiz and progress shortcuts.

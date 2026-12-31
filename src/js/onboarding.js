@@ -256,6 +256,7 @@ function editProfile(welcome = false) {
       form.removeAttribute('aria-busy')
       advance.innerHTML = oldLabel
     }
+    if (page === 'home') studyHome()
     if (page === 'admin') {
       $('#adminRefresh')?.click()
       if ($('#insights') && !$('#insights').hidden) showInsights($('#insights'))

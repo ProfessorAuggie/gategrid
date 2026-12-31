@@ -120,6 +120,7 @@ function watchStudyDay() {
       reviewsPage()
     }
     if (page==='weekly') weeklyPage()
+    if (page==='home' && Number($('#studyHome')?.dataset.day)!==day) studyHome()
     if (page==='progress') {
       refreshReviewLink()
       refreshActivity()

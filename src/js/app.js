@@ -79,7 +79,7 @@ function route() {
     if (timer) openFocus()
   }
   const [name, plan] = location.hash.slice(1).split('/')
-  if (appView() && (!name || name==='home')) page = 'home'
+  if (name==='home' || appView() && !name) page = 'home'
   else if (name === 'setup' && Object.hasOwn(plans, plan)) page = 'setup'
   else if (Object.hasOwn(libraryTitles, name) || ['calendar','progress','reviews','weekly','admin','plan-request'].includes(name)) page = name
   else if (name === 'path' || /^(lesson|flow)-/.test(name)) page = 'path'
