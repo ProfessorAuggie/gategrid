@@ -32,6 +32,14 @@ Choose **By weekday** in the plan finder, profile or timetable editor to set exa
 
 Daily hours include ten-minute breaks between focus blocks. The planner keeps full mocks uninterrupted, leaves the final checklist light and counts each task once even across several blocks. Calendar exports create an event for each separate session with breaks in the notes. Time between sessions stays free.
 
+## Study activity and streaks
+
+[Progress](https://gategrid.vercel.app/#progress) shows the current streak, personal best and number of active days. Select a square on the heatmap for the day's task, topic and quiz totals. Use the arrows to browse days or weeks and **Today** to return. The installed app’s Home screen links directly to this chart.
+
+A day counts when a student checks off a task or topic, or finishes a quiz. Retaking a quiz on the same day counts once per subject. Undoing a check that day removes it. Catching up counts on the local completion date. Planned breaks and days off preserve the streak without increasing it unless the student studies. Missing an available day resets the streak at local midnight. With no timetable, every day is available.
+
+Activity starts with the first tracked completion. Older checkmarks and scores have no timestamps. Daily totals and recent check identifiers use the existing guest storage or signed-in progress record. Changing the timetable preserves past rest days.
+
 ## Reschedule missed tasks
 
 Open **Reschedule** beside pending work on Home, My timetable or Progress. Review the proposed dates and durations, expand each day to see its sessions and breaks, then select **Apply changes** or **Cancel**. To finish a missed task manually, select the pending count instead.

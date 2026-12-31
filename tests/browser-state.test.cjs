@@ -83,7 +83,7 @@ test('a running break restores its task and rejects damaged resume data', () => 
 test('progress and quiz dialogs preserve the page underneath while updating visible scores', () => {
   const calls = []
   const context = {
-    page:'setup', state:{}, subjects:[['Maths']],
+    page:'setup', state:{}, recordActivity:()=>{}, subjects:[['Maths']],
     render:()=>calls.push('render'), saveStudy:()=>calls.push('save'), show:()=>{}
   }
   const api = loadScripts(['study/library'],

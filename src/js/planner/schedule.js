@@ -10,7 +10,8 @@ function shiftMonths(timestamp, months) {
   return Date.UTC(y, m, Math.min(last, date.getUTCDate()))
 }
 
-function studyDates(draft) {
+// Optionally collect the dates excluded by the student's availability.
+function studyDates(draft, rest = null) {
   const { plan, start, finish, exam, week, mode, pauseFrom = '', pauseTo = '' } = draft
   const months = plans[plan].months
   const backwards = mode === 'exam'
@@ -20,8 +21,9 @@ function studyDates(draft) {
   const dates = []
   const from = Date.parse(pauseFrom), to = Date.parse(pauseTo)
   for (let d = startDay; d < until; d += dayMs) {
-    if (d >= from && d <= to) continue
-    if (draft.slots ? slotsOn(draft,d).length : week.includes(new Date(d).getUTCDay())) dates.push(d)
+    const paused = d >= from && d <= to
+    if (!paused && (draft.slots ? slotsOn(draft,d).length : week.includes(new Date(d).getUTCDay()))) dates.push(d)
+    else rest?.add(d)
   }
   return dates
 }

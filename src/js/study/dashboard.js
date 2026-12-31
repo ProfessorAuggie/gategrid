@@ -93,6 +93,7 @@ function progressDashboard() {
         </div>
       </div>
       <div id="pendingWork" aria-live="polite" hidden></div>
+      <section id="activityCard" aria-labelledby="activityTitle"></section>
       <div class="progressCharts">
         <section class="chartCard" id="planChart" aria-labelledby="taskChartTitle" hidden></section>
         <section class="chartCard" id="subjectChart" aria-labelledby="subjectChartTitle"></section>
@@ -142,6 +143,7 @@ function progressDashboard() {
 
 // Update the rows in place so dialogs keep their opener and filters survive edits.
 function updateDashboard() {
+  refreshActivity()
   const {rows,topics,subjectsDone,quizzes,correct} = studySummary()
   const filter = $('#progressFilter').value
   $('#coveragePercent').textContent = syllabusPercent(topics) + '%'

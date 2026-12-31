@@ -204,6 +204,7 @@ function toggleTask(id,value,box,afterSave=null){
    box.disabled=true
    return
  }
+ if(!!config.checked[id]!==value)recordActivity('task:'+config.plan+':'+id,value)
  config.checked[id]=value
  saveTimetable()
  if(afterSave)return afterSave(id,value)

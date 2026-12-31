@@ -83,6 +83,10 @@ function readStudy(data) {
       })
     })
   })
+  if (data.activity) {
+    const activity = readActivity(data.activity)
+    if (activity) result.activity = activity
+  }
   return result
 }
 

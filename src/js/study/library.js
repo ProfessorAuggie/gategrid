@@ -108,10 +108,12 @@ function papers(){
 }
 function quiz(i,n=0,score=0){
  if(n===3){
+ recordActivity('quiz:'+i,true)
  state['score'+i]=score+' / 3'
  saveStudy()
  if(page==='practice')showSubjects()
  if(page==='progress')updateDashboard()
+ if(page==='home')render()
  show(subjects[i][0],'You scored '+score+' / 3',`<button class="primary" onclick="study(${i})">Review subject</button><button class="link" onclick="quiz(${i})">Try again</button>`)
  if(score===3)celebrate($('#dialogTitle'))
  return

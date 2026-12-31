@@ -1,0 +1,199 @@
+/* The calendar shows a full year on wide screens and pages of weeks on phones. */
+#activityCard {
+  --weeks:53;
+  --space:3px;
+  --empty:#e9eef0;
+  --low:#b4e8d6;
+  --medium:#63c8ab;
+  --high:#17a184;
+  --full:#076759;
+  --warm:#be550f;
+  --glow:#fff1dd;
+  --edge:23px;
+  margin-top:18px;
+  padding:18px var(--edge) 0;
+  background:var(--surface);
+  border:1px solid var(--rule);
+  border-radius:17px;
+  box-shadow:var(--shadow);
+  color:var(--ink);
+}
+[data-theme=dark] #activityCard {
+  --empty:#2b394a;
+  --low:#205b55;
+  --medium:#208a79;
+  --high:#41c3a3;
+  --full:#95f1c9;
+  --warm:#ffc068;
+  --glow:#442f25;
+}
+.activityTop,.activityRange,.activityDay,.activityFoot,.activityLegend,.homeDay,#homeStreak {
+  display:flex;
+  align-items:center;
+}
+.activityTop {gap:4px;flex-wrap:wrap}
+#activityTitle {font-size:20px;line-height:1.2}
+.activityRange {gap:8px;margin-left:auto;font-size:13px;font-weight:560;color:var(--body)}
+.activityTop button,.activityDay button {
+  width:34px;height:34px;
+  flex:none;justify-content:center;
+  border-radius:9px;
+  color:var(--quiet);
+}
+.activityRange button,.activityDay button {border:1px solid var(--rule)}
+#earlierWeeks svg,#dayBefore svg {transform:rotate(180deg)}
+.activityTop button:disabled,.activityFoot button:disabled {opacity:.42;cursor:default}
+.activityTop button:enabled:hover,.activityFoot button:enabled:hover {background:var(--accent);color:var(--brand)}
+.activityStats {
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  margin:19px 0 23px;
+}
+.activityStats>div {
+  display:grid;grid-template-columns:auto 1fr;
+  align-items:center;
+  column-gap:14px;
+}
+.activityStats>div+div {border-left:1px solid var(--rule);padding-left:clamp(18px,5vw,68px)}
+.activityIcon {
+  display:grid;place-items:center;
+  grid-row:1/3;
+  width:44px;height:44px;
+  border-radius:14px;
+  color:var(--mint);
+  background:var(--aqua);
+}
+.activityStats>div:first-child .activityIcon {color:var(--warm);background:var(--glow)}
+.activityStats>div:nth-child(2) .activityIcon {color:var(--brand);background:var(--accent)}
+.activityIcon svg {width:23px;height:23px}
+.activityStats strong {
+  display:flex;align-items:baseline;
+  font-size:26px;line-height:1.15;
+  font-weight:730;letter-spacing:-.04em;
+}
+.activityStats small {font-weight:540;margin:0 0 0 5px;font-size:15px;color:var(--body)}
+.activityStats span:last-child {font-size:13px;color:var(--quiet);font-weight:530}
+.activityMap {
+  display:grid;grid-template-columns:37px minmax(0,1fr);
+  color:var(--quiet);font-weight:530;font-size:11px;
+  padding-bottom:16px;
+}
+.activityWeekdays {
+  grid-row:2;
+  display:grid;grid-template-rows:repeat(7,1fr);gap:var(--space);
+  line-height:1;align-items:center;
+}
+.activityWeekdays span:nth-child(2) {grid-row:3}
+.activityWeekdays span:nth-child(3) {grid-row:5}
+.activityWeekdays span:nth-child(4) {grid-row:7}
+.activityMonths,#activityGrid {
+  grid-column:2;display:grid;
+  grid-template-columns:repeat(var(--weeks),minmax(0,1fr));gap:var(--space);
+}
+.activityMonths {padding-bottom:6px}
+#activityGrid {grid-auto-flow:column;grid-template-rows:repeat(7,1fr)}
+#activityCard [data-level] {background:var(--empty);border-radius:3px}
+#activityCard [data-level="rest"] {
+  background:linear-gradient(132deg,transparent 43%,var(--quiet) 45% 53%,transparent 56%),var(--empty);
+}
+#activityCard [data-level="1"] {background:var(--low)}
+#activityCard [data-level="2"] {background:var(--medium)}
+#activityCard [data-level="3"] {background:var(--high)}
+#activityCard [data-level="4"] {background:var(--full)}
+#activityGrid button {
+  width:100%;aspect-ratio:1;max-height:27px;
+  outline-offset:1px;
+  transition:transform .13s;
+}
+#activityGrid button[aria-pressed=true] {outline:2px solid var(--brand)}
+#activityGrid button:focus-visible {outline:3px solid var(--ink)}
+@media (hover:hover) {
+  #activityGrid button:hover {outline:2px solid var(--ink);transform:scale(1.15)}
+}
+.activityFoot {
+  border-top:1px solid var(--rule);
+  gap:10px;
+  font-size:13px;
+  padding:12px 0;
+}
+.activityDay {gap:12px}
+#activityDetail {display:flex;gap:10px;align-items:center;color:var(--body)}
+#activityDetail b {color:var(--ink)}
+@media(min-width:1021px) {
+  #activityDetail {width:355px}
+  #activityDetail b {min-width:122px}
+}
+#activityToday {font-size:13px;color:var(--brand);padding:8px;border-radius:8px}
+.activityLegend {order:1;gap:5px;margin-left:auto;font-size:12px;color:var(--quiet)}
+.activityLegend i {width:12px;height:12px;display:inline-block}
+.activityLegend span {margin-left:12px}
+.homeDay {justify-content:space-between;gap:4px;flex-wrap:wrap}
+#homeStreak {
+  color:var(--ink);
+  border:1px solid var(--rule);
+  background:var(--surface);
+  font-size:13px;
+  border-radius:20px;
+  padding:7px 12px;
+  gap:6px;
+}
+#homeStreak svg {color:#e57b19}
+#homeStreak:hover {border-color:var(--swash)}
+@media(max-width:1020px) {
+  #activityCard {--weeks:26;--space:4px}
+  #activityDetail {display:block;min-width:180px}
+  #activityDetail b {display:block}
+  .activityStats>div+div {padding-left:24px}
+}
+@media(max-width:780px) {
+  #activityCard {--weeks:20;--edge:18px}
+  .activityStats>div {column-gap:8px}
+  .activityStats>div+div {padding-left:15px}
+  .activityIcon {width:34px;height:34px;border-radius:11px}
+  .activityIcon svg {width:19px;height:19px}
+  .activityStats span:last-child {font-size:12px}
+  .activityFoot {flex-wrap:wrap;padding-top:0;border:none}
+  .activityLegend {width:100%;order:0;justify-content:flex-end;border-bottom:1px solid var(--rule);padding-bottom:12px}
+  .activityDay {flex:1;justify-content:space-between}
+  #activityDetail {min-width:0;text-align:center}
+  .activityDay button,.activityTop button {width:38px;height:38px}
+}
+@media(max-width:600px) {
+  #activityCard {--weeks:12;--edge:15px;padding-top:12px}
+  #activityTitle {font-size:19px}
+  .activityTop {display:grid;grid-template-columns:auto auto 1fr auto}
+  .activityRange {display:contents}
+  #earlierWeeks {justify-self:end}
+  #weekRange {grid-row:2;grid-column:1/-1;font-size:12px;color:var(--quiet)}
+  .activityStats {margin:16px 0 18px}
+  .activityStats>div {
+    grid-template-columns:auto auto;
+    justify-content:center;
+    column-gap:5px;row-gap:3px;
+  }
+  .activityStats>div+div {padding-left:0}
+  .activityStats strong {font-size:22px}
+  .activityStats small {font-size:12px;margin-left:3px}
+  .activityStats span:last-child {grid-column:1/-1;text-align:center}
+  .activityIcon {grid-row:1;width:23px;height:23px;border-radius:7px}
+  .activityIcon svg {width:15px;height:15px}
+  .activityMap {grid-template-columns:32px minmax(0,1fr);padding-bottom:12px}
+  #activityCard [data-level] {border-radius:4px}
+  .activityFoot {gap:8px;font-size:12px}
+  .activityDay {gap:4px}
+  #activityToday {padding:6px 2px;font-size:12px}
+}
+@media(max-width:380px) {
+  #activityCard {--weeks:10;--edge:12px}
+  .activityStats span:last-child {font-size:11px}
+  .activityStats .activityIcon {background:none;width:auto}
+  .activityDay button {width:32px}
+  #homeStreak {font-size:12px;padding:6px 8px}
+}
+@media(max-width:350px) {
+  .activityStats .activityIcon {display:none}
+  .activityStats>div {grid-template-columns:auto}
+  .activityDay button {width:27px}
+  .activityFoot {gap:4px}
+  #activityDetail {font-size:11px}
+}

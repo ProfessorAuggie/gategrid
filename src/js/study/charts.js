@@ -1,4 +1,4 @@
-// A checkmark belongs to the date on the plan. There is no completion timestamp.
+// The timetable chart groups work by scheduled date. Study activity uses completion dates.
 // Use calendar days (including days off) for short ranges and weeks for long plans.
 function taskSeries(days,checked,today,range) {
   const dates = [...days.keys()]

@@ -389,6 +389,7 @@ function setup(plan) {
     const preview = estimate()
     if (!preview) return
     const { draft, dates } = preview
+    preserveRestDays()
     if (config) profile.saved[config.plan] = config
     config = { ...draft, checked: saved?.checked || {} }
     saveTimetable()

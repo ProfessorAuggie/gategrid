@@ -179,6 +179,7 @@ function refreshHomeTasks(id,value) {
   const index = tasks.findIndex(task=>task.id===id)
   homeTasks()
   updateHomeLead()
+  refreshHomeStreak()
   const box = document.querySelectorAll('#homeTasks input')[index]
   if (box instanceof HTMLElement) box.focus({preventScroll:true})
   if (value) {
@@ -199,7 +200,8 @@ function studyHome() {
   const percent = syllabusPercent(summary.topics)
   const shortcuts = [['plans','Subjects','Plans'],['path','tree','Study path'],['saved','Bookmarks','Saved'],['papers','layers','Papers']]
   $('#learn').innerHTML = `<section id="studyHome" data-day="${day}">
-    <div class="homeHeading"><time datetime="${iso(day)}">${fmt(day,{weekday:'long',day:'numeric',month:'long'})}</time>
+    <div class="homeHeading"><div class="homeDay"><time datetime="${iso(day)}">${fmt(day,{weekday:'long',day:'numeric',month:'long'})}</time>
+      <a href="#progress" id="homeStreak"></a></div>
       <h1 id="homeGreeting"></h1></div>
     <div class="homeGrid">
       <div id="homeLead"></div>
@@ -219,5 +221,6 @@ function studyHome() {
       </section>
     </div></section>`
   updateHomeLead()
+  refreshHomeStreak()
   if (agenda) homeTasks()
 }

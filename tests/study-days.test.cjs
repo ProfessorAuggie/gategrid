@@ -23,7 +23,7 @@ function planner() {
      plan: value=>{config=value;agenda=value?.days}, select:d=>{selected=d},
      clock:d=>{todayUTC=()=>d}, stub:()=>{updateProgress=()=>false},
      jump:()=>{pick=date=>{selected=date};jumpOpen();return selected}`,
-    {sessionStorage:{},state,key:(i,j,k)=>[i,j,k].join('-'),makePlan:c=>c.days,
+    {sessionStorage:{},state,recordActivity:()=>{},key:(i,j,k)=>[i,j,k].join('-'),makePlan:c=>c.days,
       canPlan:()=>true,hasPlanAccess:plan=>plan!=='locked',saveTimetable:()=>saves++,
       feedback:()=>{},$:()=>null})
   const checked = {done:true}
