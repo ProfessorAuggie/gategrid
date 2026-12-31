@@ -79,7 +79,15 @@ function readStudy(data) {
       if ([0, 1, 2].includes(step)) result.step[i + '-' + j] = step
       row.forEach((_, k) => {
         const item = key(i, j, k)
-        if (data[item] === true) result[item] = true
+        if (data[item] !== true) return
+        result[item] = true
+        if (data.reviews?.[item]) {
+          const review = readReview(data.reviews[item])
+          if (review) {
+            result.reviews ??= {}
+            result.reviews[item] = review
+          }
+        }
       })
     })
   })

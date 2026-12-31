@@ -61,7 +61,7 @@ function installedNavigation() {
   $('#appLaunch').hidden = true
   const back = $('#appBack')
   const destinations = {'setup':'plans','plan-request':'plans',path:'syllabus',plans:'home',
-    saved:'home',papers:'home',admin:'home'}
+    saved:'home',papers:'home',admin:'home',reviews:'progress'}
   const parent = destinations[page]
   back.hidden = !parent
   if (parent) {
@@ -207,6 +207,7 @@ function studyHome() {
       <div id="homeLead"></div>
       <div class="homeTools">${shortcuts.map(([path,symbol,name])=>`<a href="#${path}"><span>${icon(symbol)}</span>${name}</a>`).join('')}</div>
       <div class="homeSchedule">
+        <div id="reviewLink"></div>
         ${agenda?'<div id="pendingWork" hidden></div><section id="homeTasks"></section>':
         `<a class="homePlan" href="${timetable?.href || '#plans'}">${planArt('structured')}<span><b>${timetable?timetable.detail:'Build a timetable'}</b><small>${timetable?'Manage your saved study plan':'Choose your study days and hours'}</small></span>${icon('next')}</a>`}
       </div>
@@ -222,5 +223,6 @@ function studyHome() {
     </div></section>`
   updateHomeLead()
   refreshHomeStreak()
+  refreshReviewLink()
   if (agenda) homeTasks()
 }

@@ -48,7 +48,7 @@ function calendar(){
    <button class="ghost" id="calendarMode" aria-controls="dates"></button>
  </div>
  <div class="dates" id="dates"></div>
- <div class="legend row">${['Study','Revision','Test'].map(t=>'<span class="row"><i class="'+t+'"></i>'+t+'</span>').join('')}</div>
+ <div class="legend row">${['Study','Revision','Test'].map(t=>'<span class="row"><i class="'+t+'"></i>'+t+'</span>').join('')}<span class="row" id="reviewKey" hidden><i></i>Spaced review</span></div>
  <div class="row jumps"><button onclick="pick(${first})">First day</button><button onclick="jumpOpen()">Next unfinished day</button><button onclick="pick(${last})">Last day</button></div>
  <div class="taskProgress"></div>
  <button class="remindCalendar" onclick="reminderPanel()">${icon('bell')} Study reminders ${icon('next')}</button>
@@ -123,6 +123,9 @@ function dateStatus(day,tasks,today){
  const dots=done?'✓':kinds.map(t=>'<i class="'+t+'"></i>').join('')
  return {done,pending,label,dots}
 }
+function reviewCountLabel(n){
+ return n?' · '+n+' spaced review'+(Number(n)===1?'':'s'):''
+}
 function pick(d){
  const previousMonth=month
  const keepFocus=document.activeElement?.closest('#dates')
@@ -137,10 +140,13 @@ function pick(d){
  let cells=[1,2,3,4,5,6,0].map(n=>'<b>'+weekdays[n]+'</b>').join('')
  if(!weekly)cells+='<span></span>'.repeat((new Date(month).getUTCDay()+6)%7)
  const today=todayUTC()
+ const queue=reviewQueue(today),reviews=reviewCalendar(queue)
+ $('#reviewKey').hidden=!reviews.size
  for(let day=from;day<to;day+=dayMs){
   const tasks=agenda.get(day)||[]
   const status=dateStatus(day,tasks,today)
-  cells+=`<button class="${tasks.length?'busy':''}${status.done?' doneDate':''}${status.pending?' pendingDate':''}" ${day===today?'aria-current="date"':''} aria-pressed="${d===day}" aria-label="${status.label}" onclick="pick(${day})"><span>${new Date(day).getUTCDate()}</span><span class="dots">${status.dots}</span></button>`
+  const count=reviews.get(day)?.length || 0
+  cells+=`<button ${count?'data-reviews="'+count+'"':''} class="${tasks.length?'busy':''}${status.done?' doneDate':''}${status.pending?' pendingDate':''}" ${day===today?'aria-current="date"':''} aria-pressed="${d===day}" aria-label="${status.label}${reviewCountLabel(count)}" onclick="pick(${day})"><span>${new Date(day).getUTCDate()}</span><span class="dots">${status.dots}</span></button>`
  }
  $('#dates').innerHTML=cells
  if(keepFocus)$('#dates [aria-pressed=true]').focus({preventScroll:true})
@@ -156,6 +162,7 @@ function pick(d){
  ${tasks?.length?'<p id="daySummary"></p>':''}</div>
  ${tasks?.length?'<div class="dayRing"><svg viewBox="0 0 56 56"><circle cx="28" cy="28" r="24"/><circle id="dayArc" pathLength="100" cx="28" cy="28" r="24" stroke-dasharray="100" transform="rotate(-90 28 28)"/></svg><b></b></div>':''}
  </div>
+ ${reviewDayLink(queue,reviews,d)}
  ${d>today&&tasks?.length?unlockNotice(d):''}
  ${tasks?.length? sessionRows(tasks).map((t,index)=>t.type==='Break'?
  `<div class="studyBreak"><div><time>${clockTime(t.startTime)} – ${clockTime(t.startTime+t.minutes)}</time>
@@ -194,7 +201,7 @@ function updateProgress(){
  current.classList.toggle('doneDate',status.done)
  current.classList.toggle('pendingDate',status.pending)
  current.querySelector('.dots').innerHTML=status.dots
- current.setAttribute('aria-label',status.label)
+ current.setAttribute('aria-label',status.label+reviewCountLabel(current.dataset.reviews))
  return finished
 }
 function toggleTask(id,value,box,afterSave=null){

@@ -42,7 +42,10 @@ function recordTopic(box,i,j,k) {
     box.disabled = true
     return false
   }
-  if (!!state[id] !== box.checked) recordActivity(id,box.checked)
+  if (!!state[id] !== box.checked) {
+    recordActivity(id,box.checked)
+    scheduleTopic(id,box.checked)
+  }
   state[id] = box.checked
   state.last = i
   return true
@@ -112,7 +115,12 @@ function watchStudyDay() {
     timer = setTimeout(refreshDay,midnight.getTime()-now.getTime()+50)
     if (day === todayUTC()) return
     day = todayUTC()
+    if (page==='reviews') {
+      if (modal.open && $('#reviewDialog')) modal.close()
+      reviewsPage()
+    }
     if (page==='progress') {
+      refreshReviewLink()
       refreshActivity()
       if ($('#dashboardPlan')) refreshDashboardPlan()
     }

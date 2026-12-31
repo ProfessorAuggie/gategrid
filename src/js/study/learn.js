@@ -98,6 +98,7 @@ function courseStatus(i){
 }
 function learned(box,i,j,k){
  if(!recordTopic(box,i,j,k))return
+ reviewHint(box,key(i,j,k))
  saveStudy()
  $('.course [aria-current] b').textContent=finished(i,j)?'✓':j+1
  courseStatus(i)

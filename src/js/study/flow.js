@@ -146,6 +146,7 @@ function flowPage(i){
   if(practice)content.querySelector('.recall').scrollIntoView({block:'nearest'})
   $('#topicDone').onchange=e=>{
    if(!recordTopic(e.target,i,c.j,c.k))return
+   reviewHint(e.target,key(i,c.j,c.k))
    saveStudy()
    refresh()
   }

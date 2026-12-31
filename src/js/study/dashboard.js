@@ -1,4 +1,4 @@
-// The checklist, calendar and quizzes remain the only sources of progress.
+// Review rounds count toward activity without increasing syllabus coverage.
 function studySummary() {
   const rows = subjects.map((_, i) => {
     const complete = done(i)
@@ -94,6 +94,7 @@ function progressDashboard() {
         </div>
       </div>
       <div id="pendingWork" aria-live="polite" hidden></div>
+      <div id="reviewLink"></div>
       <section id="activityCard" aria-labelledby="activityTitle"></section>
       <section id="studyTimeCard" aria-labelledby="studyTimeTitle"></section>
       <div class="progressCharts">
@@ -145,6 +146,7 @@ function progressDashboard() {
 
 // Update the rows in place so dialogs keep their opener and filters survive edits.
 function updateDashboard() {
+  refreshReviewLink()
   refreshActivity()
   const {rows,topics,subjectsDone,quizzes,correct} = studySummary()
   const filter = $('#progressFilter').value

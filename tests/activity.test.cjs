@@ -17,7 +17,7 @@ function setup() {
   const api = loadScripts([
     'content/subjects','content/syllabus','content/schedules','content/curated',
     'study/library','study/activity','planner/templates','planner/calendar','planner/schedule',
-    'planner/weekly','planner/study-days','progress'
+    'planner/weekly','planner/reviews','planner/study-days','progress'
   ],`recordTopic,quiz,readActivity,readStudy,readProgress,readGuestStudy,saveStudy,activitySummary,
     activityRestDays,preserveRestDays,describeActivity,iso,
     setDay:day=>{todayUTC=()=>day},

@@ -32,7 +32,7 @@ function timeExplanation() {
   show('Study time','What counts as focus time?',`<p>Only the time your focus timer runs counts, whether you start it from a task or study independently. The timer keeps running in the background until its deadline.</p>
     <p>Pauses and breaks are excluded. Resetting or switching tasks keeps the time you already spent. Sessions that cross midnight split between your local dates.</p>
     <p>Planned time comes from the study blocks on your current timetable, excluding gaps and breaks. Editing the timetable can change these targets. Weekly totals cover Monday to Sunday.</p>
-    <p>The timer measures time only. Check off completed tasks and topics or finish a quiz to update your streak.</p>`)
+    <p>The timer measures time only. Check off a task or topic, finish a quiz or complete a review to update your streak.</p>`)
 }
 
 function initStudyTime(planDays) {

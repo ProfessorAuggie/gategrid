@@ -81,7 +81,7 @@ function route() {
   const [name, plan] = location.hash.slice(1).split('/')
   if (appView() && (!name || name==='home')) page = 'home'
   else if (name === 'setup' && Object.hasOwn(plans, plan)) page = 'setup'
-  else if (Object.hasOwn(libraryTitles, name) || ['calendar','progress','admin','plan-request'].includes(name)) page = name
+  else if (Object.hasOwn(libraryTitles, name) || ['calendar','progress','reviews','admin','plan-request'].includes(name)) page = name
   else if (name === 'path' || /^(lesson|flow)-/.test(name)) page = 'path'
   else page = 'plans'
   search.value = filter.value = ''
@@ -113,6 +113,7 @@ function render() {
   if (page === 'setup') return setup(location.hash.split('/')[1])
   if (page === 'calendar') return calendar()
   if (page === 'progress') return progressDashboard()
+  if (page === 'reviews') return reviewsPage()
   if (page === 'admin') return adminPortal()
   if (page === 'plan-request') return paidGate(location.hash==='#plan-request/revision' ? 'revision' : 'original')
 

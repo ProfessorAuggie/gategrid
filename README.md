@@ -34,11 +34,19 @@ Daily hours include ten-minute breaks between focus blocks. The planner keeps fu
 
 ## Study activity and streaks
 
-[Progress](https://gategrid.vercel.app/#progress) shows the current streak, personal best and number of active days. Select a square on the heatmap for the day's task, topic and quiz totals. Use the arrows to browse days or weeks and **Today** to return. The installed app’s Home screen links directly to this chart.
+[Progress](https://gategrid.vercel.app/#progress) shows the current streak, personal best and number of active days. Select a square on the heatmap for the day's task, topic, quiz and review totals. Use the arrows to browse days or weeks and **Today** to return. The installed app’s Home screen links directly to this chart.
 
-A day counts when a student checks off a task or topic, or finishes a quiz. Retaking a quiz on the same day counts once per subject. Undoing a check that day removes it. Catching up counts on the local completion date. Planned breaks and days off preserve the streak without increasing it unless the student studies. Missing an available day resets the streak at local midnight. With no timetable, every day is available.
+A day counts when a student checks off a task or topic, finishes a quiz or completes a scheduled review. Retaking a quiz on the same day counts once per subject. Undoing a check that day removes it. Catching up counts on the local completion date. Planned breaks and days off preserve the streak without increasing it unless the student studies. Missing an available day resets the streak at local midnight. With no timetable, every day is available.
 
 Activity starts with the first tracked completion. Older checkmarks and scores have no timestamps. Daily totals and recent check identifiers use the existing guest storage or signed-in progress record. Changing the timetable preserves past rest days.
+
+## Spaced revision
+
+Open [Spaced revision](https://gategrid.vercel.app/#reviews) from **Progress**, **Resources**, the installed app’s Home screen or the timetable. Checking off a syllabus topic schedules five short reviews, aiming for days 1, 3, 7, 15 and 30 after completion. Choose past topics to start tracking older checkmarks from today. Unchecking a topic removes its review schedule.
+
+Each round moves to the next available study day, respecting weekly changes, days off, breaks and the timetable end date. Without a timetable every day is available. A missed round stays due. Each topic allows one review per day, so later dates adjust after a late review. Dates outside the timetable show **TBD** until more study days are available. These are short checks to fit into existing study blocks. They add no timed events, calendar exports or push alerts.
+
+Select **Start review**, recall the topic, then check the lesson recap and mark it reviewed. Open **Reviewed** to undo a review on the same local day. Guests save review history in the current browser. Signed-in students sync it with their private progress.
 
 ## Actual study time
 

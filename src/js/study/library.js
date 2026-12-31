@@ -15,7 +15,8 @@ function saveSubjectProgress() {
  saveStudy()
  if (Object.hasOwn(libraryTitles,page)) showSubjects()
  else if (page==='progress') updateDashboard()
- else if (page==='path' || page==='home') render()
+ else if (page==='calendar' && $('#agenda')) pick(selected)
+ else if (page==='path' || page==='home' || page==='reviews') render()
 }
 function bookmark(i){
  state['b'+i]=!state['b'+i]
@@ -85,6 +86,7 @@ function statusBar(i){
 }
 function mark(box,i,j,k){
  if(!recordTopic(box,i,j,k))return
+ reviewHint(box,key(i,j,k))
  const group=box.closest('details')
  group.querySelector('summary span').textContent=group.querySelectorAll(':checked').length+' / '+outline[i][j].length
  statusBar(i)
