@@ -199,6 +199,42 @@ function paperLibrary(filters,offset) {
   refresh(offset)
 }
 
+function paperReading(q,action='check your answer') {
+  return `<div class="paperRead">
+        <div id="paperReader" hidden></div>
+        <div id="paperPrompt">
+          <div class="pageStamp" aria-hidden="true">Q${q.number}</div>
+          <h2>Read question ${q.number}</h2>
+          <p>Open ${q.page===q.lastPage?'page '+q.page:'pages '+q.page+'–'+q.lastPage} of the ${q.year} ${q.set} paper, then return here to ${action}.</p>
+          <a class="primary row" href="${q.paper}" rel="noopener noreferrer" target="_blank">Open official PDF ${icon('external')}</a>
+          <div class="paperLocal">
+            <input id="paperFile" type="file" accept="application/pdf,.pdf" hidden>
+            <button id="readPaper">${icon('book')} Open saved PDF</button>
+            <p>Read a downloaded copy here. It stays on your device.</p>
+            <p id="paperNotice" role="status"></p>
+          </div>
+        </div>
+      </div>`
+}
+
+function paperChoices(q) {
+  return q.type==='NAT' ? `<div class="paperNumeric">
+    <button type="button" id="paperSign" aria-label="Change sign">±</button>
+    <input aria-label="Numerical answer" inputmode="decimal" autocomplete="off" name="response" maxlength="20" placeholder="Enter a number" required></div>`
+    : `<div class="paperOptions">${[...'ABCD'].map(letter=>`<label>
+      <input type="${q.type==='MCQ'?'radio':'checkbox'}" name="response" value="${letter}"><span>${letter}</span>
+      </label>`).join('')}</div>`
+}
+
+function bindPaperSign(q,form) {
+  if (q.type==='NAT') $('#paperSign').onclick = ()=>{
+    const field = form.elements.response
+    field.value = field.value.startsWith('-') ? field.value.slice(1) : '-'+field.value.replace(/^\+/,'')
+    field.dispatchEvent(new Event('input',{bubbles:true}))
+    field.focus()
+  }
+}
+
 function paperPractice(q,filters,offset) {
   const list = matchingQuestions(filters,q.id)
   const position = list.indexOf(q)
@@ -221,21 +257,7 @@ function paperPractice(q,filters,offset) {
       <h1>${q.title}</h1><div>${subjects[q.i][0]} · ${lesson}</div>
     </div>
     <div class="paperDesk">
-      <div class="paperRead">
-        <div id="paperReader" hidden></div>
-        <div id="paperPrompt">
-          <div class="pageStamp" aria-hidden="true">Q${q.number}</div>
-          <h2>Read question ${q.number}</h2>
-          <p>Open ${q.page===q.lastPage?'page '+q.page:'pages '+q.page+'–'+q.lastPage} of the ${q.year} ${q.set} paper, then return here to check your answer.</p>
-          <a class="primary row" href="${q.paper}" rel="noopener noreferrer" target="_blank">Open official PDF ${icon('external')}</a>
-          <div class="paperLocal">
-            <input id="paperFile" type="file" accept="application/pdf,.pdf" hidden>
-            <button id="readPaper">${icon('book')} Open saved PDF</button>
-            <p>Read a downloaded copy here. It stays on your device.</p>
-            <p id="paperNotice" role="status"></p>
-          </div>
-        </div>
-      </div>
+      ${paperReading(q)}
       <div>
         <div id="paperAnswer"></div>
         <a class="paperLesson row" href="${url(q.i,q.j)}">${icon('book')} Review ${lesson} ${icon('arrow')}</a>
@@ -245,23 +267,14 @@ function paperPractice(q,filters,offset) {
   showPaperReader(q)
   const panel = $('#paperAnswer')
   const advance = `<a class="row primary" href="${href(next)}">${next?'Next question':'Back to results'} ${icon('arrow')}</a>`
-  const choices = q.type==='NAT' ? `<div class="paperNumeric">
-    <button type="button" id="paperSign" aria-label="Change sign">±</button>
-    <input aria-label="Numerical answer" inputmode="decimal" autocomplete="off" name="response" maxlength="20" placeholder="Enter a number" required></div>`
-    : `<div class="paperOptions">${[...'ABCD'].map(letter=>`<label>
-      <input type="${q.type==='MCQ'?'radio':'checkbox'}" name="response" value="${letter}"><span>${letter}</span>
-      </label>`).join('')}</div>`
+  const choices = paperChoices(q)
   function ask() {
     panel.innerHTML = `<form><h2>Your answer</h2><p>${q.type==='MCQ'?'Choose one option.':q.type==='MSQ'?'Select all correct options.':'Use the precision requested in the paper.'}</p>
       ${choices}<p role="alert"></p>
       <button type="submit" class="primary">Check answer ${icon('check')}</button>
       <a class="paperSkip" href="${href(next)}">${next?'Skip question':'Back to questions'}</a></form>`
     const form = panel.querySelector('form')
-    if (q.type==='NAT') $('#paperSign').onclick = ()=>{
-      const field = form.elements.response
-      field.value = field.value.startsWith('-') ? field.value.slice(1) : '-'+field.value.replace(/^\+/,'')
-      field.focus()
-    }
+    bindPaperSign(q,form)
     form.onsubmit = e=>{
       e.preventDefault()
       const value = paperAnswer(q,new FormData(form).getAll('response').join(''))

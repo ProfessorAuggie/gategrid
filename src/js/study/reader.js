@@ -5,7 +5,7 @@ function closePaperReader() {
   localPaper = null
 }
 
-function showPaperReader(q) {
+function showPaperReader(q,prepare=false) {
   const reader = $('#paperReader'), prompt = $('#paperPrompt'), notice = $('#paperNotice')
   const file = $('#paperFile'), button = $('#readPaper')
   const title = q.year+' '+q.set
@@ -20,6 +20,11 @@ function showPaperReader(q) {
   const unavailable = 'Couldn’t load the reader. Check your connection or use the official PDF link.'
   async function display(pdf) {
     if (!reader.isConnected) return
+    if (prepare) {
+      notice.textContent = title+' is ready. The PDF will open with your exam.'
+      button.innerHTML = icon('check')+' Paper loaded'
+      return
+    }
     prompt.hidden = true
     reader.hidden = false
     reader.innerHTML = `<div class="paperBar">

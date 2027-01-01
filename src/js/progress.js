@@ -91,6 +91,10 @@ function readStudy(data) {
       })
     })
   })
+  if (data.mocks) {
+    const mocks = readMocks(data.mocks)
+    if (mocks) result.mocks = mocks
+  }
   if (data.pastAnswers) {
     const answers = readPaperAnswers(data.pastAnswers)
     if (answers) result.pastAnswers = answers

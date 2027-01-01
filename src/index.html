@@ -67,6 +67,7 @@ document.documentElement.dataset.theme=preferences.gategridTheme||(matchMedia('(
 <link rel="stylesheet" href="styles/reviews.css">
 <link rel="stylesheet" href="styles/report.css">
 <link rel="stylesheet" href="styles/papers.css">
+<link rel="stylesheet" href="styles/mocks.css">
 <link rel="stylesheet" href="styles/daily.css">
 </head>
 <body>
@@ -91,6 +92,7 @@ document.documentElement.dataset.theme=preferences.gategridTheme||(matchMedia('(
           <a href="#reviews" data-icon="layers">Spaced revision</a>
           <a href="#practice" data-icon="Practice">Practice quizzes</a>
           <a href="#papers" data-icon="layers">Past papers</a>
+          <a href="#mocks" data-icon="timer">Mock exams</a>
           <a href="#saved" data-icon="Bookmarks">Saved subjects</a>
           <button class="installAction" onclick="installApp()">Download app</button>
           <button class="alertsAction" onclick="reminderPanel()">Study reminders</button>
@@ -137,6 +139,7 @@ document.documentElement.dataset.theme=preferences.gategridTheme||(matchMedia('(
   </svg>
 </section>
 <main class="wrap">
+<a href="#mocks/run" id="resumeMock" class="row" hidden></a>
 <section id="hero">
 <div class="copy">
 <h1>GATE <span>CSE<svg viewBox="0 0 120 9" aria-hidden="true"><path d="M1 7Q40 -3 117 4Q122 6 115 7Q59 4 3 9Z"/></svg></span></h1>
@@ -146,7 +149,10 @@ document.documentElement.dataset.theme=preferences.gategridTheme||(matchMedia('(
 <a class="row" id="syllabusProgress" href="#progress"></a>
 </section>
 <div id="learn"></div>
-<a id="paperShortcut" href="#papers" hidden></a>
+<div class="practiceLinks" hidden>
+  <a id="paperShortcut" href="#papers"></a>
+  <a id="mockShortcut" href="#mocks"><div class="tile"></div><div><b>Timed mock exams</b><small>65 questions · 180 minutes · 100 marks</small></div><span class="row">Choose paper</span></a>
+</div>
 <div class="toolbar"><h2></h2><div class="tools">
 <label class="search"><input type="search" placeholder="Find a topic" aria-label="Search subjects or topics"><kbd>/</kbd></label>
 <label class="filter"><select aria-label="Filter by progress"><option value="">Filter</option><option>Not started</option><option>In progress</option><option>Completed</option></select></label>
@@ -182,6 +188,8 @@ document.documentElement.dataset.theme=preferences.gategridTheme||(matchMedia('(
 <script src="js/study/library.js"></script>
 <script src="js/study/papers.js"></script>
 <script src="js/study/reader.js"></script>
+<script src="js/study/mock-exam.js"></script>
+<script src="js/study/mocks.js"></script>
 <script src="js/study/charts.js"></script>
 <script src="js/study/activity.js"></script>
 <script src="js/study/time-chart.js"></script>

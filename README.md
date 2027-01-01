@@ -90,6 +90,16 @@ Open [Past papers](https://gategrid.vercel.app/#papers) from Practice or Resourc
 
 Check a single choice, an exact selection of options or a number in the official inclusive range. The result links to the corresponding key and lesson. Accuracy uses your latest answer per attempted question. A retry replaces that result. Each question counts toward the activity streak once per local day, separately from the short quizzes. Guests save answers in this browser. Signed-in students use the existing private progress record.
 
+## Timed mock exams
+
+Open [Mock exams](https://gategrid.vercel.app/#mocks) from Practice, Resources, Progress or a timetable mock. Choose one of six GATE CSE papers and open the official PDF in a separate tab or load a downloaded copy on your device before starting. The question numbers match the paper. Reopen the file after reloading the browser.
+
+The exam has 65 questions, 100 marks and a continuous 180-minute timer. Every selection saves automatically. Use the question palette to jump between sections, flag questions or clear an answer. Submission grades all saved answers, including flagged ones. The timer keeps running away from the exam. If the app is closed at the deadline, GateGrid grades the saved attempt on the next visit.
+
+[Official marking rules](https://gate2027.iitm.ac.in/question_paper_pattern) give full marks for correct responses. A wrong MCQ loses one third of its marks. MSQs require the exact set. Numerical answers use the key’s inclusive interval. Wrong MSQs, wrong numerical answers and blanks score zero. GateGrid calculates in integer thirds and rounds the displayed marks to two decimal places.
+
+One attempt can run at a time. Review the last 12 submissions including flags, section scores, deductions and answer keys. A retake starts blank. Mock answers count toward daily question activity and stay separate from untimed scores. Guests save in this browser. Signed-in students sync with the same private progress record. The timer uses the device clock and is designed for self-study.
+
 ## Install and study offline
 
 Open [GateGrid](https://gategrid.vercel.app/) over HTTPS and choose **Download app** on the home page or under Resources. Follow the browser prompt. On iPhone and iPad, use Safari → Share → Add to Home Screen. The installed app opens on Home. It shows the current or next study block, pending tasks and today’s checklist. Without a timetable it suggests the next lesson. Use the bottom tabs on a phone and the Plans shortcut to change the schedule. On supported systems, long-press the app icon for timetable, focus, quiz and progress shortcuts.

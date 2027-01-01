@@ -47,8 +47,9 @@ test('Google sign-in uses the Supabase provider and returns to the chosen plan o
   assert.equal(exchanges,1)
 })
 
-test('Google returns students to a local question or filtered list',async()=>{
-  for (const hash of ['#papers/2025-2-32','#papers/list?subject=0&topic=03&search=two+coins','#papers/2026-1-19?year=2026&set=CS1']) {
+test('Google returns students to local practice and mock exam routes',async()=>{
+  for (const hash of ['#papers/2025-2-32','#papers/list?subject=0&topic=03&search=two+coins','#papers/2026-1-19?year=2026&set=CS1',
+    '#mocks','#mocks/run','#mocks/result-1798111111111','#mocks/review-1798111111111']) {
     const f = fixture(hash)
     await f.signInWithGoogle({signInWithOAuth:async()=>({})})
     assert.equal(f.takeGoogleReturn(),hash)
@@ -69,7 +70,7 @@ test('Google cancellation and failed starts clear the pending sign-in and preser
 
 test('invalid destinations are ignored and email recovery keeps its password reset flow', async () => {
   const auth = {signInWithOAuth:async()=>({}), exchangeCodeForSession:async()=>({data:{session:{},redirectType:'recovery'}})}
-  for (const hash of ['https://example.com','//example.com','#setup/constructor','#setup/revision?x=1','#papers/https://example.com']) {
+  for (const hash of ['https://example.com','//example.com','#setup/constructor','#setup/revision?x=1','#papers/https://example.com','#mocks/https://example.com']) {
     const f = fixture(hash)
     await f.signInWithGoogle(auth)
     assert.equal(f.takeGoogleReturn(),null)

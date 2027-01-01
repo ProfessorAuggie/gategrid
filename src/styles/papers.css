@@ -91,7 +91,7 @@
 .paperOptions span {display:grid;place-items:center;height:56px;font-size:19px;font-weight:650;border:1px solid var(--border);border-radius:10px}
 .paperOptions label:hover span {background:var(--accent)}
 .paperOptions input:focus-visible+span {outline:3px solid var(--brand);outline-offset:3px}
-.paperOptions input:checked+span {color:var(--action);background:var(--brand);border-color:var(--brand)}
+.paperOptions input:checked+span {text-decoration:none;color:var(--action);background:var(--brand);border-color:var(--brand)}
 .paperNumeric {margin-top:18px;height:50px;padding:0 12px 0 0;overflow:hidden;font-size:17px}
 #paperSign {background:var(--pale);height:100%;padding:0 14px;font-size:21px}
 .paperSkip {display:flex;align-items:center;margin:8px auto -8px;font-size:14px;color:var(--body)}

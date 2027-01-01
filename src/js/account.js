@@ -262,7 +262,7 @@ function switchStudent() {
 function offerImport() {
   return new Promise(resolve => {
     show('New account', 'Bring your study progress?',
-      '<div class="accountPanel"><p>This browser has guest progress. Copy its timetables, completed topics, review dates, quiz scores, past-paper answers, study activity, focus time, dashboard goals and bookmarks only if they belong to you. The guest copy will stay here.</p>' +
+      '<div class="accountPanel"><p>This browser has guest progress. Copy its timetables, completed topics, review dates, quiz scores, past-paper answers, mock exams, study activity, focus time, dashboard goals and bookmarks only if they belong to you. The guest copy will stay here.</p>' +
       '<strong id="importEmail"></strong><button class="primary" id="copyGuest">Copy to my account</button>' +
       '<button class="ghost" id="skipGuest">Start fresh</button></div>')
     $('#importEmail').textContent = accountUser.email
@@ -316,6 +316,7 @@ function openPlanner() {
   initFocus()
   watchPaidPlans()
   watchStudyDay()
+  watchMockClock()
   watchOrderNotices()
   if (canPlan() && !profile.preview) syncReminders()
   window.onhashchange = () => { modal.close(); route() }

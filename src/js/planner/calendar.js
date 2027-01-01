@@ -104,6 +104,7 @@ function resources(t){
  const quizIds=[...new Set(t.refs?.map(([i])=>i) || (t.type==='Test'&&t.subject!==undefined?[t.subject]:[]))]
  for(const i of quizIds)links.push(`<button onclick="quiz(${i})">${quizIds.length>1?subjects[i][0]+' quiz':'Subject quiz'}</button>`)
  if(t.id.endsWith('-test')&&!quizIds.length)links.push('<a href="#practice">Subject quizzes</a>')
+ if(t.id.endsWith('-mock') || t.papers)links.push('<a href="#mocks">Mock exams</a>')
  if(t.papers||t.type==='Test')links.push('<a href="#papers">Past papers</a>')
  return links.length ? '<div class="taskLinks">'+links.join('')+'</div>' : ''
 }

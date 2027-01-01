@@ -96,6 +96,10 @@ function progressDashboard() {
       <div id="pendingWork" aria-live="polite" hidden></div>
       <div class="progressReports">
         <div id="reviewLink"></div>
+        <a class="reviewLink" href="#mocks" id="mockLink">
+          <span class="revIcon">${icon('timer')}</span>
+          <span><strong>Mock exams</strong><small>${mockSummary()}</small></span>${icon('next')}
+        </a>
         <a class="reviewLink" href="#weekly" id="weeklyLink">
           <span class="revIcon">${icon('chart')}</span>
           <span><strong>Weekly report</strong><small>Hours, tasks, quiz results and next steps</small></span>
