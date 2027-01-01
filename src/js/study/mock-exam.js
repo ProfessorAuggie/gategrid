@@ -18,11 +18,31 @@ function mockRemaining(attempt,now=Date.now()) {
 
 function newMock(code,now=Date.now()) {
   if (!mockPapers.has(code)) return
-  return {code,started:now,current:1,visited:[1],flags:[],answers:{}}
+  return {code,started:now,current:1,visited:[1],flags:[],answers:{},checkpoints:[]}
 }
 
-// Only store responses and navigation. Deadlines and marks always come from
-// the fixed duration and the verified key, including after an account import.
+// Record the answer count just before each hour boundary. Between edits the
+// count cannot change, so no extra saves or background timers are needed.
+const mockHour = 60*60*1000
+function captureMockPace(attempt,now) {
+  if (!attempt.checkpoints) return
+  const elapsed = now-attempt.started
+  while (attempt.checkpoints.length<2 && elapsed>=(attempt.checkpoints.length+1)*mockHour) {
+    attempt.checkpoints.push(Object.keys(attempt.answers).length)
+  }
+}
+
+// Old attempts lack hourly snapshots. Never reconstruct them from the final
+// answers. Ignore malformed snapshots without discarding an otherwise valid exam.
+function mockPaceFields(raw,end,finished) {
+  const points = raw.checkpoints
+  const elapsed = Math.min(2,Math.floor((end-raw.started)/mockHour))
+  if (!Array.isArray(points) || points.length>elapsed || finished && points.length!==elapsed ||
+      !points.every(n=>Number.isInteger(n) && n>=0 && n<=65)) return {}
+  return {checkpoints:points.slice()}
+}
+
+// Deadlines and marks always come from the fixed duration and verified key.
 function readMockAttempt(raw,finished,now) {
   const questions = mockPapers.get(raw?.code)
   if (!questions || !Number.isSafeInteger(raw.started) || raw.started<1 || raw.started>now ||
@@ -38,13 +58,15 @@ function readMockAttempt(raw,finished,now) {
   if (finished) {
     if (!Number.isSafeInteger(raw.finished) || raw.finished<raw.started ||
         raw.finished>Math.min(now,raw.started+mockDuration)) return
-    return {code:attempt.code,started:attempt.started,finished:raw.finished,answers:attempt.answers,flags:attempt.flags}
+    return {code:attempt.code,started:attempt.started,finished:raw.finished,answers:attempt.answers,flags:attempt.flags,
+      ...mockPaceFields(raw,raw.finished,true)}
   }
   if (raw.finished!=null) return
   if (valid(raw.current)) attempt.current = raw.current
   attempt.visited = [...new Set([1,attempt.current,...numbers(raw.visited),...attempt.flags,
     ...Object.keys(attempt.answers).map(Number)])]
-  return attempt
+  delete attempt.checkpoints
+  return {...attempt,...mockPaceFields(raw,now,false)}
 }
 
 function readMocks(raw,now=Date.now()) {
@@ -74,6 +96,7 @@ function editMock(attempt,action,value,now=Date.now()) {
     if (attempt.flags.includes(number)) attempt.flags = attempt.flags.filter(n=>n!==number)
     else attempt.flags.push(number)
   } else if (action==='answer') {
+    captureMockPace(attempt,now)
     const answer = paperAnswer(questions[number-1],value)
     if (answer) attempt.answers[number] = answer
     else delete attempt.answers[number]
@@ -85,7 +108,8 @@ function submitMock(mocks,now=Date.now()) {
   if (!mocks?.active) return
   const {code,started,flags,answers} = mocks.active
   const finished = Math.max(started,Math.min(started+mockDuration,now))
-  const result = {code,started,finished,flags:flags.slice(),answers:{...answers}}
+  captureMockPace(mocks.active,finished)
+  const result = {code,started,finished,flags:flags.slice(),answers:{...answers},...mockPaceFields(mocks.active,finished,true)}
   delete mocks.active
   mocks.history = [result,...mocks.history].slice(0,mockHistoryLimit)
   return result

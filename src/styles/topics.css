@@ -4,7 +4,6 @@
 .level-steady {--level:var(--mint);--tint:var(--aqua)}
 .level-early {--level:var(--brand);--tint:var(--accent)}
 .level-fresh {--level:var(--quiet);--tint:var(--pale)}
-#topicLink {grid-column:1/-1}
 #topicLink .revIcon {color:var(--brand);background:var(--accent)}
 .miniTopics {height:32px;display:flex;align-items:end;gap:4px}
 .miniTopics i {width:7px;border-radius:3px;background:var(--level)}

@@ -100,6 +100,14 @@ The exam has 65 questions, 100 marks and a continuous 180-minute timer. Every se
 
 One attempt can run at a time. Review the last 12 submissions including flags, section scores, deductions and answer keys. A retake starts blank. Mock answers count toward daily question activity and stay separate from untimed scores. Guests save in this browser. Signed-in students sync with the same private progress record. The timer uses the device clock and is designed for self-study.
 
+## Exam readiness
+
+Open [Exam readiness](https://gategrid.vercel.app/#readiness) from Progress, Mock exams or an individual result. Switch between score, accuracy and pace, then select a point or use the arrow keys to inspect a submission. Review missed answers or start the suggested topic drill. The chart includes short attempts and retakes. An active mock appears only after submission.
+
+The three-paper comparison takes the latest submission with at least 33 answers on each of the three most recent qualifying papers. The threshold is a practice guideline. The report shows how many papers qualify toward a comparison and makes no rank prediction. Each score has equal weight. Score change compares the first and last papers in the sample. Accuracy divides all correct answers by all questions answered. Pace divides total elapsed time by the same answer count, including time away and review time. Missing measurements appear as dashes.
+
+New mocks save answer counts at 60 and 120 minutes when the exam lasts that long. Clearing answers can reduce the count. Older attempts retain their overall pace without estimated hourly counts. The report uses the existing progress record and stores no separate score history.
+
 ## Mistake notebook
 
 Open [Mistake notebook](https://gategrid.vercel.app/#mistakes) from Practice, Resources or Progress. Missed quiz, topic drill and past-paper questions appear as soon as you answer. Mocks contribute only after submission. Skipped questions stay out. Filter by subject or source, then choose **Retry** to answer from memory or **Explanation** to review your answer. The six papers have independent GateGrid study notes alongside links to the official keys.

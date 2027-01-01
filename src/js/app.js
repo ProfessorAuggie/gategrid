@@ -81,7 +81,7 @@ function route() {
   const [name, plan] = location.hash.slice(1).split('/')
   if (name==='home' || appView() && !name) page = 'home'
   else if (name === 'setup' && Object.hasOwn(plans, plan)) page = 'setup'
-  else if (Object.hasOwn(libraryTitles, name) || ['calendar','progress','reviews','weekly','topics','papers','mocks','mistakes','admin','plan-request'].includes(name)) page = name
+  else if (Object.hasOwn(libraryTitles, name) || ['calendar','progress','reviews','weekly','topics','readiness','papers','mocks','mistakes','admin','plan-request'].includes(name)) page = name
   else if (name === 'path' || /^(lesson|flow)-/.test(name)) page = 'path'
   else page = 'plans'
   search.value = filter.value = ''
@@ -97,7 +97,7 @@ function render() {
   $('.practiceLinks').hidden = page !== 'practice'
   mockBanner()
   if (appView()) installedNavigation()
-  const active = ['setup','plan-request'].includes(page) ? 'plans' : ['weekly','topics'].includes(page)?'progress':page
+  const active = ['setup','plan-request'].includes(page) ? 'plans' : ['weekly','topics','readiness'].includes(page)?'progress':page
   document.querySelectorAll('#primaryNav a,#quickNav a').forEach(a => {
     const current = ['papers','mocks','mistakes'].includes(active) && quickNav.contains(a) ? 'practice' : active
     if (a.getAttribute('href') === '#' + current) a.setAttribute('aria-current', 'page')
@@ -119,6 +119,7 @@ function render() {
   if (page === 'calendar') return calendar()
   if (page === 'progress') return progressDashboard()
   if (page === 'topics') return topicsPage()
+  if (page === 'readiness') return readinessPage()
   if (page === 'reviews') return reviewsPage()
   if (page === 'weekly') return weeklyPage()
   if (page === 'papers') return papersPage()
@@ -168,6 +169,7 @@ modal.addEventListener('click',e=>{
  if(e.target.closest('a[href^="#"]'))modal.close()
 })
 search.oninput=filter.onchange=render
+window.addEventListener('resize',revealReadyPoint)
 window.onkeydown=e=>{
  if(e.key==='/'&&!modal.open&&!$('.toolbar').hidden&&!$('.tools').hidden&&document.activeElement!==search){e.preventDefault();search.focus()}
 }

@@ -1,0 +1,166 @@
+/* A completed mock is the unit of comparison throughout this report. */
+.mockHeadline,.readyHeading,.readyChartHeading,.readyPicker,.readyLinks,.readyKey,.readyWaiting,.readySteps {
+  display:flex;align-items:center;justify-content:space-between;gap:12px
+}
+.mockHeadline a,.readyLinks {font-size:14px}
+.mockHeadline a {min-height:40px}
+.mockHeadline+.mockSetup {margin-top:12px}
+#readinessLink .revIcon {background:var(--aqua);color:var(--mint)}
+#readiness {--inset:clamp(18px,2.1vw,26px);max-width:1060px;margin:22px auto 0;font-variant-numeric:tabular-nums}
+#readiness .paperTop {margin-bottom:11px}
+.readyHeading {margin-bottom:21px}
+.readyHeading h1 {font:640 clamp(34px,4vw,46px)/1.12 var(--serif);letter-spacing:-.05em}
+#readiness h2 {font-size:21px;line-height:1.25;letter-spacing:-.034em}
+#readiness p {font-size:14px}
+.readyEmpty,.readyTotals,.readyWaiting {border-radius:18px}
+.readyEmpty,.readyTotals {background:var(--accent)}
+.readyEmpty {text-align:center;padding:clamp(24px,4vw,46px) 20px}
+.readyEmpty img {max-width:62%;height:auto;margin-bottom:13px}
+#readiness .readyEmpty h2 {font-size:clamp(23px,3vw,30px)}
+.readyEmpty p {max-width:435px;margin:10px auto 0}
+.readyEmpty a {width:fit-content;margin:21px auto}
+#readiness .readyEmpty p:last-child {font-size:13px;max-width:340px}
+.readyWaiting {justify-content:flex-start;background:var(--aqua);padding:20px var(--inset);gap:25px}
+#readiness .readyWaiting h2 {font-size:18px}
+.readyWaiting p {margin-top:4px}
+.readySteps {gap:5px}
+.readySteps span {display:grid;place-items:center;width:36px;height:38px;border:1px dashed var(--mint);border-radius:8px;color:var(--mint);font-weight:700}
+.readySteps .met {background:var(--mint);color:var(--surface);border-style:solid}
+.readyTotals {padding:20px var(--inset);background:var(--accent) url('../assets/exam-clock.svg') right 24px center / 129px auto no-repeat;padding-right:175px}
+.readyKicker,#readyCaption>span,#readyAdvice>div {
+  color:var(--brand);font-size:12px;font-weight:750;letter-spacing:.07em;text-transform:uppercase
+}
+.readyMetrics {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.readyMetrics span {display:block;font-size:14px;font-weight:540;color:var(--body)}
+.readyMetrics b {display:block;font-size:clamp(24px,2.5vw,32px);line-height:1.2;letter-spacing:-.046em;margin-top:5px}
+.readyMetrics small {display:inline;font-size:13px;margin:0;font-weight:550;color:var(--body)}
+.readyTotals .readyMetrics {grid-template-columns:repeat(4,minmax(0,1fr));margin:12px 0}
+.readyTotals .readyMetrics div+div {border-left:1px solid color-mix(in srgb,var(--brand) 18%,transparent);padding-left:clamp(15px,2.4vw,32px)}
+#readiness .readyTotals p {font-size:13px}
+.readyGrid {display:grid;grid-template-columns:minmax(0,1.45fr) minmax(340px,1fr);gap:16px;margin-top:17px}
+.readyGrid>section {min-width:0;background:var(--surface);padding:var(--inset);border-radius:17px;border:1px solid var(--rule);box-shadow:var(--shadow)}
+.readyTabs {display:flex;gap:3px;padding:4px;background:var(--pale);border-radius:10px}
+.readyTabs button {justify-content:center;border-radius:7px;min-height:33px;font-size:13px;color:var(--body);padding:0 11px}
+.readyTabs button[aria-pressed=true] {background:var(--surface);box-shadow:0 1px 4px #13263e18;color:var(--brand)}
+#readyPlot {--series:var(--brand);--plotHeight:158px;--headroom:30px}
+#readyPlot[data-unit=accuracy] {--series:var(--mint)}
+#readyPlot[data-unit=pace] {--series:light-dark(#aa5718,#ffb478)}
+.readyAxis {font-size:13px;color:var(--body);margin:10px 0 -3px}
+.readyFigure {display:flex;gap:7px;align-items:flex-start}
+.readyTicks {position:relative;margin-top:var(--headroom);height:var(--plotHeight);flex:0 0 35px;font-size:12px;color:var(--quiet)}
+.readyTicks span {position:absolute;right:0;transform:translateY(-50%)}
+#readyScroll {flex:1;min-width:0;overflow-x:auto;scrollbar-width:thin;padding:var(--headroom) 7px 36px}
+.readyPlotArea {position:relative;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);height:var(--plotHeight)}
+.readyRule {position:absolute;inset-inline:0;border-top:1px dashed var(--border)}
+.readyPlotArea>svg {position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.readyLine {stroke:var(--series);stroke-width:2.6;stroke-linejoin:round;stroke-linecap:round;fill:none}
+.readyPoint {position:relative;justify-content:center;color:var(--body);font-size:12px;border-radius:5px}
+.readyPoint span {position:absolute;left:50%;transform:translateX(-50%);white-space:nowrap}
+.readyIndex {top:calc(100% + 10px);font-weight:550;padding:1px 4px}
+.readyMark {width:12px;height:12px;background:var(--surface);border:2.5px solid var(--series);border-radius:50%;top:var(--point);margin-top:-6px}
+.noPoint .readyMark {border:2px dashed var(--quiet)}
+.readyPoint[aria-pressed=true],.readyPoint:hover,.readyPoint:focus-visible {z-index:1}
+.readyPoint[aria-pressed=true] .readyIndex {color:var(--series);background:var(--pale);font-weight:760;border-radius:5px}
+.readyPoint[aria-pressed=true] .readyMark {background:var(--series);box-shadow:0 0 0 5px color-mix(in srgb,var(--series) 18%,transparent)}
+.readyPoint.noPoint[aria-pressed=true] .readyMark {background:var(--surface)}
+.readyValue {visibility:hidden;bottom:calc(100% - var(--point) + 10px);background:var(--series);color:var(--action);font-weight:700;padding:1px 5px;border-radius:5px;line-height:1.4}
+.readyPoint[aria-pressed=true] .readyValue,.readyPoint:is(:hover,:focus-visible) .readyValue {visibility:visible}
+.readyPlotArea:has(.readyPoint:hover) .readyPoint:not(:hover) .readyValue {visibility:hidden}
+#readiness .readyHint {font-size:13px;color:var(--quiet);line-height:1.52;margin-top:8px}
+.readyAttempt {display:flex;flex-direction:column;gap:18px}
+.readyPicker time {color:var(--quiet);font-size:13px}
+.readyPicker h2 {margin:5px 0 2px}
+.readyPicker .row {gap:6px}
+.readyPicker .tool:disabled {opacity:.4;cursor:default;color:var(--quiet);background:none}
+#readyResult {display:flex;flex-direction:column;flex:1}
+#readyResult .readyMetrics {grid-template-columns:1fr 1fr 1.13fr}
+#readyResult .readyMetrics b {font-size:clamp(21px,2vw,26px)}
+#readyResult .mockStack {margin:19px 0 11px}
+.readyKey {gap:5px;color:var(--body);font-size:13px;flex-wrap:wrap;padding-bottom:18px}
+.readyKey span {display:flex;gap:6px;align-items:center}
+.readyKey span:before {content:"";background:var(--mint);height:8px;width:8px;border-radius:50%}
+.readyKey span:nth-child(2):before {background:#d87844}
+.readyKey span:nth-child(3):before {background:var(--border)}
+#readiness .readyPenalty {margin:-4px 0 17px;font-size:13px}
+.readyLinks {border-top:1px solid var(--rule);padding-top:10px;margin-top:auto;margin-bottom:-6px;flex-wrap:wrap}
+.readyLinks a {display:flex;align-items:center;min-height:38px}
+#readyClock h2 svg {color:var(--brand);width:21px;height:21px}
+#readyClock p {margin-top:5px}
+.readyCheckpoints {margin:13px 0;display:grid;gap:9px;font-size:14px}
+.readyCheckpoints div {display:grid;grid-template-columns:56px minmax(0,1fr) 26px;align-items:center;gap:10px}
+.readyCheckpoints span {font-size:13px;color:var(--body)}
+.readyCheckpoints b {text-align:right}
+.readyCheckpoints i {display:block;background:var(--pale);border-radius:7px;height:9px}
+.readyCheckpoints i i {background:var(--brand)}
+#readyAdvice {background:var(--aqua);border-color:transparent;box-shadow:none}
+#readyAdvice>div {color:var(--mint)}
+#readyAdvice h2 {margin:11px 0 6px}
+#readyAdvice a,#readyAdvice button {color:var(--mint);font-size:14px;margin-top:12px;min-height:40px}
+#readyAdvice a {width:fit-content}
+#readyAdvice button {border:1px solid var(--mint);background:transparent}
+#readyAdvice button:hover {background:var(--surface)}
+
+@media(max-width:1040px) {
+  .readyTotals {padding-right:145px;background-size:110px}
+  .readyTotals .readyMetrics div+div {padding-left:16px}
+  .readyGrid {grid-template-columns:minmax(0,1.2fr) minmax(325px,1fr)}
+  .readyTabs button {padding-inline:8px}
+  #readiness .readyChartHeading h2 {font-size:19px}
+}
+@media(max-width:890px) {
+  .readyGrid {gap:12px;grid-template-columns:1fr}
+  .readyTotals {padding-right:var(--inset);background-image:none}
+  .readyWaiting {gap:17px}
+  .readyKey,.readyLinks {justify-content:flex-start;gap:20px}
+  #readyResult .readyMetrics b {font-size:26px}
+  .readyAttempt {gap:14px}
+  #readyPlot {--plotHeight:145px}
+  .readyTabs button {padding-inline:13px}
+}
+@media(max-width:680px) {
+  .mockHeadline {align-items:flex-start;flex-direction:column;gap:1px}
+  #readiness {margin-top:13px}
+  #readiness .paperTop {margin-bottom:9px}
+  .readyHeading {margin-bottom:15px}
+  .readyHeading h1 {font-size:clamp(27px,7.2vw,35px)}
+  .readyHeading a {gap:6px;font-size:13px;padding-inline:11px;min-height:39px}
+  .readyWaiting {flex-direction:column;align-items:start;gap:12px;padding:16px var(--inset)}
+  .readySteps span {width:26px;height:27px;border-radius:6px;font-size:12px}
+  #readiness .readyWaiting h2 {font-size:17px}
+  #readiness .readyWaiting p {font-size:13px}
+  .readyTotals {padding:16px var(--inset)}
+  .readyTotals .readyMetrics {grid-template-columns:repeat(2,1fr);gap:13px 10px}
+  .readyTotals .readyMetrics div:nth-child(odd) {padding-left:0;border:none}
+  .readyMetrics span {font-size:13px}
+  .readyMetrics b {margin-top:2px;font-size:23px}
+  .readyMetrics small {font-size:12px}
+  #readiness .readyTotals p {border-top:1px solid color-mix(in srgb,var(--brand) 16%,transparent);padding-top:9px;font-size:12px}
+  .readyGrid {margin-top:13px}
+  #readyPlot {--plotHeight:130px}
+  .readyFigure {gap:3px}
+  .readyKey,.readyLinks {justify-content:space-between;gap:6px}
+  #readyResult .readyMetrics b {font-size:23px}
+}
+@media(max-width:480px) {
+  .readyHeading a svg {display:none}
+  .readyChartHeading {flex-direction:column;align-items:stretch;gap:11px}
+  .readyTabs button {flex:1;min-height:36px}
+  #readiness .readyHint {font-size:12px}
+  .readyKey {font-size:12px}
+  .readyKey span {gap:4px}
+  .readyKicker,#readyCaption>span,#readyAdvice>div {font-size:11px}
+  .readyAxis {font-size:12px}
+  .readyPicker .tool {width:36px}
+  .readyLinks {font-size:13px}
+}
+@media(max-width:375px) {
+  #readiness {--inset:14px}
+  .readyHeading {flex-wrap:wrap;gap:7px}
+  .readyHeading a {font-size:12px;padding-inline:8px}
+  .readyHeading h1 {font-size:25px}
+  .readyTabs button {padding-inline:7px}
+  .readyKey {font-size:11px}
+  .readyMetrics span,.readyPicker time,.readyMetrics small {font-size:12px}
+  #readyResult .readyMetrics b {font-size:21px}
+  #readiness .readyTotals p {font-size:11px}
+}

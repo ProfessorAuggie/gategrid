@@ -51,6 +51,7 @@ function finishMock() {
   saveMock()
   refreshMistakeLinks()
   refreshTopicReport()
+  refreshReadiness()
   if (page==='mistakes' && $('#mistakeList')) notebookPage()
   const onExam = location.hash==='#mocks/run'
   if (onExam) {
@@ -63,7 +64,6 @@ function finishMock() {
     banner.href = mockResultLink(result)
     banner.innerHTML = `Time is up · View ${mockLabel(result.code)} result ${icon('arrow')}`
     if (page==='mocks' && location.hash==='#mocks') mocksPage()
-    if ($('#mockLink small')) $('#mockLink small').textContent = mockSummary()
   }
 }
 
@@ -93,7 +93,10 @@ function watchMockClock() {
     if (!snapshot?.mocks) return
     const next = readMocks(snapshot.mocks)
     if (!next || JSON.stringify(next)===JSON.stringify(state.mocks)) return
+    const resultsChanged = next.history[0]?.started!==state.mocks?.history[0]?.started ||
+      next.active?.started!==state.mocks?.active?.started
     state.mocks = next
+    if (resultsChanged) refreshReadiness()
     if (snapshot.activity) state.activity = readActivity(snapshot.activity)
     if ($('#mockConfirm') || $('#mockJump')) modal.close()
     if (page==='mocks') mocksPage()
@@ -120,7 +123,8 @@ function mocksPage() {
   $('#learn').innerHTML = `<section class="mockHub">
     <div class="paperTop"><a class="row" href="#practice">${icon('back')} Practice</a>
       <a class="row" href="#papers">Untimed practice ${icon('arrow')}</a></div>
-    <h1>Mock exams</h1>
+    <div class="mockHeadline"><h1>Mock exams</h1>
+      <a class="row" href="#readiness">${icon('chart')} Exam readiness ${icon('arrow')}</a></div>
     <p>Take a full GATE CSE paper under exam conditions.</p>
     ${active?`<div class="mockResume">
       <div><span class="mockKicker">Exam in progress</span><h2>${mockLabel(active.code)}</h2>
@@ -215,6 +219,7 @@ function showMockResult(result) {
     <div class="row mockActions">
       <a class="primary row" href="#mocks/review-${result.started}">Review answers ${icon('arrow')}</a>
       ${score.incorrect?`<a class="row ghost" href="#mistakes">${icon('note')} Mistake notebook</a>`:''}
+      <a href="#readiness/${result.started}" class="row">${icon('timer')} Exam readiness</a>
       <a href="#topics" class="row">${icon('chart')} Topic analysis</a>
       ${link(score.rows[0].q.key,'Official answer key')}
     </div>

@@ -99,6 +99,10 @@ function progressDashboard() {
           <span class="revIcon">${icon('compare')}</span>
           <span><strong>Topic analysis</strong><small></small></span><span class="miniTopics" aria-hidden="true"></span>${icon('next')}
         </a>
+        <a class="reviewLink" href="#readiness" id="readinessLink">
+          <span class="revIcon">${icon('compass')}</span>
+          <span><strong>Exam readiness</strong><small>${readinessSummary()}</small></span>${icon('next')}
+        </a>
         <div id="reviewLink"></div>
         <a class="reviewLink" href="#mocks" id="mockLink">
           <span class="revIcon">${icon('timer')}</span>

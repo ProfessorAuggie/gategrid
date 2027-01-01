@@ -40,6 +40,7 @@ function takeGoogleReturn() {
       return hash
     if (/^#papers\/(list|20\d\d-[12]-[1-9]\d?)(\?[\w.%&=+*-]{1,1200})?$/.test(hash)) return hash
     if (/^#mistakes(\/(quiz-\d{1,2}-[012]|drill-\d{2,3}-[012]|20\d\d-[12]-[1-9]\d?)(\/review)?)?$/.test(hash)) return hash
+    if (/^#readiness(\/[1-9]\d{0,15})?$/.test(hash)) return hash
     if (/^#mocks(\/(run|(?:review|result)-\d{1,16}))?$/.test(hash)) return hash
     if (hash.startsWith('#setup/') && Object.hasOwn(plans, hash.slice(7))) return hash
   } catch { /* A missing destination should never interrupt authentication. */ }
