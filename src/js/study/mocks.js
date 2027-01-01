@@ -46,7 +46,10 @@ function finishMock() {
   const result = submitMock(state.mocks)
   if (!result) return
   clearTimeout(mockTick)
+  collectMockMistakes(result)
   saveMock()
+  refreshMistakeLinks()
+  if (page==='mistakes' && $('#mistakeList')) notebookPage()
   const onExam = location.hash==='#mocks/run'
   if (onExam) {
     if ($('#mockConfirm') || $('#mockJump')) modal.close()
@@ -84,6 +87,11 @@ function watchMockClock() {
     // Keep a guest's other open tabs from resubmitting an old attempt.
     if (profile || event.key!=='gategrid' || !event.newValue) return
     const snapshot = localRecord('gategrid')
+    if (snapshot?.mistakes && JSON.stringify(snapshot.mistakes)!==JSON.stringify(state.mistakes)) {
+      state.mistakes = readMistakes(snapshot.mistakes)
+      refreshMistakeLinks()
+      if (page==='mistakes' && $('#mistakeList')) notebookPage()
+    }
     if (!snapshot?.mocks) return
     const next = readMocks(snapshot.mocks)
     if (!next || JSON.stringify(next)===JSON.stringify(state.mocks)) return
@@ -208,6 +216,7 @@ function showMockResult(result) {
     </dl>
     <div class="row mockActions">
       <a class="primary row" href="#mocks/review-${result.started}">Review answers ${icon('arrow')}</a>
+      ${score.incorrect?`<a class="row ghost" href="#mistakes">${icon('note')} Mistake notebook</a>`:''}
       ${link(score.rows[0].q.key,'Official answer key')}
     </div>
     ${mockSyncNote()}
@@ -380,11 +389,11 @@ function mockDesk(exam,review=false) {
 
 function mockReviewAnswer({q,answer,outcome,thirds}) {
   const selected = answer ? q.type==='NAT'?answer:[...answer].join(', ') : 'Unanswered'
-  const [low,high] = q.answer.split(':')
-  const expected = q.type!=='NAT'?[...q.answer].join(', '):low===high?low:low+' to '+high
+  const expected = paperExpected(q)
   return `<div class="mockReview">
     <div class="row"><b class="${outcome}">${outcome}</b><strong>${thirds>0?'+':''}${mockMarks(thirds)} ${Math.abs(thirds)===3?'mark':'marks'}</strong></div>
     <dl><div><dt>Your answer</dt><dd>${selected}</dd></div><div><dt>Official answer</dt><dd>${expected}</dd></div></dl>
     <div class="row">${link(q.key,'Answer key · Q'+q.number)}<a class="row" href="${url(q.i,q.j)}">${note(q.i,q.j)[0]} ${icon('arrow')}</a></div>
+    ${outcome==='incorrect'?mistakeLink(q):''}
   </div>`
 }

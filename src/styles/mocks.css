@@ -139,9 +139,6 @@ html:not([data-installed]) .mockSync:not(.mockError) {display:none}
 .mockSplit dd {font-size:19px}
 .mockActions {justify-content:space-between;margin:25px 0;flex-wrap:wrap}
 
-@media(min-width:801px) {
-  .progressReports {grid-template-columns:repeat(3,minmax(0,1fr))}
-}
 @media(max-width:1000px) {
   .practiceLinks {grid-template-columns:1fr;gap:10px}
   .mockLayout {grid-template-columns:minmax(0,1fr) 302px;gap:14px}

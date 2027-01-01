@@ -81,7 +81,7 @@ function route() {
   const [name, plan] = location.hash.slice(1).split('/')
   if (name==='home' || appView() && !name) page = 'home'
   else if (name === 'setup' && Object.hasOwn(plans, plan)) page = 'setup'
-  else if (Object.hasOwn(libraryTitles, name) || ['calendar','progress','reviews','weekly','papers','mocks','admin','plan-request'].includes(name)) page = name
+  else if (Object.hasOwn(libraryTitles, name) || ['calendar','progress','reviews','weekly','papers','mocks','mistakes','admin','plan-request'].includes(name)) page = name
   else if (name === 'path' || /^(lesson|flow)-/.test(name)) page = 'path'
   else page = 'plans'
   search.value = filter.value = ''
@@ -92,13 +92,14 @@ function route() {
 
 function render() {
   disposeFlow()
-  if (page !== 'papers' && page !== 'mocks') closePaperReader()
+  if (page !== 'papers' && page !== 'mocks' && page !== 'mistakes') closePaperReader()
+  if (page !== 'mistakes') resetNotebook()
   $('.practiceLinks').hidden = page !== 'practice'
   mockBanner()
   if (appView()) installedNavigation()
   const active = ['setup','plan-request'].includes(page) ? 'plans' : page==='weekly'?'progress':page
   document.querySelectorAll('#primaryNav a,#quickNav a').forEach(a => {
-    const current = ['papers','mocks'].includes(active) && quickNav.contains(a) ? 'practice' : active
+    const current = ['papers','mocks','mistakes'].includes(active) && quickNav.contains(a) ? 'practice' : active
     if (a.getAttribute('href') === '#' + current) a.setAttribute('aria-current', 'page')
     else a.removeAttribute('aria-current')
   })
@@ -121,6 +122,7 @@ function render() {
   if (page === 'weekly') return weeklyPage()
   if (page === 'papers') return papersPage()
   if (page === 'mocks') return mocksPage()
+  if (page === 'mistakes') return notebookPage()
   if (page === 'admin') return adminPortal()
   if (page === 'plan-request') return paidGate(location.hash==='#plan-request/revision' ? 'revision' : 'original')
 
@@ -156,6 +158,8 @@ $('.filter').insertAdjacentHTML('beforeend',icon('filter')+'<span id="filterText
 $('#close').innerHTML=icon('close')
 initMotion()
 $('#source').insertAdjacentHTML('afterbegin',icon('book'))
+$('#mistakeShortcut .tile').innerHTML = icon('note')
+$('#mistakeShortcut .row').insertAdjacentHTML('beforeend',icon('arrow'))
 $('#mockShortcut .tile').innerHTML = icon('timer')
 $('#mockShortcut .row').insertAdjacentHTML('beforeend',icon('arrow'))
 

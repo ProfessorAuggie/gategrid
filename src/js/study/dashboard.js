@@ -100,6 +100,10 @@ function progressDashboard() {
           <span class="revIcon">${icon('timer')}</span>
           <span><strong>Mock exams</strong><small>${mockSummary()}</small></span>${icon('next')}
         </a>
+        <a class="reviewLink" href="#mistakes" id="mistakeLink">
+          <span class="revIcon">${icon('note')}</span>
+          <span><strong>Mistake notebook</strong><small>${mistakeSummary()}</small></span>${icon('next')}
+        </a>
         <a class="reviewLink" href="#weekly" id="weeklyLink">
           <span class="revIcon">${icon('chart')}</span>
           <span><strong>Weekly report</strong><small>Hours, tasks, quiz results and next steps</small></span>

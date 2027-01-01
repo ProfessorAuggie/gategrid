@@ -202,7 +202,7 @@ const paperIndex = {
 74 54 13 2 NAT 2 6:6 Optimal replacement
 82 55 13 2 NAT 2 26:26 Nested SQL queries
 03 56 13 2 NAT 2 0.949:0.952 Independent bit errors
-90 57 13 2 NAT 2 7:7 Packet transmission delay
+93 57 13 2 NAT 2 7:7 IPv4 fragmentation across routers
 03 58 13 2 NAT 2 0.300:0.302 Probability density
 13 59 13 2 NAT 2 5:5 Finite state machine
 13 60 13 2 NAT 2 7:8 D flip-flops

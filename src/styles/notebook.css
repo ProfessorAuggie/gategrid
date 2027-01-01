@@ -1,0 +1,119 @@
+/* The notebook sits below the two paper shortcuts on small screens. */
+#mistakeShortcut,.bookCover {
+  --paper:light-dark(#fff2d5,#372e23);
+  --brown:light-dark(#8c4611,#ffc378);
+  background:var(--paper)
+}
+.practiceLinks {grid-template-columns:repeat(3,minmax(0,1fr))}
+#mistakeShortcut {display:flex;align-items:center;gap:14px;border-radius:12px;padding:17px 21px;color:var(--brown)}
+#mistakeShortcut .tile {background:var(--surface);color:var(--brown)}
+#mistakeShortcut b {color:var(--ink);font-size:18px;letter-spacing:-.03em}
+#mistakeShortcut small {font-size:13px;margin:1px 0 0}
+#mistakeShortcut>span {margin-left:auto}
+#mistakeShortcut:hover b {color:var(--brown)}
+.practiceLinks>a>span.row {font-size:0;gap:0}
+#mistakeLink .revIcon {background:var(--accent);color:var(--brand)}
+.toNotebook {width:fit-content;margin:18px auto 0;font-size:14px}
+span.toNotebook {color:var(--mint)}
+.notebook {max-width:980px;margin:22px auto 0}
+.bookCover {display:flex;align-items:center;justify-content:space-between;gap:18px;padding:22px clamp(22px,4vw,46px);border-radius:18px}
+.bookCover h1 {font:630 clamp(32px,4vw,46px)/1.1 var(--serif);letter-spacing:-.05em}
+.bookCover p {margin:8px 0 0;max-width:440px}
+.bookCover b {color:var(--brown)}
+.bookLine {margin-top:12px;background:color-mix(in srgb,var(--brown) 14%,transparent);height:6px;border-radius:9px;max-width:340px}
+.bookLine i {display:block;background:var(--mint);border-radius:inherit;height:100%}
+.bookCover .primary {width:fit-content;margin-top:21px}
+.bookCover img {width:clamp(120px,18vw,208px);height:auto;margin-right:3%}
+.bookControls {display:flex;gap:14px;justify-content:space-between;align-items:center;margin:24px 0 15px}
+.bookTabs {gap:16px;flex:none}
+.bookTabs button {color:var(--body);min-height:44px;border-bottom:3px solid transparent}
+.bookTabs button[aria-pressed=true] {color:var(--brand);border-color:var(--brand)}
+.bookTabs span {padding:2px 8px;border-radius:7px;font-size:13px;background:var(--pale)}
+.bookTabs [aria-pressed=true] span {background:var(--accent)}
+.bookFilters,.bookFilters select {min-width:0}
+.bookFilters select {font-size:14px;max-width:220px;height:42px;padding:0 9px;border-radius:9px;border:1px solid var(--border);background:var(--surface);text-overflow:ellipsis}
+.bookFilters select:last-child {flex-shrink:0}
+#mistakeList {background:var(--surface);border:1px solid var(--rule);border-radius:16px;box-shadow:var(--shadow)}
+.bookControls[hidden]+#mistakeList {margin-top:22px}
+.bookRow {border:none;border-radius:0;background:none;box-shadow:none;display:flex;align-items:center;gap:17px;padding:20px 24px}
+.bookRow+.bookRow {border-top:1px solid var(--rule)}
+.bookRow .tile {flex:none}
+.bookRow:nth-child(3n+2) .tile {color:var(--mint);background:var(--aqua)}
+.bookRow:nth-child(3n) .tile {color:light-dark(#954703,#ffb26d);background:light-dark(#fff0de,#443120)}
+.bookQuestion {flex:1}
+.bookMeta {display:flex;align-items:center;gap:12px;color:var(--quiet);font-size:13px;font-weight:570;flex-wrap:wrap}
+.bookMeta span {font-size:12px;color:var(--mint);gap:4px}
+.bookMeta svg {width:14px;height:14px}
+.bookRow h2 {margin:4px 0;font-size:18px;line-height:1.35;letter-spacing:-.02em}
+.bookRow h2 a {color:var(--ink);font-weight:690}
+.bookRow h2 a:hover {color:var(--brand)}
+.bookRow small {margin:0;font-size:13px}
+.bookActions {gap:22px;font-size:14px}
+.bookActions a {display:flex;align-items:center;min-height:42px;justify-content:center}
+.bookActions .ghost {background:var(--accent);border:1px solid transparent}
+.bookActions .ghost:hover {border-color:var(--brand)}
+#moreMistakes {margin:18px auto}
+.bookEmpty {text-align:center;padding:36px 16px}
+.bookEmpty h2 {font-size:21px}
+.bookEmpty p {margin:8px auto 16px}
+.bookEmpty .row {justify-content:center;gap:19px;flex-wrap:wrap;font-size:14px}
+.quizRetry {max-width:680px}
+.quizRetry .paperHeading h1 {font:650 clamp(25px,3vw,34px)/1.2 var(--serif);letter-spacing:-.035em}
+.quizRetry label.row {border:1px solid var(--border);border-radius:10px;min-height:49px;margin-top:12px;font-size:16px;padding:8px 12px}
+.quizRetry label:has(input:checked) {background:var(--accent);border-color:var(--brand);color:var(--brand)}
+.quizRetry input {accent-color:var(--brand);width:18px;height:18px;flex:none}
+#learn .bookRetry .bookDiff {color:light-dark(#994610,#ffc577);font-weight:650;margin:-5px 0 14px}
+.bookRetry #paperAnswer dt {flex:none}
+.bookWhy {background:var(--aqua);padding:15px 17px;border-radius:12px;overflow-wrap:anywhere;margin-bottom:14px}
+.bookWhy strong {color:var(--mint);font-size:14px}
+.bookContinue a+a {font-size:14px;justify-content:center;min-height:42px;margin-top:6px}
+#bookMemo {margin-top:19px;border-top:1px solid var(--rule);padding-top:16px}
+#bookMemo label {font-weight:650}
+#bookMemo textarea {display:block;width:100%;padding:10px 12px;resize:vertical;background:var(--page);color:var(--ink);font:inherit;font-size:16px;margin:8px 0;border:1px solid var(--border);border-radius:9px}
+#bookMemo .row {justify-content:space-between;font-size:13px;color:var(--mint)}
+#bookMemo button {min-height:38px;color:var(--brand)}
+@media(max-width:1050px){
+  .practiceLinks {grid-template-columns:1fr}
+  .practiceLinks>a>span.row {font-size:14px;gap:8px}
+}
+@media(max-width:790px){
+  .bookControls {display:block;margin:16px 0 12px}
+  .bookFilters {margin-top:13px}
+  .bookFilters select {max-width:none}
+  .bookFilters select:first-child {flex:1}
+  .bookTabs {gap:22px;border-bottom:1px solid var(--rule)}
+  .bookCover img {margin-right:0}
+  .bookRow {padding:17px;gap:13px}
+  .bookActions {gap:12px}
+}
+@media(max-width:640px){
+  .notebook {margin-top:13px}
+  .bookCover {position:relative;padding:20px;display:block}
+  .bookCover h1 {font-size:clamp(27px,7.6vw,34px)}
+  .bookCover p {font-size:14px;margin-top:9px;max-width:67%}
+  .bookCover img {position:absolute;bottom:21px;right:10px;width:30%}
+  .bookLine {max-width:64%}
+  .bookCover .primary {margin-top:16px}
+  .bookRow {display:grid;grid-template-columns:34px minmax(0,1fr);align-items:start;gap:10px 12px;padding:17px 16px 13px}
+  .bookRow .tile {width:34px;height:34px;border-radius:9px}
+  .bookRow .tile svg {width:19px;height:19px}
+  .bookQuestion h2 {font-size:16px}
+  .bookMeta,.bookRow small {font-size:12px}
+  .bookActions {grid-column:2;justify-content:space-between;gap:7px}
+  .bookActions a {font-size:13px}
+  .bookActions .ghost {min-width:89px}
+  .bookActions svg {width:15px}
+  #mistakeShortcut {gap:10px;padding:14px}
+  #mistakeShortcut b {font-size:16px}
+  #mistakeShortcut small {font-size:12px}
+  .practiceLinks>a>span.row {font-size:0;gap:0}
+}
+@media(max-width:370px){
+  #mistakeShortcut .tile,.bookRow .tile {display:none}
+  .bookRow {grid-template-columns:1fr}
+  .bookActions {grid-column:1}
+  .bookCover {padding:16px}
+  .bookTabs {gap:13px}
+  .bookTabs button {gap:6px;font-size:14px}
+  .bookFilters select {font-size:13px;padding:0 4px}
+}

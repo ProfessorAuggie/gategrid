@@ -27,17 +27,24 @@ function paperAnswer(q,value) {
 }
 
 // Compare signed decimals exactly, including both endpoints of an official range.
+function paperDecimal(number) {
+  const [whole,fraction=''] = number.split('.')
+  return BigInt(whole+fraction.padEnd(20,'0'))
+}
+
 function paperCorrect(q,value) {
   const result = paperAnswer(q,value)
   if (!result) return false
   if (q.type!=='NAT') return result===q.answer
-  const scaled = number=>{
-    const [whole,fraction=''] = number.split('.')
-    return BigInt(whole+fraction.padEnd(20,'0'))
-  }
-  const [low,high] = q.answer.split(':').map(scaled)
-  const actual = scaled(result)
+  const [low,high] = q.answer.split(':').map(paperDecimal)
+  const actual = paperDecimal(result)
   return actual>=low && actual<=high
+}
+
+function paperExpected(q) {
+  if (q.type!=='NAT') return [...q.answer].join(', ')
+  const [low,high] = q.answer.split(':')
+  return low===high ? low : low+' to '+high
 }
 
 function readPaperAnswers(data) {
@@ -284,6 +291,7 @@ function paperPractice(q,filters,offset) {
       }
       state.pastAnswers ??= {}
       state.pastAnswers[q.id] = value
+      trackMistake(q,value,'paper')
       recordActivity('past:'+q.id,true)
       saveStudy()
       result(value)
@@ -295,12 +303,12 @@ function paperPractice(q,filters,offset) {
   function result(value) {
     const ok = paperCorrect(q,value)
     const [low,high] = q.answer.split(':')
-    const expected = q.type==='NAT' ? low===high?low:low+' to '+high : [...q.answer].join(', ')
+    const expected = paperExpected(q)
     panel.innerHTML = `<h2 tabindex="-1" class="row ${ok?'paperRight':'paperWrong'}">${icon(ok?'check':'reset')} ${ok?'Correct':'Incorrect'}</h2>
       <dl><div><dt>Your answer</dt><dd>${q.type==='NAT'?value:[...value].join(', ')}</dd></div>
       <div><dt>${high && high!==low?'Accepted range':'Correct answer'}</dt><dd>${expected}</dd></div></dl>
       ${link(q.key,'Official key · Q'+q.number)}
-      ${advance}<button class="paperSkip" id="retryPaper">Try again</button>`
+      ${advance}<button class="paperSkip" id="retryPaper">Try again</button>${mistakeLink(q)}`
     $('#retryPaper').onclick = ()=>{
       ask()
       panel.querySelector('input').focus()

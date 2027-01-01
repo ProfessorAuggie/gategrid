@@ -86,7 +86,7 @@ Guests save these settings in this browser. Signed-in students sync them with pr
 
 Open [Past papers](https://gategrid.vercel.app/#papers) from Practice or Resources. Search 390 questions from the six 2024–2026 GATE CSE papers. Filter by year, paper code, subject, topic and result. CS1 and CS2 identify the files in the archive. The organizer’s session numbers can differ.
 
-**Open official PDF** links to the original question page. If your PDF viewer ignores the page link, use the page and question number shown. Alternatively, download the paper from **Papers & keys**, then choose **Open saved PDF** on a question. GateGrid checks that it matches the official file and displays it locally using PDF.js. The reader requires a connection to load its modules. Leaving Past papers or reloading the tab closes the file.
+**Open official PDF** links to the original question page. If your PDF viewer ignores the page link, use the page and question number shown. Alternatively, download the paper from **Papers & keys**, then choose **Open saved PDF** on a question. GateGrid checks that it matches the official file and displays it locally using PDF.js. The reader requires a connection to load its modules. Leaving the paper, mock and notebook tools or reloading the tab closes the file.
 
 Check a single choice, an exact selection of options or a number in the official inclusive range. The result links to the corresponding key and lesson. Accuracy uses your latest answer per attempted question. A retry replaces that result. Each question counts toward the activity streak once per local day, separately from the short quizzes. Guests save answers in this browser. Signed-in students use the existing private progress record.
 
@@ -99,6 +99,14 @@ The exam has 65 questions, 100 marks and a continuous 180-minute timer. Every se
 [Official marking rules](https://gate2027.iitm.ac.in/question_paper_pattern) give full marks for correct responses. A wrong MCQ loses one third of its marks. MSQs require the exact set. Numerical answers use the key’s inclusive interval. Wrong MSQs, wrong numerical answers and blanks score zero. GateGrid calculates in integer thirds and rounds the displayed marks to two decimal places.
 
 One attempt can run at a time. Review the last 12 submissions including flags, section scores, deductions and answer keys. A retake starts blank. Mock answers count toward daily question activity and stay separate from untimed scores. Guests save in this browser. Signed-in students sync with the same private progress record. The timer uses the device clock and is designed for self-study.
+
+## Mistake notebook
+
+Open [Mistake notebook](https://gategrid.vercel.app/#mistakes) from Practice, Resources or Progress. Missed quiz and past-paper questions appear as soon as you answer. Mocks contribute only after submission. Skipped questions stay out. Filter by subject or source, then choose **Retry** to answer from memory or **Explanation** to review your answer. The six papers have independent GateGrid study notes alongside links to the official keys.
+
+A correct answer moves a question to **Corrected**. Another miss returns it to **To retry** with its latest wrong answer and your saved takeaway. A question missed in both a mock and untimed practice has a single entry. Retrying inside the notebook preserves the original results, streak and activity totals.
+
+Guests keep the notebook in this browser. Signed-in students sync it with their study progress. On first use GateGrid imports available incorrect past-paper answers and saved mock history. Older quizzes saved only a total, so individual mistakes are available from new quiz attempts.
 
 ## Install and study offline
 

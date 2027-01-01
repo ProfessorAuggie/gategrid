@@ -39,7 +39,10 @@ function showSubjects(){
  $('#filterText').textContent=filter.value||'Filter'
  const heading=$('.toolbar h2')
  heading.textContent=libraryTitles[page]
- if(page==='practice')showPaperShortcut()
+ if(page==='practice'){
+   showPaperShortcut()
+   refreshMistakeLinks()
+ }
  const ids=subjects.map((_,i)=>i).filter(i=>{
  if(page==='saved'&&!state['b'+i])return false
  if(filter.value&&filter.value!==(pct(i)===100?'Completed':done(i)?'In progress':'Not started'))return false
@@ -109,28 +112,34 @@ function quiz(i,n=0,score=0){
  if(page==='progress')updateDashboard()
  if(page==='home' || page==='weekly')render()
  show(subjects[i][0],'You scored '+score+' / 3',`<button class="primary" onclick="study(${i})">Review subject</button><button class="link" onclick="quiz(${i})">Try again</button>`)
+ if(state.mistakes && score<3){
+ const missed=quizQuestions[i].find(q=>state.mistakes[q.id] && !state.mistakes[q.id].fixed)
+ if(missed)content.insertAdjacentHTML('beforeend',`<a class="row toNotebook" href="#mistakes/${missed.id}/review">${icon('note')} Review mistakes ${icon('arrow')}</a>`)
+ }
  if(score===3)celebrate($('#dialogTitle'))
  return
  }
- const [question,correct,b,c,why]=[subjects[i].at(-1),...extra[i]][n].split('|')
+ const q=quizQuestions[i][n]
+ const {title:question,options:[correct],why}=q
  show('Practice · '+(n+1)+' of 3',question,'')
- const choices=[correct,b,c]
- for(let j=2;j>0;j--){
- const k=Math.floor(Math.random()*(j+1))
- ;[choices[j],choices[k]]=[choices[k],choices[j]]
- }
- choices.forEach(answer=>{
+ quizOrder().forEach(index=>{
+ const answer=q.options[index]
  const btn=document.createElement('button')
  btn.className='choice';btn.textContent=answer
  btn.onclick=()=>{
- const ok=answer===correct
+ const ok=index===0
+ const changed=trackMistake(q,String(index),'quiz')
+ if(changed){
+ saveStudy()
+ refreshMistakeLinks()
+ }
  content.querySelectorAll('button').forEach(el=>{
  el.disabled=true
  if(el.textContent===correct)el.classList.add('correct')
  })
  if(!ok)btn.classList.add('wrong')
  feedback(btn,ok)
- content.insertAdjacentHTML('beforeend',`<p role="status"><strong>${ok?'Correct!':'Answer · '+correct}</strong><br>${why}</p><button class="primary" onclick="quiz(${i},${n+1},${score+Number(ok)})">${n===2?'See results':'Next question'} ${icon('arrow')}</button>`)
+ content.insertAdjacentHTML('beforeend',`<p role="status"><strong>${ok?'Correct!':'Answer · '+correct}</strong><br>${why}</p><button class="primary" onclick="quiz(${i},${n+1},${score+Number(ok)})">${n===2?'See results':'Next question'} ${icon('arrow')}</button>${changed?`<span class="row toNotebook">${icon(ok?'check':'note')} ${ok?'Corrected in notebook':'Saved to notebook'}</span>`:''}`)
  }
  content.append(btn)
  })
