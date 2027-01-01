@@ -3,6 +3,7 @@ import { readFile } from 'node:fs/promises'
 import { extname } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import worker from './service-worker.cjs'
+import reader from './reader.cjs'
 import { createRequire } from 'node:module'
 
 import accounts from './accounts.cjs'
@@ -14,6 +15,7 @@ const qrScript = createRequire(import.meta.url).resolve('qrcode-generator')
 const types = {
   '.html': 'text/html; charset=utf-8',
   '.js': 'text/javascript; charset=utf-8',
+  '.mjs': 'text/javascript; charset=utf-8',
   '.css': 'text/css; charset=utf-8',
   '.svg': 'image/svg+xml',
   '.png': 'image/png',
@@ -27,11 +29,11 @@ const types = {
 createServer(async (req, res) => {
   const name = req.url.split('?')[0].slice(1) || 'index.html'
   const type = types[extname(name)]
-  if (type && /^(?:[\w-]+\/)*[\w-]+\.\w+$/.test(name)) {
+  if (type && (/^(?:[\w-]+\/)*[\w-]+\.\w+$/.test(name) || Object.hasOwn(reader,name))) {
     try {
       const sdk = name === 'js/supabase.js' && assets
       const resource = name === 'js/qrcode.js' ? qrScript
-        : new URL('../src/' + name, import.meta.url)
+        : reader[name] || new URL('../src/' + name, import.meta.url)
       const file = await readFile(sdk ? assets.sdk : resource)
       res.writeHead(200, { 'Content-Type': type })
       if (name === 'sw.js') return res.end(worker.makeWorker(fileURLToPath(new URL('../src/',import.meta.url)),

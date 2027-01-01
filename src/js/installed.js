@@ -56,7 +56,7 @@ function installedNavigation() {
   $('#appLaunch').hidden = true
   const back = $('#appBack')
   const destinations = {'setup':'plans','plan-request':'plans',path:'syllabus',plans:'home',
-    saved:'home',papers:'home',admin:'home',reviews:'progress',weekly:'progress'}
+    saved:'home',papers:location.hash.startsWith('#papers/20')?'papers':'practice',admin:'home',reviews:'progress',weekly:'progress'}
   const parent = destinations[page]
   back.hidden = !parent
   if (parent) {

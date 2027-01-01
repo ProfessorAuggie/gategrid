@@ -10,9 +10,9 @@ function readActivity(raw) {
   const days = {}
   for (const date of Object.keys(raw.days).filter(activityDate).sort().slice(-3660)) {
     const counts = raw.days[date]
-    if (!Array.isArray(counts) || ![3,4].includes(counts.length) ||
+    if (!Array.isArray(counts) || ![3,4,5].includes(counts.length) ||
         !counts.every(n => Number.isInteger(n) && n >= 0 && n <= 5000) ||
-        counts[2] > subjects.length || !counts.some(Boolean)) continue
+        counts[2] > subjects.length || (counts[4] || 0) > 390 || !counts.some(Boolean)) continue
     days[date] = counts.slice()
   }
   if (!Object.keys(days).length) return
@@ -40,7 +40,7 @@ function readActivity(raw) {
   if (activityDate(raw.open) && days[raw.open] && Array.isArray(raw.items)) {
     saved.open = raw.open
     saved.items = [...new Set(raw.items.filter(id => typeof id === 'string' &&
-      /^(task:[a-z]{1,12}:[a-z0-9-]{1,64}|(?:review:)?item-\d{1,2}-\d{1,2}-\d{1,2}|quiz:\d{1,2})$/.test(id)))].slice(0,5000)
+      /^(task:[a-z]{1,12}:[a-z0-9-]{1,64}|(?:review:)?item-\d{1,2}-\d{1,2}-\d{1,2}|quiz:\d{1,2}|past:20\d{2}-[12]-\d{1,2})$/.test(id)))].slice(0,5000)
   }
   return saved
 }
@@ -57,8 +57,8 @@ function recordActivity(id,completed,score=undefined) {
   }
   if (items.has(id) === completed) return
   const counts = history.days[date] || [0,0,0]
-  const category = id.startsWith('task:') ? 0 : id.startsWith('item-') ? 1 : id.startsWith('review:') ? 3 : 2
-  counts[category] ??= 0
+  const category = id.startsWith('task:') ? 0 : id.startsWith('item-') ? 1 : id.startsWith('review:') ? 3 : id.startsWith('past:') ? 4 : 2
+  while (counts.length<=category) counts.push(0)
   if (completed) {
     items.add(id)
     counts[category]++
@@ -66,7 +66,7 @@ function recordActivity(id,completed,score=undefined) {
     items.delete(id)
     counts[category] = Math.max(0,counts[category]-1)
   }
-  if (counts[3]===0) counts.pop()
+  while (counts.length>3 && counts.at(-1)===0) counts.pop()
   if (counts.some(Boolean)) history.days[date] = counts
   else delete history.days[date]
   if (!Object.keys(history.days).length) {
@@ -129,16 +129,17 @@ function describeActivity(summary,day) {
   const counts = summary.days[iso(day)]
   const rest = summary.rest.has(day)
   if (!counts) return {level:rest ? 'rest' : '0',detail:rest ? 'Planned rest day' : 'No activity recorded'}
-  const [tasks,topics,quizzes,reviews=0] = counts
-  const total = tasks+topics+quizzes+reviews
+  const [tasks,topics,quizzes,reviews=0,past=0] = counts
+  const total = tasks+topics+quizzes+reviews+past
   const labels = [tasks+' task'+(tasks===1?'':'s'),topics+' topic'+(topics===1?'':'s'),
-    quizzes+(quizzes===1?' quiz':' quizzes'),reviews+(reviews===1?' review':' reviews')]
-  const detail = labels.filter((_,i)=>reviews ? counts[i] : i<3).join(' · ')
+    quizzes+(quizzes===1?' quiz':' quizzes'),reviews+(reviews===1?' review':' reviews'),
+    past+(past===1?' past question':' past questions')]
+  const detail = labels.filter((_,i)=>reviews || past ? counts[i] : i<3).join(' · ')
   return {level:total<2?'1':total<4?'2':total<7?'3':'4',detail}
 }
 
 function activityInfo() {
-  show('Study activity','How streaks work',`<p>Check off a task or topic, finish a quiz or complete a scheduled review to earn a study day. Each quiz counts once per subject per day.</p>
+  show('Study activity','How streaks work',`<p>Check off a task or topic, finish a quiz, answer a past question or complete a scheduled review to earn a study day. Each past question and subject quiz counts once per day.</p>
     <p>Work counts on the local day you finish it, even when catching up. Undoing a check on the same day removes it from that day’s total.</p>
     <p>Planned days off and breaks keep your streak going. They only add a day if you study. A missed study day resets your streak at midnight.</p>
     <p>History starts with your first tracked completion. Older checkmarks and scores stay in your progress.</p>`)

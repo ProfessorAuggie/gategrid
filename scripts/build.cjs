@@ -36,6 +36,8 @@ async function build() {
   fs.cpSync(source, output, { recursive: true })
   fs.writeFileSync(path.join(output, planScript), withFreeTemplates(metadata, catalog))
   fs.copyFileSync(require.resolve('qrcode-generator'), path.join(output, 'js/qrcode.js'))
+  fs.mkdirSync(path.join(output,'reader'))
+  for (const [name,file] of Object.entries(require('./reader.cjs'))) fs.copyFileSync(file,path.join(output,name))
   if (assets) fs.copyFileSync(assets.sdk, path.join(output, 'js/supabase.js'))
   fs.writeFileSync(path.join(output, 'index.html'), bundleShell(output, withAccounts(html, assets)))
   fs.writeFileSync(path.join(output,'sw.js'),require('./service-worker.cjs').makeWorker(output))

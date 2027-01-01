@@ -81,7 +81,7 @@ function route() {
   const [name, plan] = location.hash.slice(1).split('/')
   if (name==='home' || appView() && !name) page = 'home'
   else if (name === 'setup' && Object.hasOwn(plans, plan)) page = 'setup'
-  else if (Object.hasOwn(libraryTitles, name) || ['calendar','progress','reviews','weekly','admin','plan-request'].includes(name)) page = name
+  else if (Object.hasOwn(libraryTitles, name) || ['calendar','progress','reviews','weekly','papers','admin','plan-request'].includes(name)) page = name
   else if (name === 'path' || /^(lesson|flow)-/.test(name)) page = 'path'
   else page = 'plans'
   search.value = filter.value = ''
@@ -92,10 +92,13 @@ function route() {
 
 function render() {
   disposeFlow()
+  if (page !== 'papers') closePaperReader()
+  $('#paperShortcut').hidden = page !== 'practice'
   if (appView()) installedNavigation()
   const active = ['setup','plan-request'].includes(page) ? 'plans' : page==='weekly'?'progress':page
   document.querySelectorAll('#primaryNav a,#quickNav a').forEach(a => {
-    if (a.getAttribute('href') === '#' + active) a.setAttribute('aria-current', 'page')
+    const current = active==='papers' && quickNav.contains(a) ? 'practice' : active
+    if (a.getAttribute('href') === '#' + current) a.setAttribute('aria-current', 'page')
     else a.removeAttribute('aria-current')
   })
   $('#resourceBtn').classList.toggle('active', !!resourceMenu.querySelector('[aria-current]'))
@@ -115,6 +118,7 @@ function render() {
   if (page === 'progress') return progressDashboard()
   if (page === 'reviews') return reviewsPage()
   if (page === 'weekly') return weeklyPage()
+  if (page === 'papers') return papersPage()
   if (page === 'admin') return adminPortal()
   if (page === 'plan-request') return paidGate(location.hash==='#plan-request/revision' ? 'revision' : 'original')
 

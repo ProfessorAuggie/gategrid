@@ -1,7 +1,6 @@
 const libraryTitles = {
   syllabus: "All subjects",
   practice: "Practice quizzes",
-  papers: "Official past papers",
   saved: "Saved subjects"
 }
 
@@ -34,14 +33,13 @@ function showSubjects(){
    showStudyProgress()
  }
  const list=preferences.gategridLayout==='list'
- $('#grid').classList.toggle('list',list&&page!=='papers')
+ $('#grid').classList.toggle('list',list)
  $('#views').innerHTML=['Grid','List'].map((view,i)=>`<button title="${view} view" aria-label="${view} view" aria-pressed="${list===Boolean(i)}" onclick="layout('${view.toLowerCase()}')">${icon(i?'list':'Subjects')}</button>`).join('')
- $('.tools').hidden=page==='papers'
  $('.filter').hidden=page==='practice'
  $('#filterText').textContent=filter.value||'Filter'
  const heading=$('.toolbar h2')
  heading.textContent=libraryTitles[page]
- if(page==='papers')return papers()
+ if(page==='practice')showPaperShortcut()
  const ids=subjects.map((_,i)=>i).filter(i=>{
  if(page==='saved'&&!state['b'+i])return false
  if(filter.value&&filter.value!==(pct(i)===100?'Completed':done(i)?'In progress':'Not started'))return false
@@ -101,12 +99,6 @@ function sources(){
  <div class="link">${link(cs,'Computer Science and Information Technology (PDF)')}</div>
  <div class="link">${link(ga,'General Aptitude (PDF)')}</div>
  <div class="link">${link(index,'GATE '+syllabusYear+' test papers and syllabi')}</div>`)
-}
-function papers(){
- const {root:base,papers:entries,index,label:caption}=paperArchive
- $('#grid').innerHTML=entries.map(([year,session,paper,answers])=>
-  `<article><div class="section">GATE · Session ${session}</div><h3>${year} Computer Science · CS${session}</h3><div class="link">${link(base+paper,'Question paper')}</div><br>${link(base+answers,'Answer key')}</article>`
- ).join('')+link(index,caption)
 }
 function quiz(i,n=0,score=0){
  if(n===3){

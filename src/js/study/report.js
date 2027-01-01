@@ -27,8 +27,8 @@ function reportWeek(start,today,study,live,planDays,checked={}) {
     }
     actual += day.actual
     previous += studyDuration(study.studyTime,live,date-7*dayMs)
-    const [tasksDone,studied,tests,rounds=0] = history?.days[key] || [0,0,0]
-    if (tasksDone+studied+tests+rounds) activeDays++
+    const [tasksDone,studied,tests,rounds=0,past=0] = history?.days[key] || [0,0,0]
+    if (tasksDone+studied+tests+rounds+past) activeDays++
     completed += tasksDone
     topics += studied
     reviews += rounds
@@ -74,6 +74,10 @@ function reportFocus(week) {
     return {title:'Space out your revision',text:'Before adding a new topic, explain a familiar one from memory. Check your next review dates to plan a short recap.',
       action:'View reviews',href:'#reviews'}
   }
+  if (week.activeDays && !week.actual && !week.completed && !week.quizzes) {
+    return {title:'Review your practice',text:'Check your past-paper results. Retry any mistakes and compare your answers with the official key.',
+      action:'Open past papers',href:'#papers'}
+  }
   return week.actual || week.completed ?
     {title:'Check what stuck',text:'Try a three-question quiz on the subject you studied most. Use any mistakes to choose what to revise next.',
       action:'Choose a quiz',href:'#practice'} :
@@ -84,7 +88,7 @@ function reportFocus(week) {
 function weeklyHelp() {
   show('Weekly report','How the report works',`<p>Weeks run from Monday to Sunday in your local time. The line chart adds up focus time as the week goes on. Choose a day for its individual totals.</p>
     <p>Focused time comes from your timer. Planned hours include the whole week, excluding gaps and breaks. The comparison with last week uses the same weekdays through today.</p>
-    <p>Finished tasks count on the day you completed them, including catch-up work. An active day requires a task, topic, review or quiz. Pending tasks are unfinished assignments from earlier days in this week. Timetable figures use the current plan, so editing it can change earlier reports.</p>
+    <p>Finished tasks count on the day you completed them, including catch-up work. A task, topic, review, quiz or past question counts toward an active day. Past questions have their own accuracy on the Past papers page. Pending tasks are unfinished assignments from earlier days in this week. Timetable figures use the current plan, so editing it can change earlier reports.</p>
     <p>Quiz accuracy uses the latest dated result per subject in the selected week. Repeat attempts on the same day replace that score. Older quizzes without dated scores count as activity only.</p>`)
 }
 
@@ -273,10 +277,10 @@ function weeklyPage() {
     const title = fmt(date,{weekday:'short',day:'numeric',month:'short'})
     const detail = date>today?'Upcoming':studyTimeLabel(actual)+' focused'
     const text = title+' · '+detail+(planDays?' · '+studyTimeLabel(planned)+' planned':'')
-    const [tasks,topics,quizzes,reviews=0] = state.activity?.days[iso(date)] || [0,0,0]
+    const [tasks,topics,quizzes,reviews=0,past=0] = state.activity?.days[iso(date)] || [0,0,0]
     const more = date>today ? (planDays?'Tasks unlock on this date.':'') :
       tasks+(tasks===1?' task':' tasks')+' · '+topicCountLabel(topics)+' · '+reviews+(reviews===1?' review':' reviews')+
-      ' · '+quizzes+(quizzes===1?' quiz':' quizzes')
+      ' · '+quizzes+(quizzes===1?' quiz':' quizzes')+(past?' · '+past+(past===1?' past question':' past questions'):'')
     const readout = $('#reportDay')
     if (readout.textContent!==text+more) readout.innerHTML = text+'<span>'+more+'</span>'
     controls.forEach((button,i)=>selectPreview(button,i===index))

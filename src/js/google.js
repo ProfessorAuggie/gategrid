@@ -38,6 +38,7 @@ function takeGoogleReturn() {
     if (!Number.isFinite(expires) || expires <= Date.now() || typeof hash !== 'string') return null
     if (!hash || /^#(home|plans|calendar|admin|admin\/requests|plan-request(\/revision)?|syllabus|practice|papers|saved|path|lesson-\d+-\d+|flow-\d+)$/.test(hash))
       return hash
+    if (/^#papers\/(list|20\d\d-[12]-[1-9]\d?)(\?[\w.%&=+*-]{1,1200})?$/.test(hash)) return hash
     if (hash.startsWith('#setup/') && Object.hasOwn(plans, hash.slice(7))) return hash
   } catch { /* A missing destination should never interrupt authentication. */ }
   return null

@@ -82,6 +82,14 @@ The countdown uses an exact profile date or a date from a timetable planned arou
 
 Guests save these settings in this browser. Signed-in students sync them with private study progress. Admin student tests keep their own settings in the test tab.
 
+## Previous-year practice
+
+Open [Past papers](https://gategrid.vercel.app/#papers) from Practice or Resources. Search 390 questions from the six 2024–2026 GATE CSE papers. Filter by year, paper code, subject, topic and result. CS1 and CS2 identify the files in the archive. The organizer’s session numbers can differ.
+
+**Open official PDF** links to the original question page. If your PDF viewer ignores the page link, use the page and question number shown. Alternatively, download the paper from **Papers & keys**, then choose **Open saved PDF** on a question. GateGrid checks that it matches the official file and displays it locally using PDF.js. The reader requires a connection to load its modules. Leaving Past papers or reloading the tab closes the file.
+
+Check a single choice, an exact selection of options or a number in the official inclusive range. The result links to the corresponding key and lesson. Accuracy uses your latest answer per attempted question. A retry replaces that result. Each question counts toward the activity streak once per local day, separately from the short quizzes. Guests save answers in this browser. Signed-in students use the existing private progress record.
+
 ## Install and study offline
 
 Open [GateGrid](https://gategrid.vercel.app/) over HTTPS and choose **Download app** on the home page or under Resources. Follow the browser prompt. On iPhone and iPad, use Safari → Share → Add to Home Screen. The installed app opens on Home. It shows the current or next study block, pending tasks and today’s checklist. Without a timetable it suggests the next lesson. Use the bottom tabs on a phone and the Plans shortcut to change the schedule. On supported systems, long-press the app icon for timetable, focus, quiz and progress shortcuts.
@@ -160,6 +168,8 @@ npm run build
 The build replaces the generated `dist/` directory with the contents of `src/`. Edit the source files and keep `dist/` out of Git. Vercel runs the test suite against the generated catalog after building and publishes `dist/` using [vercel.json](vercel.json). For absolute social image URLs, set `SITE_URL` to the site origin or use Vercel’s automatic deployment hostname.
 
 ## Official references
+
+The [practice index](src/js/content/papers.js) contains GateGrid’s own topic labels, page references, file checksums and answer data. Question text, diagrams and the official PDFs stay outside the repository. To audit the index, download the six original papers and keys linked in [exam.js](src/js/content/exam.js) to a separate folder. Name each pair by year and paper number, for example `2026-1q.pdf` and `2026-1k.pdf`. With Poppler’s `pdftotext` installed, run `GATEGRID_PAPERS_DIR=/path/to/folder node --test tests/papers.test.cjs`.
 
 GateGrid is an independent study aid. The official syllabus and papers take precedence over its study suggestions.
 
