@@ -49,7 +49,7 @@ test('Google sign-in uses the Supabase provider and returns to the chosen plan o
 
 test('Google returns students to local practice and mock exam routes',async()=>{
   for (const hash of ['#papers/2025-2-32','#papers/list?subject=0&topic=03&search=two+coins','#papers/2026-1-19?year=2026&set=CS1',
-    '#mocks','#mocks/run','#mocks/result-1798111111111','#mocks/review-1798111111111']) {
+    '#progress','#topics','#mistakes/drill-100-0/review','#mocks','#mocks/run','#mocks/result-1798111111111','#mocks/review-1798111111111']) {
     const f = fixture(hash)
     await f.signInWithGoogle({signInWithOAuth:async()=>({})})
     assert.equal(f.takeGoogleReturn(),hash)

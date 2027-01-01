@@ -47,8 +47,10 @@ function finishMock() {
   if (!result) return
   clearTimeout(mockTick)
   collectMockMistakes(result)
+  recordMockAttempts(result)
   saveMock()
   refreshMistakeLinks()
+  refreshTopicReport()
   if (page==='mistakes' && $('#mistakeList')) notebookPage()
   const onExam = location.hash==='#mocks/run'
   if (onExam) {
@@ -87,11 +89,7 @@ function watchMockClock() {
     // Keep a guest's other open tabs from resubmitting an old attempt.
     if (profile || event.key!=='gategrid' || !event.newValue) return
     const snapshot = localRecord('gategrid')
-    if (snapshot?.mistakes && JSON.stringify(snapshot.mistakes)!==JSON.stringify(state.mistakes)) {
-      state.mistakes = readMistakes(snapshot.mistakes)
-      refreshMistakeLinks()
-      if (page==='mistakes' && $('#mistakeList')) notebookPage()
-    }
+    if (snapshot?.topicAttempts || snapshot?.mistakes) syncGuestPractice(snapshot)
     if (!snapshot?.mocks) return
     const next = readMocks(snapshot.mocks)
     if (!next || JSON.stringify(next)===JSON.stringify(state.mocks)) return
@@ -217,6 +215,7 @@ function showMockResult(result) {
     <div class="row mockActions">
       <a class="primary row" href="#mocks/review-${result.started}">Review answers ${icon('arrow')}</a>
       ${score.incorrect?`<a class="row ghost" href="#mistakes">${icon('note')} Mistake notebook</a>`:''}
+      <a href="#topics" class="row">${icon('chart')} Topic analysis</a>
       ${link(score.rows[0].q.key,'Official answer key')}
     </div>
     ${mockSyncNote()}

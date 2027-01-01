@@ -5,16 +5,16 @@ const {loadScripts} = require('./helpers.cjs')
 const plain = value=>JSON.parse(JSON.stringify(value))
 function setup() {
   const state = {}
-  const api = loadScripts(['content/exam','content/papers','content/paper-guidance','content/subjects','content/syllabus',
+  const api = loadScripts(['content/exam','content/papers','content/paper-guidance','content/subjects','content/syllabus','content/recall','content/drills',
     'study/papers','study/mock-exam','study/mistakes','study/notebook','progress'],
   'outline,quizOrder,quizQuestions,mistakeQuestions,mistakeExplanation,paperGuidance,mistakeDifference,trackMistake,collectMockMistakes,importMistakes,readMistakes,readGuestStudy,readProgress,mistakeSummary,resetNotebook,matchingMistakes,filters:()=>notebookFilters,newMock,submitMock,mockScore,saveStudy',
   {state,localStorage:{getItem:()=>JSON.stringify(state)},switchingStudent:false,key:(i,j,k)=>[i,j,k].join('-')})
   return {...api,state,get:id=>api.mistakeQuestions.get(id)}
 }
 
-test('all 423 items have stable IDs, explanations and a lesson for further study',()=>{
+test('all 561 items have stable IDs, explanations and a lesson for further study',()=>{
   const {mistakeQuestions,quizQuestions,mistakeExplanation,paperGuidance,outline,quizOrder,get} = setup()
-  assert.equal(mistakeQuestions.size,423)
+  assert.equal(mistakeQuestions.size,561)
   assert.equal(quizQuestions.flat().length,33)
   for (const list of Object.values(paperGuidance)) assert.equal(list.length,65)
   for (const [id,q] of mistakeQuestions) {

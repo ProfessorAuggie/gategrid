@@ -50,6 +50,7 @@ function showSubjects(){
  })
  if(page==='syllabus'&&(search.value||filter.value))heading.textContent='Subjects'
  heading.insertAdjacentHTML('beforeend',' <span class="count">'+ids.length+'</span>')
+ if(page==='practice')heading.insertAdjacentHTML('beforeend',`<a class="row edition" href="#topics">Topic analysis ${icon('arrow')}</a>`)
  if(page==='syllabus'&&syllabusSource)heading.insertAdjacentHTML('beforeend',`<button class="edition" onclick="sources()">GATE ${syllabusYear} syllabus ${icon('external')}</button>`)
  $('#grid').innerHTML=ids.map(i=>{
  const [name,symbol]=subjects[i],saved=!!state['b'+i]
@@ -111,7 +112,7 @@ function quiz(i,n=0,score=0){
  if(page==='practice')showSubjects()
  if(page==='progress')updateDashboard()
  if(page==='home' || page==='weekly')render()
- show(subjects[i][0],'You scored '+score+' / 3',`<button class="primary" onclick="study(${i})">Review subject</button><button class="link" onclick="quiz(${i})">Try again</button>`)
+ show(subjects[i][0],'You scored '+score+' / 3',`<button class="primary" onclick="study(${i})">Review subject</button><button class="link" onclick="quiz(${i})">Try again</button><a class="link" href="#topics">View topic analysis →</a>`)
  if(state.mistakes && score<3){
  const missed=quizQuestions[i].find(q=>state.mistakes[q.id] && !state.mistakes[q.id].fixed)
  if(missed)content.insertAdjacentHTML('beforeend',`<a class="row toNotebook" href="#mistakes/${missed.id}/review">${icon('note')} Review mistakes ${icon('arrow')}</a>`)
@@ -119,28 +120,36 @@ function quiz(i,n=0,score=0){
  if(score===3)celebrate($('#dialogTitle'))
  return
  }
- const q=quizQuestions[i][n]
- const {title:question,options:[correct],why}=q
- show('Practice · '+(n+1)+' of 3',question,'')
+ askQuizQuestion(quizQuestions[i][n],'Practice · '+(n+1)+' of 3',n===2?'See results':'Next question',
+   ok=>quiz(i,n+1,score+Number(ok)))
+}
+
+// Use the same grading, feedback and storage for subject quizzes and topic drills.
+function askQuizQuestion(q,tag,next,advance,completedDrill=''){
+ const {title,options,why}=q
+ show(tag,title,'')
  quizOrder().forEach(index=>{
- const answer=q.options[index]
- const btn=document.createElement('button')
- btn.className='choice';btn.textContent=answer
- btn.onclick=()=>{
- const ok=index===0
- const changed=trackMistake(q,String(index),'quiz')
- if(changed){
- saveStudy()
- refreshMistakeLinks()
- }
- content.querySelectorAll('button').forEach(el=>{
- el.disabled=true
- if(el.textContent===correct)el.classList.add('correct')
- })
- if(!ok)btn.classList.add('wrong')
- feedback(btn,ok)
- content.insertAdjacentHTML('beforeend',`<p role="status"><strong>${ok?'Correct!':'Answer · '+correct}</strong><br>${why}</p><button class="primary" onclick="quiz(${i},${n+1},${score+Number(ok)})">${n===2?'See results':'Next question'} ${icon('arrow')}</button>${changed?`<span class="row toNotebook">${icon(ok?'check':'note')} ${ok?'Corrected in notebook':'Saved to notebook'}</span>`:''}`)
- }
- content.append(btn)
+   const btn=document.createElement('button')
+   btn.className='choice'
+   btn.textContent=options[index]
+   btn.onclick=()=>{
+     const ok=index===0
+     content.querySelectorAll('button').forEach(el=>{
+       el.disabled=true
+       if(el.textContent===options[0])el.classList.add('correct')
+     })
+     if(!ok)btn.classList.add('wrong')
+     const changed=trackMistake(q,String(index),'quiz')
+     recordAttempt(q,'quiz',ok)
+     if(completedDrill)recordActivity('drill:'+completedDrill,true)
+     saveStudy()
+     if(changed)refreshMistakeLinks()
+     refreshTopicReport()
+     feedback(btn,ok)
+     content.insertAdjacentHTML('beforeend',`<p role="status"><strong>${ok?'Correct!':'Answer · '+options[0]}</strong><br>${why}</p>
+       <button class="primary">${next} ${icon('arrow')}</button>${changed?`<span class="row toNotebook">${icon(ok?'check':'note')} ${ok?'Corrected in notebook':'Saved to notebook'}</span>`:''}`)
+     content.querySelector('.primary').onclick=()=>advance(ok)
+   }
+   content.append(btn)
  })
 }

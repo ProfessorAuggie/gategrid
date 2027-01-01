@@ -22,7 +22,7 @@ function mistakeLink(q) {
 }
 
 function mistakeSource(q,item) {
-  if (!q.code) return 'Quiz · Q'+q.number
+  if (!q.code) return q.id.startsWith('drill-')?'Topic drill · '+note(q.i,q.j)[0]:'Quiz · Q'+q.number
   const source = {mock:'Mock',paper:'Past paper',both:'Paper & mock'}[item.source]
   return source+' · '+q.year+' '+q.set+' · Q'+q.number
 }
@@ -47,7 +47,7 @@ function notebookPage() {
     'Missed questions from quizzes, past papers and mock exams appear here.'
   $('#learn').innerHTML = `<section class="notebook">
     <div class="paperTop"><a class="row" href="#practice">${icon('back')} Practice</a>
-      <a class="row" href="#progress">${icon('chart')} My progress</a></div>
+      <a class="row" href="#topics">${icon('chart')} Topic analysis</a></div>
     <div class="bookCover">
       <div>
         <h1>Mistake notebook</h1>
@@ -67,7 +67,7 @@ function notebookPage() {
           ${subjects.map(([name],i)=>available.has(i)?`<option value="${i}">${name}</option>`:'').join('')}
         </select>
         <select id="bookSource" aria-label="Filter by source"><option value="">All sources</option>
-          <option value="quiz">Quizzes</option><option value="paper">Past papers</option><option value="mock">Mock exams</option>
+          <option value="quiz">Quizzes &amp; drills</option><option value="paper">Past papers</option><option value="mock">Mock exams</option>
         </select>
       </div>
     </div>

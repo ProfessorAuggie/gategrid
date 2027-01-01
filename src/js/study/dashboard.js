@@ -95,6 +95,10 @@ function progressDashboard() {
       </div>
       <div id="pendingWork" aria-live="polite" hidden></div>
       <div class="progressReports">
+        <a class="reviewLink" href="#topics" id="topicLink">
+          <span class="revIcon">${icon('compare')}</span>
+          <span><strong>Topic analysis</strong><small></small></span><span class="miniTopics" aria-hidden="true"></span>${icon('next')}
+        </a>
         <div id="reviewLink"></div>
         <a class="reviewLink" href="#mocks" id="mockLink">
           <span class="revIcon">${icon('timer')}</span>
@@ -161,6 +165,7 @@ function progressDashboard() {
 
 // Update the rows in place so dialogs keep their opener and filters survive edits.
 function updateDashboard() {
+  refreshTopicReport()
   refreshReviewLink()
   refreshActivity()
   const {rows,topics,subjectsDone,quizzes,correct} = studySummary()

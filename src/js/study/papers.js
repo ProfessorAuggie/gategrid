@@ -292,6 +292,7 @@ function paperPractice(q,filters,offset) {
       state.pastAnswers ??= {}
       state.pastAnswers[q.id] = value
       trackMistake(q,value,'paper')
+      recordAttempt(q,'paper',paperCorrect(q,value))
       recordActivity('past:'+q.id,true)
       saveStudy()
       result(value)

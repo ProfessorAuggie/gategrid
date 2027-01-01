@@ -36,10 +36,10 @@ function takeGoogleReturn() {
   try {
     const { hash, expires } = JSON.parse(saved)
     if (!Number.isFinite(expires) || expires <= Date.now() || typeof hash !== 'string') return null
-    if (!hash || /^#(home|plans|calendar|admin|admin\/requests|plan-request(\/revision)?|syllabus|practice|papers|saved|path|lesson-\d+-\d+|flow-\d+)$/.test(hash))
+    if (!hash || /^#(home|plans|calendar|progress|topics|admin|admin\/requests|plan-request(\/revision)?|syllabus|practice|papers|saved|path|lesson-\d+-\d+|flow-\d+)$/.test(hash))
       return hash
     if (/^#papers\/(list|20\d\d-[12]-[1-9]\d?)(\?[\w.%&=+*-]{1,1200})?$/.test(hash)) return hash
-    if (/^#mistakes(\/(quiz-\d{1,2}-[012]|20\d\d-[12]-[1-9]\d?)(\/review)?)?$/.test(hash)) return hash
+    if (/^#mistakes(\/(quiz-\d{1,2}-[012]|drill-\d{2,3}-[012]|20\d\d-[12]-[1-9]\d?)(\/review)?)?$/.test(hash)) return hash
     if (/^#mocks(\/(run|(?:review|result)-\d{1,16}))?$/.test(hash)) return hash
     if (hash.startsWith('#setup/') && Object.hasOwn(plans, hash.slice(7))) return hash
   } catch { /* A missing destination should never interrupt authentication. */ }

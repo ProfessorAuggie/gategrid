@@ -79,7 +79,8 @@ function lessonPage(i,j){
  <div class="row stepControls"><button class="ghost" id="prev">Back</button><span></span><button class="primary" id="forward"></button></div></article>
  <article class="try"><div class="stage">Try it yourself</div><h3>${problem}</h3>
  <textarea aria-label="Your working" placeholder="Work it out here…" rows="2"></textarea>
- <details><summary>Show solution</summary><p>${answer}</p></details></article>
+ <details><summary>Show solution</summary><p>${answer}</p></details>
+ <button class="row lessonDrill" onclick="startDrill('${i}${j}')">${icon('Practice')} Practise this topic · 3 questions ${icon('arrow')}</button></article>
  <article class="targets"><h3>Syllabus checklist</h3><p>Tick each topic when you can explain it on your own.</p>
  ${lock.notice}
  ${rows[j].map((topic,k)=>`<label class="check"><input type="checkbox" ${lock.attributes} ${state[key(i,j,k)]?'checked':''} onchange="learned(this,${i},${j},${k})"><span>${topic}</span></label>`).join('')}</article>

@@ -5,8 +5,19 @@ const quizQuestions = subjects.map((subject,i)=>[subject.at(-1),...extra[i]].map
   const [title,correct,b,c,why] = row.split('|')
   return {id:'quiz-'+i+'-'+n,i,j:quizLessons[i][n],number:n+1,title,options:[correct,b,c],why}
 }))
+const topicDrills = new Map()
+for (const [group,rows] of Object.entries(drillBank)) {
+  const i = Number(group.slice(0,-1)), j = Number(group.slice(-1))
+  const [prompt,explanation] = recall[i][j].split('|')
+  const questions = rows.map((row,k)=>{
+    const [title,correct,b,c,why] = (k ? row : [prompt,row,explanation].join('|')).split('|')
+    return {id:'drill-'+group+'-'+k,i,j,number:k+1,title,options:[correct,b,c],why}
+  })
+  // Reuse each subject quiz question's ID so it counts as one distinct question.
+  topicDrills.set(group,[...questions,...quizQuestions[i].filter(q=>q.j===j)])
+}
 const mistakeQuestions = new Map()
-for (const q of [...paperQuestions,...quizQuestions.flat()]) mistakeQuestions.set(q.id,q)
+for (const q of [...paperQuestions,...Array.from(topicDrills.values()).flat()]) mistakeQuestions.set(q.id,q)
 
 function quizOrder() {
   const choices = [0,1,2]

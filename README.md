@@ -36,7 +36,7 @@ Daily hours include ten-minute breaks between focus blocks. The planner keeps fu
 
 [Progress](https://gategrid.vercel.app/#progress) shows the current streak, personal best and number of active days. Select a square on the heatmap for the day's task, topic, quiz and review totals. Use the arrows to browse days or weeks and **Today** to return. The installed app’s Home screen links directly to this chart.
 
-A day counts when a student checks off a task or topic, finishes a quiz or completes a scheduled review. Retaking a quiz on the same day counts once per subject. Undoing a check that day removes it. Catching up counts on the local completion date. Planned breaks and days off preserve the streak without increasing it unless the student studies. Missing an available day resets the streak at local midnight. With no timetable, every day is available.
+A day counts when a student checks off a task or topic, finishes a quiz or topic drill, answers a past question or completes a scheduled review. Retaking a quiz on the same day counts once per subject. Undoing a check that day removes it. Catching up counts on the local completion date. Planned breaks and days off preserve the streak without increasing it unless the student studies. Missing an available day resets the streak at local midnight. With no timetable, every day is available.
 
 Activity starts with the first tracked completion. Older checkmarks and scores have no timestamps. Daily totals and recent check identifiers use the existing guest storage or signed-in progress record. Changing the timetable preserves past rest days.
 
@@ -102,11 +102,19 @@ One attempt can run at a time. Review the last 12 submissions including flags, s
 
 ## Mistake notebook
 
-Open [Mistake notebook](https://gategrid.vercel.app/#mistakes) from Practice, Resources or Progress. Missed quiz and past-paper questions appear as soon as you answer. Mocks contribute only after submission. Skipped questions stay out. Filter by subject or source, then choose **Retry** to answer from memory or **Explanation** to review your answer. The six papers have independent GateGrid study notes alongside links to the official keys.
+Open [Mistake notebook](https://gategrid.vercel.app/#mistakes) from Practice, Resources or Progress. Missed quiz, topic drill and past-paper questions appear as soon as you answer. Mocks contribute only after submission. Skipped questions stay out. Filter by subject or source, then choose **Retry** to answer from memory or **Explanation** to review your answer. The six papers have independent GateGrid study notes alongside links to the official keys.
 
 A correct answer moves a question to **Corrected**. Another miss returns it to **To retry** with its latest wrong answer and your saved takeaway. A question missed in both a mock and untimed practice has a single entry. Retrying inside the notebook preserves the original results, streak and activity totals.
 
 Guests keep the notebook in this browser. Signed-in students sync it with their study progress. On first use GateGrid imports available incorrect past-paper answers and saved mock history. Older quizzes saved only a total, so individual mistakes are available from new quiz attempts.
+
+## Topic analysis
+
+Open [Topic analysis](https://gategrid.vercel.app/#topics) from Progress or Practice. Choose a subject or source and expand a topic for attempts, correct answers and next steps. The report covers 57 lesson groups across 11 subjects. Each has a three-question drill with feedback. A completed drill counts once per topic per day toward the activity streak. It leaves your subject quiz score and weekly quiz accuracy unchanged.
+
+Each checked answer in a quiz, drill or untimed paper counts as an attempt. For submitted mocks, only answered questions count. The report divides correct answers by total attempts. Skips, unfinished mock exams and notebook retries stay out. A question repeated across sources counts once toward the minimum of three different questions for a rating. Below 60% is **Needs practice**, 60–79% is **Building** and 80% or higher is **On track**. These ratings use rounded percentages and are guides for choosing practice. The list starts with the lowest accuracy among topics that have enough evidence.
+
+GateGrid keeps a pair of counters per attempted question and source in guest storage or your account’s existing study progress. When first opened, GateGrid includes the last saved answer per untimed past-paper question and answers in saved mock results. Older subject quizzes stored only totals. Later attempts continue contributing even as older mock results leave the 12-exam history.
 
 ## Install and study offline
 

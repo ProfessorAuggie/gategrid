@@ -1,0 +1,143 @@
+/* Topic analysis uses the same status colours in the progress preview and the full report. */
+.level-focus {--level:light-dark(#b04819,#ffad76);--tint:light-dark(#fff0e5,#452e24)}
+.level-building {--level:light-dark(#805c08,#ffd56e);--tint:light-dark(#fff5ce,#40361b)}
+.level-steady {--level:var(--mint);--tint:var(--aqua)}
+.level-early {--level:var(--brand);--tint:var(--accent)}
+.level-fresh {--level:var(--quiet);--tint:var(--pale)}
+#topicLink {grid-column:1/-1}
+#topicLink .revIcon {color:var(--brand);background:var(--accent)}
+.miniTopics {height:32px;display:flex;align-items:end;gap:4px}
+.miniTopics i {width:7px;border-radius:3px;background:var(--level)}
+.topicHeader,.topicSelectors,.topicScore,.topicActions,.topicControls,.topicTabs,.topicBar,.topicBreakdown,.drillLinks {
+  display:flex;gap:12px;align-items:center
+}
+.topicHeader,.topicControls {justify-content:space-between}
+.lessonDrill {color:var(--brand);margin-top:16px;min-height:40px;font-size:14px}
+.drillLinks {margin:16px 0 0;flex-wrap:wrap;gap:10px 20px;font-size:14px}
+.drillLinks a {padding:8px 0}
+#topicReport {max-width:1040px;margin:23px auto 0;font-variant-numeric:tabular-nums}
+#topicReport h1 {font:640 clamp(34px,4.2vw,46px)/1.1 var(--serif);letter-spacing:-.053em}
+#topicReport .paperTop {margin-bottom:12px}
+.topicSelectors {min-width:0;gap:9px}
+.topicSelectors select {font-size:14px;min-width:0;padding:0 12px;max-width:226px;height:42px;border-radius:9px;background:var(--surface);border:1px solid var(--border);text-overflow:ellipsis}
+.topicSelectors select:last-child {flex-shrink:0}
+.topicSelectors .search {min-width:0;height:42px}
+.topicSelectors .search input {min-width:0;width:156px}
+#topicOverview,#topicList,#topicEmpty {background:var(--surface);border:1px solid var(--rule);border-radius:17px;box-shadow:var(--shadow)}
+#topicOverview {display:grid;grid-template-columns: .92fr 1.35fr;overflow:hidden;margin:23px 0 26px}
+.topicScore {gap:clamp(16px,2vw,30px);padding:clamp(18px,2.2vw,32px);justify-content:center}
+.topicDial {position:relative;width:clamp(100px,10vw,134px);flex:none}
+.topicDial svg {width:100%;height:auto;transform:rotate(-90deg);fill:none;stroke:var(--pale);stroke-width:9}
+.topicDial circle+circle {stroke:var(--mint)}
+.topicDial div {position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:13px;font-weight:540;color:var(--quiet)}
+.topicDial strong {font-size:clamp(26px,2.5vw,34px);letter-spacing:-.055em;line-height:1.18;color:var(--ink)}
+.topicNumbers {display:grid;gap:4px;font-size:14px;color:var(--body)}
+.topicNumbers b {font-size:21px;letter-spacing:-.035em;color:var(--ink)}
+.topicSuggestion {padding:24px 28px;background:var(--accent) url('../assets/target.svg') right 22px center / 125px auto no-repeat;padding-right:155px}
+.topicSuggestion>.row {color:var(--brand);font-size:13px;font-weight:700;gap:6px}
+.topicSuggestion h2 {font-size:23px;line-height:1.21;letter-spacing:-.035em;margin:9px 0 5px}
+#learn .topicSuggestion p {font-size:14px;line-height:1.48;max-width:365px}
+.topicActions {flex-wrap:wrap;gap:8px 18px;margin-top:17px;font-size:14px}
+.topicActions a {display:flex;min-height:40px;align-items:center}
+.topicActions button {justify-content:center}
+.topicControls {margin-bottom:14px}
+.topicTabs {gap:18px;flex:none}
+.topicTabs button {min-height:43px;font-size:14px;color:var(--body);gap:6px;border-bottom:3px solid transparent}
+.topicTabs span {padding:2px 7px;font-size:12px;font-weight:700;background:var(--pale);border-radius:6px}
+.topicTabs button[aria-pressed=true] {border-color:var(--brand);color:var(--brand)}
+.topicTabs [aria-pressed=true] span {background:var(--accent)}
+#topicList:empty {display:none}
+#topicAnnounce {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.analysisRow {padding:0;border:0}
+.analysisRow+.analysisRow {border-top:1px solid var(--rule)}
+.analysisRow summary {
+  list-style:none;display:grid;align-items:center;gap:18px;
+  grid-template-columns:minmax(0,1.3fr) 125px 99px minmax(155px,1fr) 20px;padding:19px 23px
+}
+.analysisRow summary::-webkit-details-marker {display:none}
+.analysisRow summary span {float:none;font-size:14px;color:var(--body);font-weight:500}
+.analysisRow .topicIdentity b {font-size:17px;letter-spacing:-.023em;line-height:1.25;color:var(--ink)}
+.analysisRow .topicIdentity small {font-size:13px;margin:3px 0 0}
+.analysisRow summary:hover .topicIdentity b,.analysisRow[open] .topicIdentity b {color:var(--brand)}
+.analysisRow summary .topicRating {width:fit-content;font-size:12px;font-weight:680;color:var(--level);background:var(--tint);padding:4px 9px;border-radius:7px}
+.analysisRow summary>svg {color:var(--quiet)}
+.analysisRow[open] summary>svg {transform:rotate(180deg)}
+.topicBar b {color:var(--ink);width:45px;text-align:right;font-size:15px}
+.topicBar>i {background:var(--pale);height:9px;flex:1;border-radius:5px}
+.topicBar i i {display:block;height:100%;background:var(--level);border-radius:inherit}
+.topicDetail {margin:0 22px 20px;border-radius:12px;background:var(--page);border:1px solid var(--rule);padding:17px 22px}
+.topicBreakdown {gap:10px 28px;flex-wrap:wrap}
+.topicBreakdown div {display:grid;font-size:13px;color:var(--quiet);gap:3px}
+.topicBreakdown b {color:var(--ink);font-size:15px}
+#learn .topicDetail p {margin:10px 0 0;background:none;padding:0;font-size:14px}
+#learn .topicDetail p:first-child {margin-top:0}
+.topicDetail .topicActions {margin-top:12px}
+.topicDetail .ghost {color:var(--brand)}
+#topicMore,#topicEmpty button {margin:16px auto 0}
+#topicEmpty {text-align:center;padding:28px}
+#learn .topicFoot {color:var(--quiet);font-size:13px;margin-top:16px}
+@media(max-width:1050px) {
+  .topicSuggestion {background-size:90px;padding-right:114px;background-position:right 16px center}
+  .topicControls .search input {width:125px}
+  .topicControls select {width:135px}
+}
+@media(max-width:920px) {
+  .topicSuggestion {background-image:none;padding:21px}
+  #topicOverview {grid-template-columns:1fr 1.1fr}
+  .topicControls {align-items:stretch;flex-direction:column;margin-bottom:12px}
+  .topicControls .search,.topicSelectors select:first-child {flex:1}
+  .topicControls .search input {width:100%}
+  .topicTabs {border-bottom:1px solid var(--rule)}
+  .analysisRow summary {gap:12px;padding:17px;grid-template-columns:minmax(0,1.6fr) 115px 90px minmax(105px,1fr) 18px}
+}
+@media(max-width:780px) {
+  .topicHeader {align-items:stretch;flex-direction:column}
+  .topicSelectors select:first-child {max-width:none}
+  #topicOverview {grid-template-columns:1fr;margin:16px 0 15px}
+  .topicSuggestion {background-image:url('../assets/target.svg');background-size:122px;padding-right:145px}
+  .topicScore {padding:15px 20px;justify-content:flex-start;gap:24px}
+  .topicDial {width:94px}
+  .topicDial div {font-size:12px}
+  .topicNumbers {font-size:13px;gap:2px}
+  .topicNumbers b {font-size:19px}
+  .analysisRow summary {grid-template-columns:1fr auto 16px;gap:9px 10px;padding:16px}
+  .topicIdentity {grid-column:1;grid-row:1}
+  .analysisRow summary .topicRating {grid-column:2;grid-row:1;align-self:start;font-size:11px;padding:4px 7px}
+  .analysisRow summary>svg {grid-column:3;grid-row:1;align-self:start;margin-top:3px}
+  .analysisRow summary .topicAttemptCount {grid-column:1/3;grid-row:2;max-width:108px;overflow-wrap:anywhere}
+  .topicBar {grid-column:1/-1;grid-row:2;margin-left:115px;gap:9px}
+  .analysisRow .topicIdentity b {font-size:16px}
+  .analysisRow .topicIdentity small,.analysisRow summary .topicAttemptCount,.analysisRow .topicAttemptCount span {font-size:12px}
+  .topicDetail {margin:0 12px 12px;padding:14px}
+  .topicBreakdown {gap:10px 18px}
+}
+@media(max-width:540px) {
+  #topicReport {margin-top:12px}
+  .topicTabs {gap:0;justify-content:space-between}
+  .topicTabs button {font-size:13px;gap:4px}
+  .topicTabs span {font-size:11px;padding:2px 5px}
+  .topicSelectors select {padding:0 7px;font-size:13px}
+  .topicSuggestion {background-size:88px;background-position:top 19px right 15px;padding:17px 19px}
+  .topicSuggestion h2 {font-size:21px;max-width:72%}
+  #learn .topicSuggestion p {font-size:13px;max-width:74%}
+  .topicActions {margin-top:12px;font-size:13px;gap:6px 14px}
+  .topicActions button {font-size:13px}
+  .topicDetail .topicActions {display:grid;grid-template-columns:1fr 1fr}
+  .topicDetail .topicActions a {justify-content:center;text-align:center}
+  .topicDetail .ghost {padding:0 8px;gap:5px}
+  .topicDetail button svg {display:none}
+  .topicControls select {width:132px}
+  .miniTopics {display:none}
+}
+@media(max-width:365px) {
+  .topicTabs button {font-size:12px}
+  .topicTabs span {font-size:10px;padding:2px 3px}
+  .topicActions {gap:5px 10px}
+  .topicSuggestion {padding:15px;background-size:70px}
+  .topicScore {padding:11px 16px;gap:16px}
+  .topicDial {width:82px}
+  .topicDial strong {font-size:22px}
+  .topicSuggestion h2 {font-size:19px}
+  .analysisRow summary {padding:13px;gap:8px}
+  .analysisRow .topicIdentity b {font-size:15px}
+}

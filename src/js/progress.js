@@ -95,6 +95,10 @@ function readStudy(data) {
     const mocks = readMocks(data.mocks)
     if (mocks) result.mocks = mocks
   }
+  if (data.topicAttempts) {
+    const attempts = readTopicAttempts(data.topicAttempts)
+    if (attempts) result.topicAttempts = attempts
+  }
   if (data.mistakes) {
     const book = readMistakes(data.mistakes)
     if (book) result.mistakes = book
